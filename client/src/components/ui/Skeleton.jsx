@@ -5,13 +5,13 @@ export function Skeleton({ variant = 'row', count = 3, className = '' }) {
     return (
       <div
         aria-hidden="true"
-        className={`grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 ${className}`}
+        className={`grid grid-cols-2 border-y border-[var(--border)] lg:grid-cols-4 lg:divide-x lg:divide-[var(--border)] ${className}`}
       >
         {items.map((idx) => (
-          <div
-            key={idx}
-            className="ql-skeleton h-24 rounded-[var(--radius-lg)] border border-[var(--border)]"
-          />
+          <div key={idx} className="space-y-3 px-4 py-4 first:pl-0">
+            <div className="ql-skeleton h-3.5 w-20 rounded" />
+            <div className="ql-skeleton h-7 w-14 rounded" />
+          </div>
         ))}
       </div>
     );
@@ -19,16 +19,13 @@ export function Skeleton({ variant = 'row', count = 3, className = '' }) {
 
   if (variant === 'table') {
     return (
-      <div
-        aria-hidden="true"
-        className={`overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] ${className}`}
-      >
-        <div className="h-10 border-b border-[var(--border)] bg-[var(--surface-raised)]" />
+      <div aria-hidden="true" className={`bg-[var(--surface)] ${className}`}>
+        <div className="h-9 border-b border-[var(--border)]" />
         <div className="divide-y divide-[var(--border)]">
           {items.map((idx) => (
-            <div key={idx} className="flex h-11 items-center gap-4 px-4">
+            <div key={idx} className="flex h-11 items-center gap-4">
               <div className="ql-skeleton h-3.5 w-44 rounded" />
-              <div className="ql-skeleton h-5 w-24 rounded-[var(--radius-sm)]" />
+              <div className="ql-skeleton h-4 w-24 rounded" />
               <div className="ql-skeleton h-5 w-20 rounded-full" />
               <div className="ql-skeleton ml-auto h-3.5 w-16 rounded" />
             </div>
@@ -42,7 +39,7 @@ export function Skeleton({ variant = 'row', count = 3, className = '' }) {
     return (
       <div
         aria-hidden="true"
-        className={`ql-skeleton h-40 rounded-[var(--radius-lg)] border border-[var(--border)] ${className}`}
+        className={`ql-skeleton h-32 rounded-[var(--radius-lg)] border border-[var(--border)] ${className}`}
       />
     );
   }
@@ -52,7 +49,7 @@ export function Skeleton({ variant = 'row', count = 3, className = '' }) {
       {items.map((idx) => (
         <div
           key={idx}
-          className="ql-skeleton h-11 rounded-[var(--radius-lg)] border border-[var(--border)]"
+          className="ql-skeleton h-10 rounded-[var(--radius-sm)]"
         />
       ))}
     </div>

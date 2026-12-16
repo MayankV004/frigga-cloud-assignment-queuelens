@@ -1,18 +1,17 @@
 import { formatPriority } from '../../lib/formatters.js';
 
 export function PriorityBadge({ priority }) {
-  const emphasis =
+  const dotColor =
     priority >= 4
-      ? 'border-[var(--status-queued-border)] bg-[var(--status-queued-bg)] text-[var(--status-queued-fg)]'
-      : priority <= 2
-        ? 'border-[var(--border)] bg-[var(--bg)] text-[var(--text-muted)]'
-        : 'border-[var(--border)] bg-[var(--surface-raised)] text-[var(--text)]';
+      ? 'bg-[var(--status-queued-border)]'
+      : priority === 3
+        ? 'bg-[var(--text-muted)]'
+        : 'bg-[var(--border-strong)]';
 
   return (
-    <span
-      className={`inline-flex items-center rounded-[var(--radius-sm)] border px-2 py-0.5 text-xs font-medium tabular-nums whitespace-nowrap ${emphasis}`}
-    >
-      {formatPriority(priority)}
+    <span className="inline-flex items-center gap-1.5 text-xs tabular-nums text-[var(--text-muted)] whitespace-nowrap">
+      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />
+      <span>{formatPriority(priority)}</span>
     </span>
   );
 }

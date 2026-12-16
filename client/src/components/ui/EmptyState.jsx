@@ -1,13 +1,13 @@
 export function EmptyState({ title, description, action = null, icon = null }) {
   return (
-    <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] px-6 py-10 text-center">
-      <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-raised)] text-[var(--text-subtle)]">
+    <div className="rounded-[var(--radius-lg)] border border-dashed border-[var(--border)] bg-[var(--bg)]/50 px-6 py-10 text-center">
+      <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--surface)] text-[var(--text-subtle)] shadow-[var(--shadow-sm)] border border-[var(--border)]">
         {icon || (
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
             fill="none"
-            className="h-5 w-5"
+            className="h-4.5 w-4.5"
           >
             <rect
               x="4"
@@ -41,8 +41,8 @@ export function EmptyState({ title, description, action = null, icon = null }) {
           </svg>
         )}
       </div>
-      <h2 className="text-sm font-semibold text-[var(--text)]">{title}</h2>
-      <p className="mx-auto mt-1 max-w-md text-sm text-[var(--text-muted)]">
+      <h2 className="text-sm font-medium text-[var(--text)]">{title}</h2>
+      <p className="mx-auto mt-1 max-w-md text-[13px] text-[var(--text-muted)]">
         {description}
       </p>
       {action && <div className="mt-4 flex justify-center">{action}</div>}

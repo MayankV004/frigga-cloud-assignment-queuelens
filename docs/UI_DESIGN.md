@@ -375,25 +375,25 @@ All components consume semantic CSS variables rather than hard-coded hex values.
 
 | Semantic token | Light value | Dark value | Usage |
 |---|---|---|---|
-| `--bg` | `#f7f8fa` | `#0b0d11` | App canvas background |
-| `--surface` | `#ffffff` | `#12151c` | Cards, sidebar, topbar, tables, dialogs |
-| `--surface-raised` | `#f1f3f6` | `#191e28` | Table headers, controls, secondary buttons |
-| `--surface-hover` | `#e9edf3` | `#222835` | Hover backgrounds |
-| `--border` | `#dfe4ec` | `#293141` | 1px hairline separators |
-| `--border-strong` | `#6f7a8a` | `#6e7b8f` | Input & interactive control boundaries (`>= 3:1`) |
-| `--text` | `#111622` | `#f1f5f9` | Primary text |
-| `--text-muted` | `#556070` | `#abb6c5` | Secondary text (`>= 4.5:1`) |
-| `--text-subtle` | `#556070` | `#8f9cad` | Metadata, table headers, hints (`>= 4.5:1`) |
-| `--accent` | `#1d4ed8` | `#60a5fa` | Primary button fill, active accent, links |
-| `--accent-hover` | `#1e40af` | `#93c5fd` | Accent hover state |
-| `--accent-contrast` | `#ffffff` | `#081120` | Text on `--accent` fill (`>= 6.7:1`) |
-| `--focus-ring` | `#1d4ed8` | `#93c5fd` | Keyboard `:focus-visible` outline (`2px solid`) |
+| `--bg` | `#f8f9fb` | `#0b0d10` | App shell / chrome background |
+| `--surface` | `#ffffff` | `#111318` | Paper-white / obsidian main canvas, dialogs |
+| `--surface-raised` | `#f2f4f7` | `#171a21` | Controls, code blocks, secondary buttons |
+| `--surface-hover` | `#ebedf2` | `#1f232c` | Hover backgrounds |
+| `--border` | `#e6e8ee` | `#232732` | 1px hairline separators |
+| `--border-strong` | `#767d8a` | `#6d7586` | Input & interactive control boundaries (`>= 3:1`) |
+| `--text` | `#111318` | `#f3f4f6` | Primary text |
+| `--text-muted` | `#555c68` | `#b2b8c4` | Secondary text (`>= 4.5:1`) |
+| `--text-subtle` | `#555c68` | `#9198a7` | Metadata, table headers, hints (`>= 4.5:1`) |
+| `--accent` | `#4338ca` | `#818cf8` | Primary button fill, active accent, links |
+| `--accent-hover` | `#3730a3` | `#a5b4fc` | Accent hover state |
+| `--accent-contrast` | `#ffffff` | `#0c0f24` | Text on `--accent` fill (`>= 6.3:1`) |
+| `--focus-ring` | `#4338ca` | `#a5b4fc` | Keyboard `:focus-visible` outline (`2px solid`) |
 | `--danger` / `--danger-contrast` | `#be123c` / `#ffffff` | `#fb7185` / `#190409` | Destructive action fill and error text |
-| `--status-queued-{fg,bg,border}` | `#78350f` / `#fef3c7` / `#b45309` | `#fcd34d` / `#291c07` / `#d97706` | Queued status (amber) |
-| `--status-active-{fg,bg,border}` | `#1e3a8a` / `#dbeafe` / `#2563eb` | `#93c5fd` / `#0f2140` / `#3b82f6` | Active status (blue) |
-| `--status-completed-{fg,bg,border}` | `#065f46` / `#d1fae5` / `#047857` | `#6ee7b7` / `#07261d` / `#10b981` | Completed status (green) |
-| `--status-dead-{fg,bg,border}` | `#9f1239` / `#ffe4e6` / `#be123c` | `#fda4af` / `#2c0f18` / `#f43f5e` | Dead status (red) |
-| `--status-neutral-{fg,bg,border}` | `#3d4654` / `#f1f3f6` / `#6f7a8a` | `#abb6c5` / `#191e28` / `#6e7b8f` | Reserved for future `cancelled` / `paused` |
+| `--status-queued-{fg,bg,border}` | `#78350f` / `#fef7e0` / `#b45309` | `#fcd34d` / `#271b07` / `#d97706` | Queued status (amber) |
+| `--status-active-{fg,bg,border}` | `#1e3a8a` / `#e8f0fe` / `#2563eb` | `#93c5fd` / `#101e38` / `#3b82f6` | Active status (blue) |
+| `--status-completed-{fg,bg,border}` | `#065f46` / `#e4f7ee` / `#047857` | `#6ee7b7` / `#08231a` / `#10b981` | Completed status (green) |
+| `--status-dead-{fg,bg,border}` | `#9f1239` / `#fcebef` / `#be123c` | `#fda4af` / `#281018` / `#f43f5e` | Dead status (red) |
+| `--status-neutral-{fg,bg,border}` | `#3c424d` / `#f2f4f7` / `#767d8a` | `#b2b8c4` / `#171a21` / `#6d7586` | Reserved for future `cancelled` / `paused` |
 | `--shadow-{sm,md,lg}` | Subtle slate elevation | Deep dark elevation + inner rim | Popovers, toasts, and `<dialog>` layers |
 | `--chart-1..6` | Reserved palette | Reserved palette | Reserved for future telemetry (`L-010`); unused now |
 
@@ -527,12 +527,12 @@ Never make a page wider than the viewport because of a JSON payload or error mes
 
 All **35 semantic token pairs** (`70` checks across Light and Dark modes) pass (`4.5:1` minimum for text pairs, `3.0:1` minimum for focus rings, input borders, and status borders). Key pairs:
 
-- Primary text (`--text` on `--surface`): `18.08:1` Light / `16.67:1` Dark
-- Muted text (`--text-muted` on `--surface`): `6.38:1` Light / `8.90:1` Dark
-- Accent button (`--accent-contrast` on `--accent`): `6.70:1` Light / `7.43:1` Dark
-- Focus ring (`--focus-ring` on `--surface`): `6.70:1` Light / `10.13:1` Dark
-- Strong border (`--border-strong` on `--surface`): `4.35:1` Light / `4.26:1` Dark
-- Status pairs (`--status-{queued,active,completed,dead}-fg` on `bg`): `>= 6.68:1` Light / `>= 8.88:1` Dark
+- Primary text (`--text` on `--surface`): `18.58:1` Light / `16.88:1` Dark
+- Muted text (`--text-muted` on `--surface`): `6.74:1` Light / `9.33:1` Dark
+- Accent button (`--accent-contrast` on `--accent`): `7.90:1` Light / `6.35:1` Dark
+- Focus ring (`--focus-ring` on `--surface`): `7.90:1` Light / `9.32:1` Dark
+- Strong border (`--border-strong` on `--surface`): `4.14:1` Light / `4.02:1` Dark
+- Status pairs (`--status-{queued,active,completed,dead}-fg` on `bg`): `>= 6.89:1` Light / `>= 9.21:1` Dark
 
 ### 14.2 Bundle report (`npm run build -w client`)
 
@@ -540,9 +540,9 @@ All **35 semantic token pairs** (`70` checks across Light and Dark modes) pass (
 |---|---|---|---|---|
 | Baseline (`main` pre-UI) | `364.67 kB` (`109.64 kB` gzip) | `25.36 kB` (`5.69 kB` gzip) | Single bundle | System font only |
 | `UI-1`–`UI-3` (before route splitting) | `521.95 kB` (`161.13 kB` gzip) | `46.88 kB` (`9.14 kB` gzip) | `LandingPage`: `15.46 kB` (`4.40 kB` gzip) | `Inter` (`48.36 kB`, preloaded) + `JetBrains Mono` (`40.40 kB`) |
-| `UI-4` (route lazy-loading across pages) | `417.26 kB` (`136.13 kB` gzip) | `47.02 kB` (`9.14 kB` gzip) | `LandingPage` `15.70 kB`, `DashboardPage` `25.74 kB`, `JobDetailsPage` `13.74 kB`, `CreateJobDialog` `14.74 kB`, `JobsPage` `6.96 kB`, `DLQPage` `6.12 kB`, `LoginPage` `3.16 kB`, `RegisterPage` `4.62 kB`, `NotFoundPage` `2.07 kB` | Same Latin `.woff2` pair |
+| `UI-4` (route lazy-loading + console polish) | `417.04 kB` (`136.17 kB` gzip) | `47.68 kB` (`9.32 kB` gzip) | `LandingPage` `15.74 kB`, `DashboardPage` `25.66 kB`, `JobDetailsPage` `13.43 kB`, `CreateJobDialog` `14.83 kB`, `JobsPage` `6.86 kB`, `DLQPage` `6.20 kB`, `LoginPage` `3.17 kB`, `RegisterPage` `4.63 kB`, `NotFoundPage` `2.12 kB` | Same Latin `.woff2` pair |
 
-Main-chunk delta vs. pre-UI baseline after UI-4 route splitting: **`+52.59 kB` raw (`+26.49 kB` gzip)** including React Router lazy runtime + `motion` `LazyMotion`.
+Main-chunk delta vs. pre-UI baseline after UI-4 route splitting: **`+52.37 kB` raw (`+26.53 kB` gzip)** including React Router lazy runtime + `motion` `LazyMotion`.
 
 ### 14.3 Lighthouse Scores (Production Express `client/dist`, Lighthouse `13.8.0`)
 
@@ -550,11 +550,11 @@ Targets: Accessibility `>= 95`, Best Practices `>= 95`, Performance `>= 90` on l
 
 | Route | Theme | Performance | Accessibility | Best Practices | LCP | CLS |
 |---|---|---:|---:|---:|---:|---:|
-| `/` (`landing`) | Light | 99 | 100 | 96 | `1.0 s` | `0` |
+| `/` (`landing`) | Light | 100 | 100 | 96 | `0.9 s` | `0` |
 | `/` (`landing`) | Dark | 100 | 100 | 96 | `0.9 s` | `0` |
 | `/login` | Light | 100 | 100 | 96 | `0.9 s` | `0` |
 | `/login` | Dark | 100 | 100 | 96 | `0.9 s` | `0` |
-| `/dashboard` | Light | 99 | 100 | 100 | `0.9 s` | `0.022` |
+| `/dashboard` | Light | 100 | 100 | 100 | `0.9 s` | `0.046` |
 | `/dashboard` | Dark | 99 | 100 | 100 | `0.9 s` | `0` |
 
 Note on `Best Practices = 96` on unauthenticated `/` and `/login`: `AuthProvider` probes `GET /api/auth/me` on boot and receives an expected HTTP `401`, which Chrome records in `errors-in-console`; once authenticated on `/dashboard`, Best Practices reaches `100`.

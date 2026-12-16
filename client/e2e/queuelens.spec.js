@@ -206,7 +206,7 @@ test.describe('QueueLens E2E suite (production build + API + worker)', () => {
     await expect(
       page.locator('h1').locator('..').getByText('Completed', { exact: true })
     ).toBeVisible();
-    await expect(page.getByText('Gen 1')).toBeVisible();
+    await expect(page.getByText('Gen 1', { exact: true })).toBeVisible();
     await expect(page.getByText('MANUAL_RETRY')).toBeVisible();
     await expect(page.getByText('JOB_MOVED_TO_DLQ')).toBeVisible();
   });

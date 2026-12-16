@@ -28,7 +28,7 @@ export function ThemeToggle({ compact = false, className = '' }) {
     <div
       role="radiogroup"
       aria-label={`Color theme (current: ${mode}, resolved: ${resolvedTheme})`}
-      className={`inline-flex items-center rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-raised)] p-0.5 ${className}`}
+      className={`inline-flex items-center rounded-[var(--radius-md)] bg-[var(--bg)] p-0.5 border border-[var(--border)] ${className}`}
     >
       {OPTIONS.map((opt, idx) => {
         const Icon = opt.Icon;
@@ -48,12 +48,12 @@ export function ThemeToggle({ compact = false, className = '' }) {
             onKeyDown={(e) => handleKeyDown(e, idx)}
             className={`ql-press inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-sm)] font-medium cursor-pointer ${
               compact
-                ? 'h-9 min-w-9 px-2 text-xs'
-                : 'min-h-9 px-2.5 text-xs'
+                ? 'h-7 min-w-8 px-2 text-xs'
+                : 'min-h-8 px-2.5 text-xs'
             } ${
               selected
-                ? 'bg-[var(--surface)] text-[var(--text)] border border-[var(--border)] shadow-[var(--shadow-sm)]'
-                : 'border border-transparent text-[var(--text-muted)] hover:text-[var(--text)]'
+                ? 'bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-sm)]'
+                : 'text-[var(--text-subtle)] hover:text-[var(--text)]'
             }`}
           >
             <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />

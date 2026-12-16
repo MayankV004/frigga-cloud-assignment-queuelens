@@ -52,12 +52,14 @@ export function Sidebar({
   }, [mobileOpen, onClose]);
 
   const linkClass = ({ isActive }) =>
-    `ql-press flex items-center rounded-[var(--radius-sm)] text-sm font-medium border ${
-      collapsed ? 'lg:justify-center lg:px-0 lg:py-2.5 gap-3 px-3 py-2.5' : 'gap-2.5 px-3 py-2'
+    `ql-press flex items-center rounded-[var(--radius-sm)] text-[13px] font-medium ${
+      collapsed
+        ? 'lg:justify-center lg:px-0 lg:py-2 gap-2.5 px-2.5 py-2'
+        : 'gap-2.5 px-2.5 py-1.5'
     } ${
       isActive
-        ? 'border-[var(--border)] bg-[var(--surface-raised)] text-[var(--text)] shadow-[var(--shadow-sm)]'
-        : 'border-transparent text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+        ? 'bg-[var(--surface-hover)] text-[var(--text)]'
+        : 'text-[var(--text-muted)] hover:bg-[var(--surface-raised)] hover:text-[var(--text)]'
     }`;
 
   return (
@@ -71,21 +73,23 @@ export function Sidebar({
       )}
       <aside
         aria-label="Sidebar navigation"
-        className={`ql-drawer fixed inset-y-0 left-0 z-40 flex flex-col border-r border-[var(--border)] bg-[var(--surface)] lg:static lg:translate-x-0 ${
-          collapsed ? 'w-64 lg:w-[68px]' : 'w-64 lg:w-60'
+        className={`ql-drawer fixed inset-y-0 left-0 z-40 flex flex-col border-r border-[var(--border)] bg-[var(--bg)] lg:static lg:translate-x-0 ${
+          collapsed ? 'w-60 lg:w-[60px]' : 'w-60 lg:w-56'
         } ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
         <div
-          className={`flex h-14 items-center border-b border-[var(--border)] ${
-            collapsed ? 'justify-between px-4 lg:justify-center lg:px-2' : 'justify-between px-4'
+          className={`flex h-13 items-center ${
+            collapsed
+              ? 'justify-between px-3.5 lg:justify-center lg:px-2'
+              : 'justify-between px-3.5'
           }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-raised)] text-[var(--accent)]">
-              <Layers aria-hidden="true" className="h-4 w-4" />
+            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--accent)] text-[var(--accent-contrast)]">
+              <Layers aria-hidden="true" className="h-3.5 w-3.5" />
             </span>
             <span
-              className={`truncate text-sm font-semibold tracking-tight text-[var(--text)] ${
+              className={`truncate text-sm font-medium tracking-tight text-[var(--text)] ${
                 collapsed ? 'lg:hidden' : ''
               }`}
             >
@@ -114,7 +118,7 @@ export function Sidebar({
           </IconButton>
         </div>
 
-        <nav aria-label="Primary" className="flex-1 space-y-1 p-2.5">
+        <nav aria-label="Primary" className="flex-1 space-y-0.5 px-2.5 py-2">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
@@ -135,7 +139,7 @@ export function Sidebar({
           })}
         </nav>
 
-        <div className="border-t border-[var(--border)] p-3 space-y-2.5">
+        <div className="border-t border-[var(--border)] px-3 py-2.5 space-y-2">
           {collapsed && (
             <div className="hidden lg:flex justify-center">
               <IconButton
@@ -151,13 +155,13 @@ export function Sidebar({
 
           <div
             title="Simulated worker mode"
-            className={`inline-flex w-full items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-raised)] px-2.5 py-1.5 text-xs text-[var(--text-muted)] ${
-              collapsed ? 'lg:justify-center lg:px-0' : ''
+            className={`flex items-center gap-2 text-xs text-[var(--text-subtle)] ${
+              collapsed ? 'lg:justify-center' : ''
             }`}
           >
             <span
               aria-hidden="true"
-              className="ql-status-pulse h-2 w-2 shrink-0 rounded-full bg-[var(--status-completed-fg)]"
+              className="ql-status-pulse h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--status-completed-border)]"
             />
             <span className={collapsed ? 'truncate lg:sr-only' : 'truncate'}>
               Simulated worker mode

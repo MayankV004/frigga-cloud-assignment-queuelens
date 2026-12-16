@@ -20,9 +20,10 @@ export function JobTable({
   compact = false,
 }) {
   const shouldReduceMotion = useReducedMotion();
+
   return (
     <>
-      <div className="space-y-3 sm:hidden">
+      <div className="border-t border-[var(--border)] sm:hidden">
         <AnimatePresence initial={false}>
           {jobs.map((job) => (
             <JobCard key={job.id} job={job} onSelect={onSelect} />
@@ -43,7 +44,7 @@ export function JobTable({
             </TableHeaderCell>
             {!compact && (
               <TableHeaderCell className="hidden xl:table-cell">
-                Run At
+                Run at
               </TableHeaderCell>
             )}
           </tr>
@@ -61,13 +62,13 @@ export function JobTable({
                     ? { duration: 0 }
                     : { duration: 0.16, ease: [0.22, 1, 0.36, 1] }
                 }
-                className="h-11 transition-colors duration-[var(--dur-fast)] hover:bg-[var(--surface-hover)]/65"
+                className="h-11 transition-colors duration-[var(--dur-fast)] hover:bg-[var(--bg)]"
               >
                 <TableCell className="font-medium text-[var(--text)]">
                   <button
                     type="button"
                     onClick={() => onSelect(job.id)}
-                    className="text-left hover:text-[var(--accent)] hover:underline cursor-pointer"
+                    className="text-left text-[13px] font-medium hover:text-[var(--accent)] hover:underline cursor-pointer"
                   >
                     {job.name}
                   </button>
@@ -83,14 +84,14 @@ export function JobTable({
                     <PriorityBadge priority={job.priority} />
                   </TableCell>
                 )}
-                <TableCell className="font-mono text-xs tabular-nums text-[var(--text)]">
+                <TableCell className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
                   {job.attemptsMade}/{job.maxAttempts}
                 </TableCell>
-                <TableCell className="hidden lg:table-cell text-xs text-[var(--text-muted)]">
+                <TableCell className="hidden lg:table-cell text-xs text-[var(--text-subtle)]">
                   <RelativeTime value={job.createdAt} />
                 </TableCell>
                 {!compact && (
-                  <TableCell className="hidden xl:table-cell text-xs text-[var(--text-muted)]">
+                  <TableCell className="hidden xl:table-cell text-xs text-[var(--text-subtle)]">
                     <RelativeTime value={job.runAt} />
                   </TableCell>
                 )}

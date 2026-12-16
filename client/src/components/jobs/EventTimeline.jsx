@@ -5,7 +5,7 @@ import { Skeleton } from '../ui/Skeleton.jsx';
 const MotionLi = m.li;
 
 const EVENT_ACCENTS = {
-  JOB_CREATED: 'bg-[var(--text-muted)]',
+  JOB_CREATED: 'bg-[var(--text-subtle)]',
   JOB_CLAIMED: 'bg-[var(--status-active-border)]',
   JOB_COMPLETED: 'bg-[var(--status-completed-border)]',
   JOB_FAILED: 'bg-[var(--status-dead-border)]',
@@ -17,6 +17,7 @@ const EVENT_ACCENTS = {
 
 export function EventTimeline({ events = [], loading = false }) {
   const shouldReduceMotion = useReducedMotion();
+
   if (loading) {
     return <Skeleton variant="row" count={4} />;
   }
@@ -30,7 +31,7 @@ export function EventTimeline({ events = [], loading = false }) {
   }
 
   return (
-    <ol className="relative space-y-3 border-l border-[var(--border)] pl-5">
+    <ol className="relative space-y-4 border-l border-[var(--border)] pl-5">
       <AnimatePresence initial={false}>
         {events.map((event) => (
           <MotionLi
@@ -43,31 +44,31 @@ export function EventTimeline({ events = [], loading = false }) {
                 ? { duration: 0 }
                 : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
             }
-            className="relative"
+            className="relative pb-3 border-b border-[var(--border)] last:border-b-0 last:pb-0"
           >
             <span
               aria-hidden="true"
-              className={`absolute -left-[25px] top-3.5 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--surface)] ${
+              className={`absolute -left-[24.5px] top-1.5 h-2 w-2 rounded-full ring-4 ring-[var(--surface)] ${
                 EVENT_ACCENTS[event.eventType] || 'bg-[var(--text-muted)]'
               }`}
             />
-            <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg)] p-3 space-y-1">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-xs font-semibold text-[var(--text)]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-xs font-medium text-[var(--text)]">
                   {event.eventType}
                 </span>
-                <RelativeTime
-                  value={event.createdAt}
-                  className="text-xs text-[var(--text-subtle)]"
-                />
+                <span className="font-mono text-[11px] tabular-nums text-[var(--text-subtle)]">
+                  Attempt {event.attempt} · Gen {event.generation}
+                </span>
               </div>
-              <p className="text-sm text-[var(--text)] break-words">
-                {event.message}
-              </p>
-              <p className="font-mono text-xs tabular-nums text-[var(--text-subtle)]">
-                Attempt {event.attempt} · Generation {event.generation}
-              </p>
+              <RelativeTime
+                value={event.createdAt}
+                className="text-xs text-[var(--text-subtle)]"
+              />
             </div>
+            <p className="mt-1 text-[13px] text-[var(--text-muted)] break-words">
+              {event.message}
+            </p>
           </MotionLi>
         ))}
       </AnimatePresence>

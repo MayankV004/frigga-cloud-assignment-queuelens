@@ -8,7 +8,6 @@ import { Button } from '../../components/ui/Button.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { ErrorState } from '../../components/ui/ErrorState.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
-import { Panel } from '../../components/ui/Panel.jsx';
 import { RefetchIndicator } from '../../components/ui/RefetchIndicator.jsx';
 import { Skeleton } from '../../components/ui/Skeleton.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
@@ -70,7 +69,7 @@ export function DashboardPage() {
     finishedCount > 0 ? ((stats?.dead ?? 0) / finishedCount) * 100 : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader
         title="Queue overview"
         description="Live per-user counts and recent background job activity."
@@ -97,12 +96,16 @@ export function DashboardPage() {
         <Skeleton variant="card" count={4} />
       ) : (
         stats && (
-          <div className="space-y-3">
+          <section aria-label="Overview metrics" className="space-y-4">
+            <h2 className="text-[13px] font-medium text-[var(--text)]">
+              Overview
+            </h2>
+
             <MotionDiv
               variants={STAT_GRID_VARIANTS}
               initial={shouldReduceMotion ? false : 'hidden'}
               animate="visible"
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+              className="grid grid-cols-2 border-y border-[var(--border)] lg:grid-cols-4 lg:divide-x lg:divide-[var(--border)]"
             >
               <MotionDiv variants={STAT_ITEM_VARIANTS}>
                 <StatCard
@@ -138,62 +141,59 @@ export function DashboardPage() {
               </MotionDiv>
             </MotionDiv>
 
-            <Panel padding="sm" className="space-y-2.5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div className="flex items-baseline gap-2.5">
-                  <span className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                    Success rate
+            <div className="flex flex-wrap items-center justify-between gap-3 py-1 text-xs">
+              <div className="flex items-center gap-3">
+                <span className="font-medium text-[var(--text-muted)]">
+                  Success rate
+                </span>
+                {stats.successRate === null ? (
+                  <span className="text-[var(--text-muted)]">
+                    No finished jobs yet
                   </span>
-                  {stats.successRate === null ? (
-                    <span className="text-sm font-medium text-[var(--text-muted)]">
-                      No finished jobs yet
-                    </span>
-                  ) : (
-                    <span className="font-mono text-base font-semibold tabular-nums text-[var(--text)]">
-                      {stats.successRate}%
-                    </span>
+                ) : (
+                  <span className="font-mono font-semibold tabular-nums text-[var(--text)]">
+                    {stats.successRate}%
+                  </span>
+                )}
+                <div
+                  aria-hidden="true"
+                  className="hidden sm:flex h-1.5 w-36 overflow-hidden rounded-full bg-[var(--surface-raised)]"
+                >
+                  {finishedCount > 0 && (
+                    <>
+                      <div
+                        className="h-full bg-[var(--status-completed-border)] transition-[width] duration-[var(--dur-base)] ease-[var(--ease-out)]"
+                        style={{ width: `${completedShare}%` }}
+                      />
+                      <div
+                        className="h-full bg-[var(--status-dead-border)] transition-[width] duration-[var(--dur-base)] ease-[var(--ease-out)]"
+                        style={{ width: `${deadShare}%` }}
+                      />
+                    </>
                   )}
                 </div>
-                <span className="font-mono text-xs tabular-nums text-[var(--text-subtle)]">
-                  {stats.successRate === null
-                    ? 'Waiting for completed or dead runs'
-                    : `${stats.completed} completed · ${stats.dead} dead`}
-                </span>
               </div>
-
-              <div
-                aria-hidden="true"
-                className="flex h-2 w-full overflow-hidden rounded-full border border-[var(--border)] bg-[var(--surface-raised)]"
-              >
-                {finishedCount > 0 && (
-                  <>
-                    <div
-                      className="h-full bg-[var(--status-completed-border)] transition-[width] duration-[var(--dur-base)] ease-[var(--ease-out)]"
-                      style={{ width: `${completedShare}%` }}
-                    />
-                    <div
-                      className="h-full bg-[var(--status-dead-border)] transition-[width] duration-[var(--dur-base)] ease-[var(--ease-out)]"
-                      style={{ width: `${deadShare}%` }}
-                    />
-                  </>
-                )}
-              </div>
-            </Panel>
-          </div>
+              <span className="font-mono tabular-nums text-[var(--text-subtle)]">
+                {stats.successRate === null
+                  ? 'Waiting for completed or dead runs'
+                  : `${stats.completed} completed · ${stats.dead} dead`}
+              </span>
+            </div>
+          </section>
         )
       )}
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold tracking-tight text-[var(--text)]">
+          <h2 className="text-[13px] font-medium text-[var(--text)]">
             Recent jobs
           </h2>
           <Link
             to="/jobs"
-            className="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline"
           >
             <span>View all</span>
-            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
           </Link>
         </div>
 

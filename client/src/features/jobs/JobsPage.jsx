@@ -8,7 +8,6 @@ import { Button } from '../../components/ui/Button.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { ErrorState } from '../../components/ui/ErrorState.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
-import { Panel } from '../../components/ui/Panel.jsx';
 import { RefetchIndicator } from '../../components/ui/RefetchIndicator.jsx';
 import { Skeleton } from '../../components/ui/Skeleton.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
@@ -71,7 +70,7 @@ export function JobsPage() {
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="Jobs"
         description="Track, filter, and inspect background work."
@@ -123,17 +122,14 @@ export function JobsPage() {
           />
         )
       ) : (
-        <>
+        <div className="space-y-4">
           <JobTable
             jobs={jobs}
             caption="Filtered list of background jobs"
             onSelect={(jobId) => navigate(`/jobs/${jobId}`)}
           />
 
-          <Panel
-            padding="sm"
-            className="flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--text-muted)]"
-          >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3.5 text-xs text-[var(--text-subtle)]">
             <span className="font-mono tabular-nums">
               Showing {(filters.page - 1) * PAGE_LIMIT + 1}–
               {Math.min(filters.page * PAGE_LIMIT, total)} of {total}
@@ -161,8 +157,8 @@ export function JobsPage() {
                 <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
               </Button>
             </div>
-          </Panel>
-        </>
+          </div>
+        </div>
       )}
 
       <CreateJobDialog

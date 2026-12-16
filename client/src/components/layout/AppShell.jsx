@@ -74,7 +74,7 @@ export function AppShell() {
         returnFocusRef={menuButtonRef}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col bg-[var(--surface)]">
         <Topbar
           title={currentSection}
           user={user}
@@ -86,7 +86,7 @@ export function AppShell() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-[var(--content-max-width)] flex-1 p-6 lg:px-8"
+          className="mx-auto w-full max-w-[var(--content-max-width)] flex-1 p-6 lg:px-8 lg:py-7"
         >
           <MotionDiv
             key={location.pathname}

@@ -16,7 +16,7 @@ export const JOB_STATUS_MAP = Object.freeze({
     label: 'Queued',
     Icon: Clock,
     badgeClasses:
-      'border-[var(--status-queued-border)] bg-[var(--status-queued-bg)] text-[var(--status-queued-fg)]',
+      'bg-[var(--status-queued-bg)] text-[var(--status-queued-fg)]',
     accentColor: 'var(--status-queued-fg)',
     borderAccentColor: 'var(--status-queued-border)',
     pulse: false,
@@ -26,7 +26,7 @@ export const JOB_STATUS_MAP = Object.freeze({
     label: 'Active',
     Icon: Loader2,
     badgeClasses:
-      'border-[var(--status-active-border)] bg-[var(--status-active-bg)] text-[var(--status-active-fg)]',
+      'bg-[var(--status-active-bg)] text-[var(--status-active-fg)]',
     accentColor: 'var(--status-active-fg)',
     borderAccentColor: 'var(--status-active-border)',
     pulse: true,
@@ -36,7 +36,7 @@ export const JOB_STATUS_MAP = Object.freeze({
     label: 'Completed',
     Icon: CheckCircle2,
     badgeClasses:
-      'border-[var(--status-completed-border)] bg-[var(--status-completed-bg)] text-[var(--status-completed-fg)]',
+      'bg-[var(--status-completed-bg)] text-[var(--status-completed-fg)]',
     accentColor: 'var(--status-completed-fg)',
     borderAccentColor: 'var(--status-completed-border)',
     pulse: false,
@@ -46,7 +46,7 @@ export const JOB_STATUS_MAP = Object.freeze({
     label: 'Dead',
     Icon: XOctagon,
     badgeClasses:
-      'border-[var(--status-dead-border)] bg-[var(--status-dead-bg)] text-[var(--status-dead-fg)]',
+      'bg-[var(--status-dead-bg)] text-[var(--status-dead-fg)]',
     accentColor: 'var(--status-dead-fg)',
     borderAccentColor: 'var(--status-dead-border)',
     pulse: false,
@@ -57,7 +57,7 @@ export const JOB_STATUS_MAP = Object.freeze({
     label: 'Cancelled',
     Icon: Ban,
     badgeClasses:
-      'border-[var(--status-neutral-border)] bg-[var(--status-neutral-bg)] text-[var(--status-neutral-fg)]',
+      'bg-[var(--status-neutral-bg)] text-[var(--status-neutral-fg)]',
     accentColor: 'var(--status-neutral-fg)',
     borderAccentColor: 'var(--status-neutral-border)',
     pulse: false,
@@ -67,7 +67,7 @@ export const JOB_STATUS_MAP = Object.freeze({
     label: 'Paused',
     Icon: PauseCircle,
     badgeClasses:
-      'border-[var(--status-neutral-border)] bg-[var(--status-neutral-bg)] text-[var(--status-neutral-fg)]',
+      'bg-[var(--status-neutral-bg)] text-[var(--status-neutral-fg)]',
     accentColor: 'var(--status-neutral-fg)',
     borderAccentColor: 'var(--status-neutral-border)',
     pulse: false,

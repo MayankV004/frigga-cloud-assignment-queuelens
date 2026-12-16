@@ -1,18 +1,18 @@
 const VARIANT_CLASSES = {
   primary:
-    'bg-[var(--accent)] text-[var(--accent-contrast)] border border-transparent hover:bg-[var(--accent-hover)]',
+    'bg-[var(--accent)] text-[var(--accent-contrast)] border border-transparent hover:bg-[var(--accent-hover)] shadow-[var(--shadow-sm)]',
   secondary:
-    'bg-[var(--surface-raised)] text-[var(--text)] border border-[var(--border)] hover:bg-[var(--surface-hover)] hover:border-[var(--border-strong)]',
+    'bg-[var(--surface)] text-[var(--text)] border border-[var(--border)] hover:bg-[var(--bg)] hover:border-[var(--border-strong)] shadow-[var(--shadow-sm)]',
   ghost:
-    'bg-transparent text-[var(--text-muted)] border border-transparent hover:bg-[var(--surface-hover)] hover:text-[var(--text)]',
+    'bg-transparent text-[var(--text-muted)] border border-transparent hover:bg-[var(--surface-raised)] hover:text-[var(--text)]',
   danger:
     'bg-[var(--danger)] text-[var(--danger-contrast)] border border-transparent hover:bg-[var(--danger-hover)]',
 };
 
 const SIZE_CLASSES = {
-  sm: 'min-h-9 px-3 text-xs font-medium',
-  md: 'min-h-10 px-3.5 text-sm font-medium',
-  lg: 'min-h-11 px-4.5 text-sm font-medium',
+  sm: 'min-h-8 px-2.5 text-xs font-medium',
+  md: 'min-h-9 px-3 text-[13px] font-medium',
+  lg: 'min-h-10 px-4 text-sm font-medium',
 };
 
 export function Button({
@@ -31,7 +31,7 @@ export function Button({
     <button
       type={type}
       disabled={isDisabled}
-      className={`ql-press inline-flex items-center justify-center gap-2 rounded-[var(--radius-sm)] disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer ${VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary} ${SIZE_CLASSES[size] || SIZE_CLASSES.md} ${className}`}
+      className={`ql-press inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-sm)] disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer ${VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary} ${SIZE_CLASSES[size] || SIZE_CLASSES.md} ${className}`}
       {...props}
     >
       {loading && (

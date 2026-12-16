@@ -22,8 +22,8 @@ export function AuthLayout({ subtitle, children }) {
               to="/"
               className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight text-[var(--text)] hover:text-[var(--accent)]"
             >
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-raised)] text-[var(--accent)]">
-                <Layers aria-hidden="true" className="h-4 w-4" />
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--accent)] text-[var(--accent-contrast)]">
+                <Layers aria-hidden="true" className="h-3.5 w-3.5" />
               </span>
               <span>{SITE_CONFIG.name}</span>
             </Link>
