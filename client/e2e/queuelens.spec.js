@@ -336,6 +336,7 @@ test.describe('QueueLens E2E suite (production build + API + worker)', () => {
       MONGODB_URI:
         process.env.MONGODB_E2E_URI ||
         'mongodb://127.0.0.1:27017/queuelens_e2e?replicaSet=rs0',
+      JWT_SECRET: e2eJwtSecret,
     };
 
     execFileSync('node', [retentionSeedScript, email], {
