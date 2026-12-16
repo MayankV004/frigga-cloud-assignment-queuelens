@@ -93,14 +93,14 @@ export function AuthLayout({ mode, children }) {
             tabIndex={-1}
             className="mx-auto mt-8 flex w-full max-w-[380px] flex-col pb-10 sm:mt-14"
           >
-            <div className="mb-7 flex justify-center">
+            <div className="mb-8 flex justify-center">
               <nav
                 aria-label="Authentication mode"
-                className="relative inline-grid grid-cols-2 items-center rounded-full bg-[var(--surface-raised)] p-1"
+                className="relative inline-grid grid-cols-2 items-center rounded-full bg-[var(--surface-raised)] p-1.5"
               >
                 <span
                   aria-hidden="true"
-                  className="ql-toggle-thumb pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-[var(--accent)] shadow-[var(--shadow-sm)]"
+                  className="ql-toggle-thumb pointer-events-none absolute inset-y-1.5 left-1.5 w-[calc(50%-6px)] rounded-full bg-[var(--accent)] shadow-[var(--shadow-sm)]"
                   style={{
                     transform: isLogin ? 'translateX(0%)' : 'translateX(100%)',
                   }}
@@ -108,7 +108,7 @@ export function AuthLayout({ mode, children }) {
                 <Link
                   to="/login"
                   aria-current={isLogin ? 'page' : undefined}
-                  className={`relative z-10 min-w-[126px] rounded-full px-4 py-1.5 text-center text-xs font-medium transition-colors duration-[var(--dur-base)] ${
+                  className={`relative z-10 min-w-[144px] sm:min-w-[156px] rounded-full px-5 py-2.5 text-center text-sm font-medium transition-colors duration-[var(--dur-base)] ${
                     isLogin
                       ? 'text-[var(--accent-contrast)]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -119,7 +119,7 @@ export function AuthLayout({ mode, children }) {
                 <Link
                   to="/register"
                   aria-current={!isLogin ? 'page' : undefined}
-                  className={`relative z-10 min-w-[126px] rounded-full px-4 py-1.5 text-center text-xs font-medium transition-colors duration-[var(--dur-base)] ${
+                  className={`relative z-10 min-w-[144px] sm:min-w-[156px] rounded-full px-5 py-2.5 text-center text-sm font-medium transition-colors duration-[var(--dur-base)] ${
                     !isLogin
                       ? 'text-[var(--accent-contrast)]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text)]'
