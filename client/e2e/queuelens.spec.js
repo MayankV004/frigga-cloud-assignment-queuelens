@@ -462,10 +462,13 @@ test.describe('QueueLens E2E suite (production build + API + worker)', () => {
     const authNav = page.getByRole('navigation', {
       name: 'Authentication mode',
     });
+    const loginNavBox = await authNav.boundingBox();
     await authNav.getByRole('link', { name: 'Create account' }).click();
     await expect(
       page.getByRole('heading', { name: 'Create account' })
     ).toBeVisible();
+    const registerNavBox = await authNav.boundingBox();
+    expect(Math.abs(loginNavBox.y - registerNavBox.y)).toBeLessThanOrEqual(1);
     await authNav.getByRole('link', { name: 'Sign in' }).click();
     await expect(
       page.getByRole('heading', { name: 'Sign in to QueueLens' })

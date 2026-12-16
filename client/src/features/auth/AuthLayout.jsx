@@ -91,7 +91,7 @@ export function AuthLayout({ mode, children }) {
           <main
             id="main-content"
             tabIndex={-1}
-            className="mx-auto my-auto flex w-full max-w-[380px] flex-col py-8"
+            className="mx-auto mt-8 flex w-full max-w-[380px] flex-col pb-10 sm:mt-14"
           >
             <div className="mb-7 flex justify-center">
               <nav
