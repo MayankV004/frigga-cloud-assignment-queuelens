@@ -97,11 +97,16 @@ export function RegisterPage() {
   };
 
   return (
-    <AuthLayout subtitle="Create your QueueLens account">
-      <div className="space-y-5">
-        <h1 className="text-xl font-semibold tracking-tight text-[var(--text)]">
-          Create account
-        </h1>
+    <AuthLayout>
+      <div className="space-y-6">
+        <div className="space-y-1.5">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
+            Create account
+          </h1>
+          <p className="text-sm text-[var(--text-muted)]">
+            Create a local workspace account to enqueue and track jobs.
+          </p>
+        </div>
 
         <div aria-live="polite">
           {serverError && <InlineAlert tone="error">{serverError}</InlineAlert>}
@@ -132,7 +137,7 @@ export function RegisterPage() {
                   setFieldErrors((prev) => ({ ...prev, name: undefined }));
                 }
               }}
-              className="min-h-11 text-base"
+              className="min-h-10 text-sm"
             />
           </FormField>
 
@@ -163,7 +168,7 @@ export function RegisterPage() {
                   setFieldErrors((prev) => ({ ...prev, email: undefined }));
                 }
               }}
-              className="min-h-11 text-base"
+              className="min-h-10 text-sm"
             />
           </FormField>
 
@@ -198,14 +203,14 @@ export function RegisterPage() {
                     }));
                   }
                 }}
-                className="min-h-11 pr-11 text-base"
+                className="min-h-10 pr-10 text-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-pressed={showPassword}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center rounded-r-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                className="absolute right-0 top-0 inline-flex h-10 w-10 items-center justify-center rounded-r-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff aria-hidden="true" className="h-4 w-4" />
@@ -245,7 +250,7 @@ export function RegisterPage() {
                   }));
                 }
               }}
-              className="min-h-11 text-base"
+              className="min-h-10 text-sm"
             />
           </FormField>
 
@@ -259,7 +264,7 @@ export function RegisterPage() {
           </Button>
         </form>
 
-        <p className="text-center text-sm text-[var(--text-muted)]">
+        <p className="text-sm text-[var(--text-muted)]">
           Already registered?{' '}
           <Link
             to="/login"

@@ -70,11 +70,16 @@ export function LoginPage() {
   };
 
   return (
-    <AuthLayout subtitle="Background job control">
-      <div className="space-y-5">
-        <h1 className="text-xl font-semibold tracking-tight text-[var(--text)]">
-          Sign in to QueueLens
-        </h1>
+    <AuthLayout>
+      <div className="space-y-6">
+        <div className="space-y-1.5">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
+            Sign in to QueueLens
+          </h1>
+          <p className="text-sm text-[var(--text-muted)]">
+            Inspect active queues, retry timelines, and dead letters.
+          </p>
+        </div>
 
         <div aria-live="polite">
           {serverError && <InlineAlert tone="error">{serverError}</InlineAlert>}
@@ -108,7 +113,7 @@ export function LoginPage() {
                   setFieldErrors((prev) => ({ ...prev, email: undefined }));
                 }
               }}
-              className="min-h-11 text-base"
+              className="min-h-10 text-sm"
             />
           </FormField>
 
@@ -140,14 +145,14 @@ export function LoginPage() {
                     }));
                   }
                 }}
-                className="min-h-11 pr-11 text-base"
+                className="min-h-10 pr-10 text-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-pressed={showPassword}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center rounded-r-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                className="absolute right-0 top-0 inline-flex h-10 w-10 items-center justify-center rounded-r-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff aria-hidden="true" className="h-4 w-4" />
@@ -168,7 +173,7 @@ export function LoginPage() {
           </Button>
         </form>
 
-        <p className="text-center text-sm text-[var(--text-muted)]">
+        <p className="text-sm text-[var(--text-muted)]">
           New to QueueLens?{' '}
           <Link
             to="/register"

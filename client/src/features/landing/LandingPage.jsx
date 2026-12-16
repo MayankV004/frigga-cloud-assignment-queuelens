@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { LifecycleSimulation } from '../../components/marketing/LifecycleSimulation.jsx';
 import { Button } from '../../components/ui/Button.jsx';
-import { Panel } from '../../components/ui/Panel.jsx';
 import { ThemeToggle } from '../../components/ui/ThemeToggle.jsx';
 import { useCurrentUser } from '../../hooks/useCurrentUser.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
@@ -120,7 +119,7 @@ export default function LandingPage() {
   const isAuthed = Boolean(user);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-screen flex flex-col bg-[var(--surface)] text-[var(--text)]">
       <a
         href="#main-content"
         className="visually-hidden fixed left-3 top-3 z-50 rounded-[var(--radius-sm)] bg-[var(--accent)] px-3 py-2 text-sm font-medium text-[var(--accent-contrast)]"
@@ -135,24 +134,24 @@ export default function LandingPage() {
               to="/"
               className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight text-[var(--text)]"
             >
-              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-raised)] text-[var(--accent)]">
-                <Layers aria-hidden="true" className="h-4 w-4" />
+              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] text-[var(--accent)]">
+                <Layers aria-hidden="true" className="h-3.5 w-3.5" />
               </span>
               <span>{SITE_CONFIG.name}</span>
             </Link>
 
-            <nav aria-label="Landing navigation" className="hidden md:flex items-center gap-5 text-xs font-medium text-[var(--text-muted)]">
-              <a href="#features" className="hover:text-[var(--text)]">
+            <nav aria-label="Landing navigation" className="hidden md:flex items-center gap-5 text-[13px] font-medium text-[var(--text-muted)]">
+              <a href="#features" className="transition-colors hover:text-[var(--text)]">
                 Features
               </a>
-              <a href="#how-it-works" className="hover:text-[var(--text)]">
+              <a href="#how-it-works" className="transition-colors hover:text-[var(--text)]">
                 How it works
               </a>
               <a
                 href={SITE_CONFIG.githubUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-[var(--text)]"
+                className="transition-colors hover:text-[var(--text)]"
               >
                 GitHub
               </a>
@@ -169,7 +168,7 @@ export default function LandingPage() {
               <>
                 <Link
                   to="/login"
-                  className="hidden sm:inline-flex min-h-9 items-center rounded-[var(--radius-sm)] px-2.5 text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+                  className="hidden sm:inline-flex min-h-8 items-center rounded-[var(--radius-sm)] px-2.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
                 >
                   Sign in
                 </Link>
@@ -184,16 +183,16 @@ export default function LandingPage() {
 
       <main id="main-content" tabIndex={-1} className="flex-1">
         {/* Hero */}
-        <section className="border-b border-[var(--border)] bg-[var(--surface)]">
-          <div className="mx-auto grid max-w-[var(--content-max-width)] grid-cols-1 gap-8 px-6 py-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-8 lg:py-16">
+        <section className="border-b border-[var(--border)]">
+          <div className="mx-auto grid max-w-[var(--content-max-width)] grid-cols-1 gap-10 px-6 py-14 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-8 lg:py-20">
             <div className="space-y-5 lg:col-span-5">
-              <span className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--surface-raised)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--text-muted)]">
-                MongoDB rs0 · Express · Node Worker
-              </span>
-              <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text)] leading-[1.15]">
+              <p className="font-mono text-xs text-[var(--text-subtle)]">
+                MongoDB rs0 · Express 5 · Node.js Worker
+              </p>
+              <h1 className="text-3xl sm:text-[42px] font-semibold tracking-[-0.025em] text-[var(--text)] leading-[1.12]">
                 Background jobs you can actually see.
               </h1>
-              <p className="text-base leading-relaxed text-[var(--text-muted)]">
+              <p className="text-[15px] leading-relaxed text-[var(--text-muted)]">
                 A MongoDB-backed job queue with atomic claims, exponential backoff, lease recovery, and a dead-letter console built for inspecting every attempt.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -238,50 +237,52 @@ export default function LandingPage() {
         {/* How it works */}
         <section
           id="how-it-works"
-          className="mx-auto max-w-[var(--content-max-width)] px-6 py-14 lg:px-8"
+          className="border-b border-[var(--border)]"
         >
-          <RevealBlock className="max-w-2xl space-y-2">
-            <p className="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
-              How it works
-            </p>
-            <h2 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
-              Predictable at-least-once job execution
-            </h2>
-            <p className="text-sm text-[var(--text-muted)]">
-              Every state transition is persisted alongside an immutable JobEvent inside MongoDB transactions.
-            </p>
-          </RevealBlock>
+          <div className="mx-auto max-w-[var(--content-max-width)] px-6 py-16 lg:px-8">
+            <RevealBlock className="max-w-2xl space-y-1.5">
+              <p className="text-xs font-medium text-[var(--text-subtle)]">
+                How it works
+              </p>
+              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text)]">
+                Predictable at-least-once job execution
+              </h2>
+              <p className="text-sm text-[var(--text-muted)]">
+                Every state transition is persisted alongside an immutable JobEvent inside MongoDB transactions.
+              </p>
+            </RevealBlock>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {HOW_IT_WORKS_STEPS.map((item, idx) => (
-              <RevealBlock key={item.step} delay={idx * 0.04}>
-                <Panel padding="md" className="h-full space-y-2.5">
-                  <span className="inline-block font-mono text-xs font-semibold text-[var(--accent)]">
-                    STEP {item.step}
-                  </span>
-                  <h3 className="text-sm font-semibold text-[var(--text)]">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-                    {item.body}
-                  </p>
-                </Panel>
-              </RevealBlock>
-            ))}
+            <div className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--border)] sm:grid-cols-2 lg:grid-cols-4">
+              {HOW_IT_WORKS_STEPS.map((item, idx) => (
+                <RevealBlock key={item.step} delay={idx * 0.04} className="bg-[var(--surface)] p-5 sm:p-6">
+                  <div className="space-y-2">
+                    <span className="inline-block font-mono text-xs text-[var(--text-subtle)]">
+                      {item.step}
+                    </span>
+                    <h3 className="text-sm font-semibold text-[var(--text)]">
+                      {item.title}
+                    </h3>
+                    <p className="text-[13px] leading-relaxed text-[var(--text-muted)]">
+                      {item.body}
+                    </p>
+                  </div>
+                </RevealBlock>
+              ))}
+            </div>
           </div>
         </section>
 
         {/* Features grid */}
         <section
           id="features"
-          className="border-y border-[var(--border)] bg-[var(--surface)]"
+          className="border-b border-[var(--border)]"
         >
-          <div className="mx-auto max-w-[var(--content-max-width)] px-6 py-14 lg:px-8">
-            <RevealBlock className="max-w-2xl space-y-2">
-              <p className="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+          <div className="mx-auto max-w-[var(--content-max-width)] px-6 py-16 lg:px-8">
+            <RevealBlock className="max-w-2xl space-y-1.5">
+              <p className="text-xs font-medium text-[var(--text-subtle)]">
                 Capabilities
               </p>
-              <h2 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
+              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text)]">
                 Built around inspectable queue mechanics
               </h2>
               <p className="text-sm text-[var(--text-muted)]">
@@ -289,22 +290,20 @@ export default function LandingPage() {
               </p>
             </RevealBlock>
 
-            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
               {FEATURES.map((feat, idx) => {
                 const Icon = feat.Icon;
                 return (
                   <RevealBlock key={feat.title} delay={idx * 0.03}>
-                    <Panel tone="raised" padding="md" className="h-full space-y-2">
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] text-[var(--accent)]">
-                        <Icon aria-hidden="true" className="h-4 w-4" />
-                      </span>
-                      <h3 className="text-sm font-semibold text-[var(--text)]">
-                        {feat.title}
+                    <div className="space-y-2 border-t border-[var(--border)] pt-4">
+                      <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
+                        <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--text-subtle)]" />
+                        <span>{feat.title}</span>
                       </h3>
-                      <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                      <p className="text-[13px] leading-relaxed text-[var(--text-muted)]">
                         {feat.description}
                       </p>
-                    </Panel>
+                    </div>
                   </RevealBlock>
                 );
               })}
@@ -313,104 +312,106 @@ export default function LandingPage() {
         </section>
 
         {/* Architecture strip */}
-        <section className="mx-auto max-w-[var(--content-max-width)] px-6 py-14 lg:px-8">
-          <RevealBlock className="space-y-6">
-            <div className="space-y-1.5">
-              <p className="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
-                Architecture
-              </p>
-              <h2 className="text-xl font-semibold tracking-tight text-[var(--text)]">
-                Decoupled API and worker processes over MongoDB rs0
-              </h2>
-            </div>
-
-            <Panel padding="md">
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-7 md:items-center">
-                <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-raised)] p-3.5 text-center md:col-span-2">
-                  <p className="font-mono text-xs font-semibold text-[var(--text)]">
-                    React Client
-                  </p>
-                  <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                    TanStack Query polling &amp; cookie auth
-                  </p>
-                </div>
-
-                <div className="flex justify-center text-[var(--text-subtle)]">
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    className="h-5 w-5 rotate-90 md:rotate-0"
-                  >
-                    <path
-                      d="M5 12h14m-4-4 4 4-4 4"
-                      stroke="currentColor"
-                      strokeWidth="1.75"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </div>
-
-                <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-raised)] p-3.5 text-center">
-                  <p className="font-mono text-xs font-semibold text-[var(--text)]">
-                    Express API
-                  </p>
-                  <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                    Zod, JWT &amp; /api/jobs
-                  </p>
-                </div>
-
-                <div className="flex justify-center text-[var(--text-subtle)]">
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    className="h-5 w-5 rotate-90 md:rotate-0"
-                  >
-                    <path
-                      d="M5 12h14m-4-4 4 4-4 4"
-                      stroke="currentColor"
-                      strokeWidth="1.75"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </div>
-
-                <div className="rounded-[var(--radius-md)] border border-[var(--status-active-border)] bg-[var(--status-active-bg)] p-3.5 text-center text-[var(--status-active-fg)]">
-                  <p className="font-mono text-xs font-semibold">
-                    MongoDB rs0
-                  </p>
-                  <p className="mt-1 text-[11px]">
-                    users · jobs · jobevents
-                  </p>
-                </div>
-
-                <div className="hidden" />
+        <section className="border-b border-[var(--border)]">
+          <div className="mx-auto max-w-[var(--content-max-width)] px-6 py-16 lg:px-8">
+            <RevealBlock className="space-y-6">
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-[var(--text-subtle)]">
+                  Architecture
+                </p>
+                <h2 className="text-xl font-semibold tracking-tight text-[var(--text)]">
+                  Decoupled API and worker processes over MongoDB rs0
+                </h2>
               </div>
 
-              <div className="mt-3 flex flex-col items-center justify-end gap-2 md:flex-row">
-                <span className="font-mono text-[11px] text-[var(--text-subtle)]">
-                  ← Atomic claim, heartbeat &amp; lease recovery
-                </span>
-                <div className="w-full rounded-[var(--radius-md)] border border-[var(--status-completed-border)] bg-[var(--status-completed-bg)] px-4 py-2.5 text-center text-[var(--status-completed-fg)] md:w-auto">
-                  <p className="font-mono text-xs font-semibold">
-                    Node.js Worker Process
-                  </p>
-                  <p className="text-[11px]">
-                    Allowlisted handlers · internal :9101 /metrics
-                  </p>
+              <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg)] p-5 sm:p-6">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-7 md:items-center">
+                  <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-center md:col-span-2">
+                    <p className="font-mono text-xs font-medium text-[var(--text)]">
+                      React Client
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                      TanStack Query polling &amp; cookie auth
+                    </p>
+                  </div>
+
+                  <div className="flex justify-center text-[var(--text-subtle)]">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      className="h-4 w-4 rotate-90 md:rotate-0"
+                    >
+                      <path
+                        d="M5 12h14m-4-4 4 4-4 4"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+
+                  <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-center">
+                    <p className="font-mono text-xs font-medium text-[var(--text)]">
+                      Express API
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                      Zod, JWT &amp; /api/jobs
+                    </p>
+                  </div>
+
+                  <div className="flex justify-center text-[var(--text-subtle)]">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      className="h-4 w-4 rotate-90 md:rotate-0"
+                    >
+                      <path
+                        d="M5 12h14m-4-4 4 4-4 4"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+
+                  <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-center md:col-span-2">
+                    <p className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text)]">
+                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--status-active-border)]" />
+                      <span>MongoDB rs0</span>
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                      users · jobs · jobevents
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-3 flex flex-col items-center justify-end gap-2.5 md:flex-row">
+                  <span className="font-mono text-[11px] text-[var(--text-subtle)]">
+                    ↑ Atomic claim, heartbeat &amp; lease recovery
+                  </span>
+                  <div className="w-full rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-center md:w-auto">
+                    <p className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text)]">
+                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--status-completed-border)]" />
+                      <span>Node.js Worker Process</span>
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                      Allowlisted handlers · internal :9101 /metrics
+                    </p>
+                  </div>
                 </div>
               </div>
-            </Panel>
-          </RevealBlock>
+            </RevealBlock>
+          </div>
         </section>
 
         {/* Final CTA */}
-        <section className="border-t border-[var(--border)] bg-[var(--surface)]">
-          <div className="mx-auto flex max-w-[var(--content-max-width)] flex-col items-start justify-between gap-4 px-6 py-10 sm:flex-row sm:items-center lg:px-8">
-            <div>
+        <section>
+          <div className="mx-auto flex max-w-[var(--content-max-width)] flex-col items-start justify-between gap-4 px-6 py-12 sm:flex-row sm:items-center lg:px-8">
+            <div className="space-y-1">
               <h2 className="text-lg font-semibold text-[var(--text)]">
                 Inspect every attempt from queue to completion.
               </h2>
@@ -453,7 +454,7 @@ export default function LandingPage() {
             href={SITE_CONFIG.githubUrl}
             target="_blank"
             rel="noreferrer"
-            className="font-medium text-[var(--accent)] hover:underline"
+            className="font-medium text-[var(--text)] transition-colors hover:text-[var(--accent)]"
           >
             GitHub Repository
           </a>

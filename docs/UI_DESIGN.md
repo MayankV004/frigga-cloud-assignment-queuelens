@@ -540,9 +540,9 @@ All **35 semantic token pairs** (`70` checks across Light and Dark modes) pass (
 |---|---|---|---|---|
 | Baseline (`main` pre-UI) | `364.67 kB` (`109.64 kB` gzip) | `25.36 kB` (`5.69 kB` gzip) | Single bundle | System font only |
 | `UI-1`–`UI-3` (before route splitting) | `521.95 kB` (`161.13 kB` gzip) | `46.88 kB` (`9.14 kB` gzip) | `LandingPage`: `15.46 kB` (`4.40 kB` gzip) | `Inter` (`48.36 kB`, preloaded) + `JetBrains Mono` (`40.40 kB`) |
-| `UI-4` (route lazy-loading + console polish) | `417.04 kB` (`136.17 kB` gzip) | `47.68 kB` (`9.32 kB` gzip) | `LandingPage` `15.74 kB`, `DashboardPage` `25.66 kB`, `JobDetailsPage` `13.43 kB`, `CreateJobDialog` `14.83 kB`, `JobsPage` `6.86 kB`, `DLQPage` `6.20 kB`, `LoginPage` `3.17 kB`, `RegisterPage` `4.63 kB`, `NotFoundPage` `2.12 kB` | Same Latin `.woff2` pair |
+| `UI-4` (route lazy-loading + console polish) | `417.00 kB` (`136.15 kB` gzip) | `47.94 kB` (`9.41 kB` gzip) | `LandingPage` `16.15 kB`, `DashboardPage` `25.66 kB`, `JobDetailsPage` `13.43 kB`, `CreateJobDialog` `15.23 kB`, `JobsPage` `6.86 kB`, `DLQPage` `6.20 kB`, `LoginPage` `3.31 kB`, `RegisterPage` `4.75 kB`, `NotFoundPage` `1.96 kB` | Same Latin `.woff2` pair |
 
-Main-chunk delta vs. pre-UI baseline after UI-4 route splitting: **`+52.37 kB` raw (`+26.53 kB` gzip)** including React Router lazy runtime + `motion` `LazyMotion`.
+Main-chunk delta vs. pre-UI baseline after UI-4 route splitting: **`+52.33 kB` raw (`+26.51 kB` gzip)** including React Router lazy runtime + `motion` `LazyMotion`.
 
 ### 14.3 Lighthouse Scores (Production Express `client/dist`, Lighthouse `13.8.0`)
 
@@ -550,11 +550,11 @@ Targets: Accessibility `>= 95`, Best Practices `>= 95`, Performance `>= 90` on l
 
 | Route | Theme | Performance | Accessibility | Best Practices | LCP | CLS |
 |---|---|---:|---:|---:|---:|---:|
-| `/` (`landing`) | Light | 100 | 100 | 96 | `0.9 s` | `0` |
+| `/` (`landing`) | Light | 99 | 100 | 96 | `0.9 s` | `0` |
 | `/` (`landing`) | Dark | 100 | 100 | 96 | `0.9 s` | `0` |
 | `/login` | Light | 100 | 100 | 96 | `0.9 s` | `0` |
 | `/login` | Dark | 100 | 100 | 96 | `0.9 s` | `0` |
-| `/dashboard` | Light | 100 | 100 | 100 | `0.9 s` | `0.046` |
-| `/dashboard` | Dark | 99 | 100 | 100 | `0.9 s` | `0` |
+| `/dashboard` | Light | 99 | 100 | 100 | `0.9 s` | `0.046` |
+| `/dashboard` | Dark | 99 | 100 | 100 | `0.9 s` | `0.046` |
 
 Note on `Best Practices = 96` on unauthenticated `/` and `/login`: `AuthProvider` probes `GET /api/auth/me` on boot and receives an expected HTTP `401`, which Chrome records in `errors-in-console`; once authenticated on `/dashboard`, Best Practices reaches `100`.

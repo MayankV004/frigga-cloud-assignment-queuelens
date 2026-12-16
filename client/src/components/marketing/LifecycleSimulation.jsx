@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { m, useReducedMotion } from 'motion/react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { getJobStatusConfig } from '../../lib/jobStatus.js';
-import { Panel } from '../ui/Panel.jsx';
 
 const MotionDiv = m.div;
 
@@ -165,10 +164,10 @@ export function LifecycleSimulation({ compact = false }) {
 
   return (
     <div ref={containerRef} className="w-full">
-      <Panel padding="none" className="overflow-hidden shadow-[var(--shadow-md)]">
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-raised)] px-4 py-2.5">
+      <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)]">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--bg)] px-4 py-2.5">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--text)]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text)]">
               <span
                 aria-hidden="true"
                 className={`h-1.5 w-1.5 rounded-full bg-[var(--accent)] ${
@@ -177,7 +176,10 @@ export function LifecycleSimulation({ compact = false }) {
               />
               <span>Simulation</span>
             </span>
-            <span className="truncate font-mono text-[11px] text-[var(--text-subtle)]">
+            <span className="text-[var(--text-subtle)]" aria-hidden="true">
+              ·
+            </span>
+            <span className="truncate font-mono text-[11px] tabular-nums text-[var(--text-subtle)]">
               step {activeIndex + 1}/{SIMULATION_FRAMES.length}
             </span>
           </div>
@@ -188,7 +190,7 @@ export function LifecycleSimulation({ compact = false }) {
                 type="button"
                 onClick={() => setUserPaused((p) => !p)}
                 aria-label={userPaused ? 'Play simulation' : 'Pause simulation'}
-                className="ql-press inline-flex h-8 items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2 text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                className="ql-press inline-flex h-7 items-center gap-1 rounded-[var(--radius-sm)] px-2 text-[11px] font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] cursor-pointer"
               >
                 {userPaused ? (
                   <>
@@ -206,7 +208,7 @@ export function LifecycleSimulation({ compact = false }) {
                 type="button"
                 onClick={() => setFrameIndex(0)}
                 aria-label="Restart simulation"
-                className="ql-press inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                className="ql-press inline-flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] cursor-pointer"
               >
                 <RotateCcw aria-hidden="true" className="h-3 w-3" />
               </button>
@@ -227,11 +229,11 @@ export function LifecycleSimulation({ compact = false }) {
                 className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0 space-y-0.5">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <span className="truncate font-medium text-[var(--text)]">
                       {job.name}
                     </span>
-                    <span className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                    <span className="font-mono text-[11px] text-[var(--text-subtle)]">
                       {job.type}
                     </span>
                   </div>
@@ -240,12 +242,12 @@ export function LifecycleSimulation({ compact = false }) {
                   </p>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2.5">
+                <div className="flex shrink-0 items-center gap-3">
                   <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
                     {job.attemptLabel}
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusCfg.badgeClasses}`}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ${statusCfg.badgeClasses}`}
                   >
                     {statusCfg.pulse && !shouldReduceMotion && (
                       <span
@@ -267,10 +269,10 @@ export function LifecycleSimulation({ compact = false }) {
           })}
         </div>
 
-        <div className="border-t border-[var(--border)] bg-[var(--surface-raised)] px-4 py-2 text-xs text-[var(--text-muted)]">
+        <div className="border-t border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-xs text-[var(--text-muted)]">
           {frame.caption}
         </div>
-      </Panel>
+      </div>
     </div>
   );
 }
