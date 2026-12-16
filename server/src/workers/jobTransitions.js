@@ -5,6 +5,55 @@ import {
   DEFAULT_MAX_BACKOFF_MS,
 } from '../utils/backoff.js';
 
+export const ALLOWED_JOB_TRANSITIONS = Object.freeze({
+  queued: Object.freeze(['active']),
+  active: Object.freeze(['completed', 'queued', 'dead']),
+  completed: Object.freeze([]),
+  dead: Object.freeze(['queued']),
+});
+
+/**
+ * Return true when transitioning between two job statuses is permitted by the state machine.
+ */
+export function canTransitionJobStatus(fromStatus, toStatus) {
+  return Boolean(ALLOWED_JOB_TRANSITIONS[fromStatus]?.includes(toStatus));
+}
+
+/**
+ * Determine whether a failed or expired active attempt schedules a retry or moves to dead-letter.
+ * Note: maxAttempts includes the initial attempt.
+ */
+export function resolveFailureOutcome({
+  attemptsMade,
+  maxAttempts,
+  backoffMs,
+  maxBackoffMs = DEFAULT_MAX_BACKOFF_MS,
+  now = new Date(),
+}) {
+  const attemptsRemain = attemptsMade < maxAttempts;
+  if (!attemptsRemain) {
+    return {
+      attemptsRemain: false,
+      nextStatus: 'dead',
+      delayMs: 0,
+      nextRunAt: null,
+    };
+  }
+
+  const delayMs = calculateRetryDelayMs({
+    attempt: attemptsMade,
+    backoffMs,
+    maxBackoffMs,
+  });
+
+  return {
+    attemptsRemain: true,
+    nextStatus: 'queued',
+    delayMs,
+    nextRunAt: new Date(now.getTime() + delayMs),
+  };
+}
+
 export function sanitizeErrorMessage(message, fallback = 'Job execution failed.') {
   const text = typeof message === 'string' && message.trim() ? message.trim() : fallback;
   return text.slice(0, 2000);
@@ -26,23 +75,13 @@ export async function applyFailureOrExpiryTransition({
   session,
 }) {
   const safeError = sanitizeErrorMessage(errorMessage);
-  const attemptsRemain = job.attemptsMade < job.maxAttempts;
-
-  let nextStatus;
-  let nextRunAt = null;
-  let delayMs = 0;
-
-  if (attemptsRemain) {
-    nextStatus = 'queued';
-    delayMs = calculateRetryDelayMs({
-      attempt: job.attemptsMade,
-      backoffMs: job.backoffMs,
-      maxBackoffMs,
-    });
-    nextRunAt = new Date(now.getTime() + delayMs);
-  } else {
-    nextStatus = 'dead';
-  }
+  const { attemptsRemain, nextStatus, delayMs, nextRunAt } = resolveFailureOutcome({
+    attemptsMade: job.attemptsMade,
+    maxAttempts: job.maxAttempts,
+    backoffMs: job.backoffMs,
+    maxBackoffMs,
+    now,
+  });
 
   const updateSet = {
     status: nextStatus,

@@ -1,3 +1,4 @@
+import { SignJWT } from 'jose';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -108,6 +109,21 @@ describe('Authentication and middleware integration', () => {
       .set('Cookie', ['ql_session=not.a.valid.jwt']);
     expect(badJwt.status).toBe(401);
     expect(badJwt.body.error.code).toBe('UNAUTHENTICATED');
+
+    const reg = await request(app)
+      .post('/api/auth/register')
+      .send(buildUserInput({ email: 'expired@example.test' }));
+    const expiredToken = await new SignJWT({ authVersion: 0 })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setSubject(reg.body.data.user.id)
+      .setIssuedAt()
+      .setExpirationTime(Math.floor(Date.now() / 1000) - 60)
+      .sign(new TextEncoder().encode(env.JWT_SECRET));
+    const expiredRes = await request(app)
+      .get('/api/auth/me')
+      .set('Cookie', [`ql_session=${expiredToken}`]);
+    expect(expiredRes.status).toBe(401);
+    expect(expiredRes.body.error.code).toBe('UNAUTHENTICATED');
   });
 
   it('IT-AUTH-05: revokes copied JWT after logout via authVersion increment', async () => {

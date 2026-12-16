@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
@@ -303,5 +304,57 @@ describe('Jobs and Dashboard REST APIs', () => {
       dead: 1,
       successRate: 66.7,
     });
+  });
+
+  it('rejects MongoDB operator injection in query filters and job payloads with 400 VALIDATION_ERROR', async () => {
+    const { cookie } = await registerAndGetCookie(app, 'inject@example.test');
+
+    const badFilter = await request(app)
+      .get('/api/jobs?status[$ne]=completed')
+      .set('Cookie', [cookie]);
+    expect(badFilter.status).toBe(400);
+    expect(badFilter.body.error.code).toBe('VALIDATION_ERROR');
+
+    const badPayload = await request(app)
+      .post('/api/jobs')
+      .set('Cookie', [cookie])
+      .send({
+        name: 'Operator probe',
+        type: 'SEND_EMAIL',
+        payload: {
+          to: { $ne: '' },
+          subject: 'Probe',
+          bodyPreview: 'Body',
+          $where: '1 == 1',
+        },
+      });
+    expect(badPayload.status).toBe(400);
+    expect(badPayload.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('verifies job list query uses owner-scoped compound index via explain("executionStats")', async () => {
+    const { user } = await registerAndGetCookie(app, 'explainlist@example.test');
+
+    const docs = Array.from({ length: 12 }, (_, idx) => ({
+      createdBy: user.id,
+      name: `List job ${idx}`,
+      type: 'GENERATE_REPORT',
+      payload: { reportName: `R${idx}` },
+      status: idx % 2 === 0 ? 'queued' : 'completed',
+      priority: (idx % 5) + 1,
+    }));
+    await Job.create(docs);
+
+    const explain = await Job.find({
+      createdBy: new mongoose.Types.ObjectId(user.id),
+      status: 'queued',
+    })
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .explain('executionStats');
+
+    const planText = JSON.stringify(explain.queryPlanner.winningPlan);
+    expect(planText).toContain('IXSCAN');
+    expect(planText).toContain('createdBy');
   });
 });

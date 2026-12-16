@@ -258,3 +258,39 @@ Security checks:
 - Confirm all unsafe requests reject untrusted Origin values.
 - Inspect browser storage/cookies on localhost (`HttpOnly`, `SameSite=Lax`) and verify `COOKIE_SECURE=true` sets `Secure` in automated tests.
 - Scan logs and source for passwords, cookies, JWTs, and connection strings.
+
+## 11. P5 measured verification results (2026-12-16)
+
+### Automated suite results
+
+| Check | Command | Outcome | Observed Counts |
+|---|---|---|---|
+| Dependency audit | `npm audit --omit=dev` | PASS | `found 0 vulnerabilities` |
+| Lint | `npm run lint` | PASS | 0 ESLint errors, 0 warnings across server and client |
+| Server unit tests | `npm test -w server` | PASS | 6 files, 19 tests passed (`models`, `handlerSchemas`, `env`, `jobState`, `requestFingerprint`, `backoff`) |
+| Client UI tests | `npm test -w client` | PASS | 11 files, 16 tests passed (`App`, `LoginPage`, `DashboardPage`, `JobsPage`, `CreateJobDialog`, `JobDetailsPage`, `DLQPage`, `JobFilters`, `JobStatusBadge`, `EventTimeline`, `formatters`) |
+| Server integration tests | `RATE_LIMIT_ENABLED=false MONGODB_TEST_URI='mongodb://127.0.0.1:27017/queuelens_test?replicaSet=rs0' npm run test:integration` | PASS | 6 files, 38 tests passed (`auth`, `jobsApi`, `retryAndDlq`, `leaseRecovery`, `workerClaim`, `health`) |
+| Production build | `npm run build` | PASS | Built `client/dist/index.html` (0.50 kB), CSS (25.36 kB), JS (364.56 kB) in 259 ms |
+
+### Security and hygiene verification
+
+- **Ignored secrets:** `git check-ignore -v .env` confirmed `.env` is ignored; `git ls-files .env` returned no tracked files; source scan across `server/src` and `client/src` found no hardcoded MongoDB URIs, JWT secrets, or password hashes.
+- **Automated security controls verified:**
+  - `IT-AUTH-01`–`07`, expired JWT rejection (`401 UNAUTHENTICATED`), `COOKIE_SECURE=true` (`Secure` cookie flag), `authVersion` revocation on logout, `403 FORBIDDEN` on untrusted `Origin`, `413 PAYLOAD_TOO_LARGE` JSON envelope, and `429 RATE_LIMITED` rate-limit enforcement.
+  - `IT-JOB-09` confirmed `lockToken` and `requestFingerprint` are stripped from job list and detail DTOs; `jobsApi.test.js` confirmed MongoDB operator injection (`?status[$ne]=...` and `$where`/`$ne` in payload) is rejected with `400 VALIDATION_ERROR`.
+
+### Performance smoke test and MongoDB `explain("executionStats")`
+
+- **Environment:** Local Linux host running Node `v26.15.0` and Docker `mongo:8` (`rs0` single-node replica set).
+- **Seed dataset:** `npm --workspace=server run seed:demo -- --reset-demo --count=1000` (`1,000` jobs, `1,800` events for `demo@example.test`), reset back to `8` curated fixtures after benchmarking.
+- **Load profile:** `10` concurrent authenticated read clients issuing `5` requests each (`50` requests per endpoint total) with rate limiting disabled (`RATE_LIMIT_ENABLED=false`) against local `createApp()`:
+  - `GET /api/jobs?status=queued&limit=20&sort=createdAt_desc`: `errors = 0`, `p50 = 21.89 ms`, `p95 = 64.38 ms`, `max = 69.23 ms`.
+  - `GET /api/dashboard/stats`: `errors = 0`, `p50 = 20.32 ms`, `p95 = 35.20 ms`, `max = 41.17 ms`.
+- **Query plans on 1,000-job dataset:**
+  - Job list (`{ createdBy, status }` sorted by `{ createdAt: -1 }`, limit `20`): `IXSCAN` using `createdBy_1_status_1_createdAt_-1`, `nReturned = 20`, `totalKeysExamined = 20`, `totalDocsExamined = 20`, `inMemorySort = false`, `executionTimeMillis = 0`.
+  - Worker claim (`{ status: 'queued', runAt: { $lte: ... } }` sorted by `{ priority: -1, createdAt: 1 }`, limit `1`): `IXSCAN` using `status_1_priority_-1_createdAt_1_runAt_1`, `nReturned = 1`, `totalKeysExamined = 1`, `totalDocsExamined = 1`, `inMemorySort = false`, `executionTimeMillis = 0`.
+
+### Known limitations and deferred manual steps
+
+- **Coverage report:** `@vitest/coverage-v8` is not installed in the workspace dependencies, so line-coverage percentages were not measured (tests focused on behavioral correctness across the §3 and §4 matrices instead of synthetic coverage targets).
+- **Interactive Chrome GUI verification:** Live Chrome DevTools connection was unavailable on this host (`DevToolsActivePort` not open), so UI workflows were verified via Testing Library (`vitest` + `jsdom`) and live HTTP calls through the Vite `/api` proxy (`http://localhost:5173`) paired with a running worker process; visual layout at `360 px` and live keyboard traversal in Chrome (`Smoke-01`, `Smoke-02`) remain to be captured during P6 local demo recording.
