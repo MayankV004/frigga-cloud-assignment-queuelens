@@ -53,14 +53,14 @@
 
 ## Activity 4 — Retry, DLQ, and lease recovery
 
-- **Date:** TBD
-- **Code0 mode/capability used:** TBD
-- **Prompt/task actually submitted:** TBD
-- **What Code0/agent returned:** TBD
-- **What I independently checked:** TBD
-- **Tests/commands run and actual result:** TBD
-- **Final outcome:** TBD
-- **Evidence:** `docs/assets/TBD`
+- **Date:** 2026-12-16
+- **Code0 mode/capability used:** Antigravity P3 implementation session (VS Code Code0 extension still pending)
+- **Prompt/task actually submitted:** Implement P3 (`P3-T01`–`P3-T06`): capped exponential backoff, heartbeat, independent `LeaseRecovery` timer, graceful shutdown, `requestFingerprint` idempotency (`200` / `409`), DLQ manual retry (auto-resetting `failUntilAttempt = 0`), `explain("executionStats")` check, and reliability tests.
+- **What Code0/agent returned:** Implemented `backoff.js`, `requestFingerprint.js`, `jobTransitions.js`, `heartbeat.js`, `leaseRecovery.js`, `shutdown.js`, updated `jobProcessor.js`, `workerLoop.js`, `worker.js`, `jobService.js`, `jobController.js`, `jobRoutes.js`, and added unit/integration tests covering `IT-REL-01`–`09`, `IT-AUTH-07`, `IT-JOB-05`, `IT-WRK-09`, and claim-index `explain("executionStats")`.
+- **What I independently checked:** Ran `npm run lint`, `npm test`, `npm run test:integration`, `npm run build`, and a live two-process demo (`failUntilAttempt=1` retry-to-complete + `failUntilAttempt=5, maxAttempts=2` dead -> manual retry -> generation 1 completion).
+- **Tests/commands run and actual result:** `npm run lint` PASS; `npm test` PASS (17 server unit + 1 client unit); `npm run test:integration` PASS (36 integration tests); `npm run build` PASS.
+- **Final outcome:** P3 queue reliability complete and verified across unit, integration, and live two-process runs.
+- **Evidence:** `server/src/workers/leaseRecovery.js`, `server/tests/integration/retryAndDlq.test.js`, `server/tests/integration/leaseRecovery.test.js`
 
 ## Activity 5 — Testing, debugging, or security review
 

@@ -45,5 +45,11 @@ export function createJobRouter({ env, authenticate, jobCreateLimiter }) {
     asyncHandler(controller.listEvents)
   );
 
+  router.post(
+    '/:jobId/retry',
+    validateObjectIdParam('jobId'),
+    asyncHandler(controller.retry)
+  );
+
   return router;
 }

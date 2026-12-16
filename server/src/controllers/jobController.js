@@ -3,6 +3,7 @@ import {
   createJob,
   getJobById,
   listJobs,
+  manualRetryJob,
 } from '../services/jobService.js';
 
 /**
@@ -71,6 +72,18 @@ export function createJobController(env) {
           total,
           requestId: req.id,
         },
+      });
+    },
+
+    async retry(req, res) {
+      const job = await manualRetryJob({
+        userId: req.user.id,
+        jobId: req.params.jobId,
+      });
+
+      res.status(200).json({
+        data: { job },
+        meta: { requestId: req.id },
       });
     },
   };

@@ -1,27 +1,55 @@
 import { claimNextJob } from './claimNextJob.js';
 import { processClaimedJob } from './jobProcessor.js';
+import { recoverExpiredLeases } from './leaseRecovery.js';
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /**
- * Create a bounded-concurrency worker loop with sequential per-tick claiming.
+ * Create a bounded-concurrency worker loop with sequential per-tick claiming
+ * and an independent LeaseRecovery timer decoupled from claim-slot availability.
  */
 export function createWorkerLoop({
   workerId,
   concurrency,
   pollIntervalMs,
   leaseMs,
+  heartbeatMs = 5000,
+  leaseRecoveryIntervalMs = 5000,
+  leaseRecoveryBatchSize = 20,
   handlerTimeoutMs,
   maxPayloadBytes,
   shutdownGraceMs = 10000,
+  nowFn = () => new Date(),
   logger,
 }) {
   const activeTasks = new Set();
   let stopping = false;
   let tickRunning = false;
+  let recoveryRunning = false;
   let pollTimer = null;
+  let recoveryTimer = null;
+
+  async function runRecoveryPass() {
+    if (stopping || recoveryRunning) {
+      return null;
+    }
+
+    recoveryRunning = true;
+    try {
+      return await recoverExpiredLeases({
+        batchSize: leaseRecoveryBatchSize,
+        nowFn,
+        logger,
+      });
+    } catch (error) {
+      logger?.error({ err: error, workerId }, 'worker.lease_recovery_error');
+      return null;
+    } finally {
+      recoveryRunning = false;
+    }
+  }
 
   async function runTick() {
     if (stopping || tickRunning) {
@@ -36,7 +64,11 @@ export function createWorkerLoop({
           break;
         }
 
-        const job = await claimNextJob({ workerId, leaseMs });
+        const job = await claimNextJob({
+          workerId,
+          leaseMs,
+          now: nowFn(),
+        });
         if (!job) {
           break;
         }
@@ -54,8 +86,11 @@ export function createWorkerLoop({
 
         const taskPromise = processClaimedJob(job, {
           workerId,
+          leaseMs,
+          heartbeatMs,
           maxPayloadBytes,
           handlerTimeoutMs,
+          nowFn,
           logger,
         }).finally(() => {
           activeTasks.delete(taskPromise);
@@ -71,13 +106,17 @@ export function createWorkerLoop({
   }
 
   function start() {
-    if (pollTimer) {
-      return;
-    }
-    pollTimer = setInterval(() => {
+    if (!pollTimer) {
+      pollTimer = setInterval(() => {
+        void runTick();
+      }, pollIntervalMs);
       void runTick();
-    }, pollIntervalMs);
-    void runTick();
+    }
+    if (!recoveryTimer) {
+      recoveryTimer = setInterval(() => {
+        void runRecoveryPass();
+      }, leaseRecoveryIntervalMs);
+    }
   }
 
   async function stop() {
@@ -85,6 +124,10 @@ export function createWorkerLoop({
     if (pollTimer) {
       clearInterval(pollTimer);
       pollTimer = null;
+    }
+    if (recoveryTimer) {
+      clearInterval(recoveryTimer);
+      recoveryTimer = null;
     }
 
     if (activeTasks.size > 0) {
@@ -99,6 +142,7 @@ export function createWorkerLoop({
     start,
     stop,
     runTick,
+    runRecoveryPass,
     getActiveCount: () => activeTasks.size,
   };
 }

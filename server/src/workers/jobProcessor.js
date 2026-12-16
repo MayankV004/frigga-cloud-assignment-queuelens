@@ -3,17 +3,23 @@ import { getHandler } from '../jobs/registry.js';
 import { Job } from '../models/Job.js';
 import { assertWithinPayloadLimit } from '../schemas/handlerSchemas.js';
 import { recordJobEvent } from '../services/eventService.js';
+import { DEFAULT_MAX_BACKOFF_MS } from '../utils/backoff.js';
+import { startHeartbeat } from './heartbeat.js';
+import { applyFailureOrExpiryTransition } from './jobTransitions.js';
 
 /**
- * Execute a claimed job outside any transaction and persist completion with lock-token CAS.
- * Retry, DLQ, and heartbeat/lease recovery extensions are added in P3.
+ * Execute a claimed job outside any transaction with heartbeat and timeout guards,
+ * then persist completion or retry/DLQ transitions using lock-token CAS.
  */
 export async function processClaimedJob(
   job,
   {
     workerId,
+    leaseMs = 15000,
+    heartbeatMs = 5000,
     maxPayloadBytes = 16384,
     handlerTimeoutMs = 30000,
+    maxBackoffMs = DEFAULT_MAX_BACKOFF_MS,
     nowFn = () => new Date(),
     logger,
   }
@@ -21,13 +27,32 @@ export async function processClaimedJob(
   const startedMs = Date.now();
   const controller = new AbortController();
   let timedOut = false;
+  let ownershipLost = false;
+
+  const heartbeat = startHeartbeat({
+    jobId: job._id,
+    workerId,
+    lockToken: job.lockToken,
+    leaseMs,
+    heartbeatMs,
+    nowFn,
+    logger,
+    onOwnershipLost: () => {
+      ownershipLost = true;
+      controller.abort(new Error('Lease ownership lost.'));
+    },
+  });
 
   const timeoutId = setTimeout(() => {
     timedOut = true;
-    controller.abort(new Error(`Handler timed out after ${handlerTimeoutMs}ms.`));
+    controller.abort(
+      new Error(`Handler timed out after ${handlerTimeoutMs}ms.`)
+    );
   }, handlerTimeoutMs);
 
   let result;
+  let handlerError = null;
+
   try {
     const handler = getHandler(job.type);
     result = await handler(job.payload, {
@@ -39,6 +64,32 @@ export async function processClaimedJob(
     });
     assertWithinPayloadLimit(result, maxPayloadBytes);
   } catch (error) {
+    handlerError = error;
+  } finally {
+    heartbeat.stop();
+    clearTimeout(timeoutId);
+  }
+
+  if (handlerError) {
+    if (ownershipLost) {
+      logger?.warn(
+        {
+          event: 'job.ownership_lost',
+          jobId: job._id.toString(),
+          workerId,
+          attempt: job.attemptsMade,
+          durationMs: Date.now() - startedMs,
+        },
+        'job.ownership_lost'
+      );
+      return { status: 'ownership_lost', job: null };
+    }
+
+    const failedAt = nowFn();
+    const failureMessage = timedOut
+      ? `Handler timed out after ${handlerTimeoutMs}ms.`
+      : handlerError?.message || 'Job execution failed.';
+
     logger?.error(
       {
         event: 'job.failed',
@@ -47,13 +98,78 @@ export async function processClaimedJob(
         attempt: job.attemptsMade,
         timedOut,
         durationMs: Date.now() - startedMs,
-        errorMessage: error?.message,
+        errorMessage: failureMessage,
       },
       'job.failed'
     );
-    return { status: 'failed', error };
-  } finally {
-    clearTimeout(timeoutId);
+
+    const session = await mongoose.startSession();
+    let updated = null;
+
+    try {
+      await session.withTransaction(async () => {
+        updated = await applyFailureOrExpiryTransition({
+          filter: {
+            _id: job._id,
+            status: 'active',
+            lockedBy: workerId,
+            lockToken: job.lockToken,
+          },
+          job,
+          now: failedAt,
+          reasonEventType: 'JOB_FAILED',
+          reasonMessage: `Attempt ${job.attemptsMade} failed: ${failureMessage}`,
+          errorMessage: failureMessage,
+          metadata: {
+            workerId,
+            timedOut,
+            durationMs: Date.now() - startedMs,
+          },
+          maxBackoffMs,
+          session,
+        });
+      });
+    } finally {
+      await session.endSession();
+    }
+
+    if (!updated) {
+      logger?.warn(
+        {
+          event: 'job.stale_lock',
+          jobId: job._id.toString(),
+          workerId,
+          attempt: job.attemptsMade,
+        },
+        'job.stale_lock'
+      );
+      return { status: 'stale_lock', job: null };
+    }
+
+    if (updated.status === 'queued') {
+      logger?.info(
+        {
+          event: 'job.retry_scheduled',
+          jobId: updated._id.toString(),
+          workerId,
+          attempt: updated.attemptsMade,
+          nextRunAt: updated.runAt,
+        },
+        'job.retry_scheduled'
+      );
+      return { status: 'retry_scheduled', job: updated, error: handlerError };
+    }
+
+    logger?.warn(
+      {
+        event: 'job.dead',
+        jobId: updated._id.toString(),
+        workerId,
+        attempt: updated.attemptsMade,
+      },
+      'job.dead'
+    );
+    return { status: 'dead', job: updated, error: handlerError };
   }
 
   const completedAt = nowFn();
