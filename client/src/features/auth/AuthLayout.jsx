@@ -57,10 +57,8 @@ export function AuthLayout({ children }) {
         className="mx-auto flex w-full max-w-5xl flex-1 items-center px-5 py-10 sm:px-8"
       >
         <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
-          <div className="mx-auto w-full max-w-[400px] lg:col-span-5 lg:max-w-none">
-            <div className="rounded-2xl bg-[var(--surface)] p-7 shadow-[var(--shadow-md)] sm:p-8">
-              {children}
-            </div>
+          <div className="mx-auto w-full max-w-[400px] bg-transparent lg:col-span-5 lg:max-w-none">
+            {children}
           </div>
 
           <aside

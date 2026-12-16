@@ -111,7 +111,7 @@ flowchart TD
 
 **Purpose:** Authenticate existing users.
 
-**Layout:** `AuthLayout` inherits the warm-paper `.ql-landing-paper` palette and `Newsreader Variable` serif headings — centered card under `1024 px`; borderless split layout `>= 1024 px` (form card left, warm-paper editorial overview + 3 lifecycle highlights right), `ThemeToggle compact` and link back to `/` in the header.
+**Layout:** `AuthLayout` inherits the warm-paper `.ql-landing-paper` palette and `Newsreader Variable` serif headings — transparent, borderless form with `rounded-full` inputs and primary CTA centered under `1024 px`; borderless split layout `>= 1024 px` (transparent form left, warm-paper editorial overview + 3 lifecycle highlights right), `ThemeToggle compact` and link back to `/` in the header.
 
 **Components:** `AuthLayout`, `FormField`, `Input`, `Button`, `InlineAlert`, `QueueLensMark`.
 
@@ -151,7 +151,7 @@ flowchart TD
 
 **Purpose:** Create an individual account.
 
-**Layout:** Same warm-paper `AuthLayout` split shell as Login (`<1024 px` centered, `>=1024 px` split with product highlights); fields Name, Email, Password, Confirm Password, show/hide toggle, and `aria-live` error alert.
+**Layout:** Same borderless transparent warm-paper `AuthLayout` split shell and `rounded-full` inputs as Login (`<1024 px` centered, `>=1024 px` split with product highlights); fields Name, Email, Password, Confirm Password, show/hide toggle, and `aria-live` error alert.
 
 **States:** Empty, validation error, submitting, email-already-exists, success redirect.
 

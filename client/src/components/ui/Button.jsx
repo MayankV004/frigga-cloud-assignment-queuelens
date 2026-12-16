@@ -19,6 +19,7 @@ export function Button({
   children,
   variant = 'primary',
   size = 'md',
+  pill = false,
   loading = false,
   disabled = false,
   type = 'button',
@@ -26,12 +27,13 @@ export function Button({
   ...props
 }) {
   const isDisabled = disabled || loading;
+  const shapeClass = pill ? 'rounded-full' : 'rounded-[var(--radius-sm)]';
 
   return (
     <button
       type={type}
       disabled={isDisabled}
-      className={`ql-press inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-sm)] disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer ${VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary} ${SIZE_CLASSES[size] || SIZE_CLASSES.md} ${className}`}
+      className={`ql-press inline-flex items-center justify-center gap-1.5 ${shapeClass} disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer ${VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary} ${SIZE_CLASSES[size] || SIZE_CLASSES.md} ${className}`}
       {...props}
     >
       {loading && (

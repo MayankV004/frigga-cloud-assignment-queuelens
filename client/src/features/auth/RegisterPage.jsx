@@ -126,6 +126,7 @@ export function RegisterPage() {
               type="text"
               autoComplete="name"
               required
+              pill
               value={name}
               invalid={Boolean(fieldErrors.name)}
               aria-describedby={
@@ -137,7 +138,7 @@ export function RegisterPage() {
                   setFieldErrors((prev) => ({ ...prev, name: undefined }));
                 }
               }}
-              className="min-h-10 text-sm"
+              className="min-h-11 bg-[var(--surface)] text-sm"
             />
           </FormField>
 
@@ -157,6 +158,7 @@ export function RegisterPage() {
               autoCapitalize="none"
               spellCheck={false}
               required
+              pill
               value={email}
               invalid={Boolean(fieldErrors.email)}
               aria-describedby={
@@ -168,7 +170,7 @@ export function RegisterPage() {
                   setFieldErrors((prev) => ({ ...prev, email: undefined }));
                 }
               }}
-              className="min-h-10 text-sm"
+              className="min-h-11 bg-[var(--surface)] text-sm"
             />
           </FormField>
 
@@ -187,6 +189,7 @@ export function RegisterPage() {
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
                 required
+                pill
                 value={password}
                 invalid={Boolean(fieldErrors.password)}
                 aria-describedby={
@@ -203,14 +206,14 @@ export function RegisterPage() {
                     }));
                   }
                 }}
-                className="min-h-10 pr-10 text-sm"
+                className="min-h-11 bg-[var(--surface)] pr-12 text-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-pressed={showPassword}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-0 top-0 inline-flex h-10 w-10 items-center justify-center rounded-r-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center rounded-r-full text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff aria-hidden="true" className="h-4 w-4" />
@@ -234,6 +237,7 @@ export function RegisterPage() {
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
               required
+              pill
               value={confirmPassword}
               invalid={Boolean(fieldErrors.confirmPassword)}
               aria-describedby={
@@ -250,13 +254,14 @@ export function RegisterPage() {
                   }));
                 }
               }}
-              className="min-h-10 text-sm"
+              className="min-h-11 bg-[var(--surface)] text-sm"
             />
           </FormField>
 
           <Button
             type="submit"
-            className="w-full"
+            pill
+            className="min-h-11 w-full"
             size="lg"
             loading={submitting}
           >
