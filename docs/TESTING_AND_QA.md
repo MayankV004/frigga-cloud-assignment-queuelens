@@ -19,7 +19,8 @@ flowchart TB
 | Unit | Pure functions and business rules | Vitest | Most tests; fast and deterministic. |
 | Integration | Express routes, MongoDB persistence, transactions, worker claim/retry/lease behaviour | Vitest + Supertest + Docker `rs0` MongoDB replica-set test DB | Focus on critical state transitions and authorization. |
 | UI component | Loading/error/empty states and user interaction | Vitest + Testing Library + user-event | Cover the primary screens/components. |
-| Manual | Browser layout, accessibility, end-to-end flow, Postman workflow, local live demo | Browser + Postman + MongoDB Compass | Required before submission (Playwright E2E deferred to Post-MVP). |
+| Browser E2E | Real browser routing, cookie auth/logout/expiry, `<dialog>` focus & Escape, `360 px` layout, and live API + worker lifecycles | Playwright (`@playwright/test`) over `client/dist` + API + worker (`retries: 0`) | 5 automated end-to-end specs in CI (`client/e2e/queuelens.spec.js`). |
+| Manual | Exploratory layout, Postman workflow, local live-demo recording | Browser + Postman + MongoDB Compass | Verification walkthrough captured in `docs/assets/`. |
 
 ## 2. Test tooling and commands
 
@@ -41,6 +42,9 @@ npm test -w client
 # Lint and production build
 npm run lint
 npm run build
+
+# Playwright browser E2E suite (requires built client/dist and Docker rs0 MongoDB)
+npm run test:e2e
 
 # Start app and worker in separate terminals
 npm run dev
@@ -126,9 +130,9 @@ Run tests against the Docker single-node `rs0` replica set (`docker-compose.yml`
 
 Use an injectable clock and short test lease settings rather than sleeping for 15 seconds in every test. Use deterministic handler fixtures; don't rely on real network calls or wall-clock timing where avoidable.
 
-## 5. Manual browser smoke verification
+## 5. Browser smoke verification (Automated Playwright E2E)
 
-*(Playwright browser E2E automation is deferred to Post-MVP / Out of Scope; execute these scenarios manually before submission and capture in the demo recording.)*
+*(Automated in P7a via [`client/e2e/queuelens.spec.js`](../client/e2e/queuelens.spec.js) against `client/dist` + production Express API + separate worker process with `RATE_LIMIT_ENABLED=false`, `E2E_PORT=5055` `[DEFAULT ASSUMED]`, `MONGODB_E2E_URI=mongodb://127.0.0.1:27017/queuelens_e2e?replicaSet=rs0` `[DEFAULT ASSUMED]`, and `JOB_POLL_INTERVAL_MS=250` `[DEFAULT ASSUMED]`.)*
 
 ### Smoke-01 — Successful job lifecycle
 
@@ -145,9 +149,9 @@ Use an injectable clock and short test lease settings rather than sleeping for 1
 4. Click Retry and confirm in the native confirmation `<dialog>` (which triggers empty-body `POST /api/jobs/:jobId/retry` and resets `payload.failUntilAttempt` to `0`).
 5. Verify new generation and completed status while all prior generation 0 events remain.
 
-### Post-MVP / Out of Scope
+### Automated E2E coverage notes
 
-- Automated Playwright E2E test suite (`client/e2e/queuelens.spec.js`).
+- `Smoke-01`, `Smoke-02`, cookie logout + expired JWT check, native `<dialog>` focus/Escape check, and `360 px` mobile layout run cleanly with `retries: 0` and per-test synthetic user cleanup via `server/scripts/cleanupE2eUser.js`.
 
 ## 6. Coverage targets
 
@@ -182,6 +186,7 @@ GitHub Actions must block a merge/build on:
 - Backend unit or integration test failure (against a Docker/service `mongo:8` container configured with `--replSet rs0` + `rs.initiate()`).
 - Frontend unit test failure.
 - React production build failure.
+- Playwright browser E2E failure (`npm run test:e2e`, uploading traces/screenshots on failure only).
 
 Security checks:
 
@@ -293,4 +298,4 @@ Security checks:
 ### Known limitations and deferred manual steps
 
 - **Coverage report:** `@vitest/coverage-v8` is not installed in the workspace dependencies, so line-coverage percentages were not measured (tests focused on behavioral correctness across the §3 and §4 matrices instead of synthetic coverage targets).
-- **Live Chrome verification update (P6):** Headless Google Chrome (`1440×900` desktop and `360×800` mobile) verified the compiled production bundle served by `NODE_ENV=production npm run start -w server` + `NODE_ENV=production npm run worker -w server` across login, dashboard, jobs list, native `<dialog>` job creation, `JOB_COMPLETED` timeline updates (fixed `JobDetailsPage.jsx` event invalidation on `job.updatedAt`), DLQ manual retry, `360 px` layout (`scrollWidth === 360`), `0` console/page/network errors, and captured screenshots + `queuelens-local-demo.mp4` in `docs/assets/`.
+- **Live Chrome verification update (P6) & P7a Playwright E2E:** Headless Google Chrome (`1440×900` desktop and `360×800` mobile) verified the compiled production bundle served by `NODE_ENV=production npm run start -w server` + `NODE_ENV=production npm run worker -w server` across login, dashboard, jobs list, native `<dialog>` job creation, `JOB_COMPLETED` timeline updates (fixed `JobDetailsPage.jsx` event invalidation on `job.updatedAt`), DLQ manual retry, `360 px` layout (`scrollWidth === 360`), `0` console/page/network errors, and captured screenshots + `queuelens-local-demo.mp4` in `docs/assets/`. In **P7a (`L-011`)**, `npm run test:e2e` automated these checks in `client/e2e/queuelens.spec.js` (5 tests passing across 3 consecutive runs with `retries: 0` plus a verified intentional-failure check emitting trace/screenshot artifacts).

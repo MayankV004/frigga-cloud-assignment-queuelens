@@ -12,6 +12,9 @@ queuelens/
 │   └── workflows/
 │       └── ci.yml                         # CI: install, lint, test (Docker/service rs0 MongoDB), build
 ├── client/                                # React SPA workspace
+│   ├── e2e/
+│   │   └── queuelens.spec.js              # Playwright E2E tests (Smoke-01/02, auth expiry, dialog, 360px)
+│   ├── playwright.config.js               # Playwright config spawning API + worker over client/dist
 │   ├── public/
 │   │   └── favicon.svg                    # Application favicon
 │   ├── src/
@@ -125,8 +128,9 @@ queuelens/
 │   │   ├── app.js                           # Express app; no listen() call
 │   │   └── server.js                        # API bootstrap/listen/static SPA
 │   ├── scripts/
-│   │   ├── seedDemo.js                      # Creates synthetic demo jobs (implemented in P4)
-│   │   └── migrate.js                       # Explicit index/data migrations
+│   │   ├── cleanupE2eUser.js              # Deletes synthetic e2e-* test user & jobs after E2E runs
+│   │   ├── seedDemo.js                    # Creates synthetic demo jobs (implemented in P4)
+│   │   └── migrate.js                     # Explicit index/data migrations
 │   ├── tests/
 │   │   ├── unit/
 │   │   │   ├── backoff.test.js

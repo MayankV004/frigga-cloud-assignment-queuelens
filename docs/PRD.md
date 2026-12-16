@@ -245,7 +245,7 @@ As a developer, I want abandoned active jobs to be recovered after a worker leas
 ### Post-MVP / Out of Scope
 
 - Real email delivery, cloud file processing, report downloads, arbitrary scripts, Redis/BullMQ/Kafka, cancellation, organisation/team management, push notifications, billing, production SLAs, and multi-region deployment.
-- **Deferred from MVP build to protect the 72-hour timeline:** Paid cloud hosting / Render deployment (`render.yaml`, Render Web Service + Background Worker), Recharts dashboard charts beyond the four status-count `StatCard`s, Playwright browser E2E test suite (replaced in MVP by Vitest + Supertest + Testing Library + manual QA/recording), server-side/topbar global job search, and a separate `/account/` profile page (replaced by `AccountMenu` in `Topbar`).
+- **Deferred from MVP build to protect the 72-hour timeline (and outside approved P7 scope unless later scheduled):** Paid cloud hosting / Render deployment (`render.yaml`, Render Web Service + Background Worker), Recharts dashboard charts beyond the four status-count `StatCard`s, server-side/topbar global job search, and a separate `/account/` profile page (replaced by `AccountMenu` in `Topbar`). *(Playwright browser E2E automation was promoted into Post-MVP phase P7a.)*
 
 ### Cut line if time runs out
 

@@ -33,6 +33,7 @@ Versions below are the planned compatibility baseline as of 2026-12-15. During P
 | Icons | Lucide React | Current stable major | Consistent line icon set. | Mixed icon packs; inconsistent visual system. | Free/open source. | Low. |
 | Unit/integration tests | Vitest | 4.x | Works naturally with Vite and modern ESM. | Jest; viable but additional configuration in a Vite project. | Free/open source. | Low. |
 | HTTP tests | Supertest | 7.x | Exercise Express routes without deploying a server. | Manual-only Postman testing; insufficient regression coverage. | Free/open source. | Low. |
+| Browser E2E tests | Playwright (`@playwright/test`) | 1.x | Verify real browser routing, cookie auth, native `<dialog>` focus/Escape, `360 px` layout, and worker UI flows against `client/dist`. | Manual-only browser smoke checks or Cypress (heavier runtime). | Free/open source. | Low–medium (requires Chromium binary in CI). |
 | UI tests | Testing Library + user-event | Current compatible majors | Test user-visible behavior rather than implementation details. | Enzyme; legacy. | Free/open source. | Low. |
 | API exploration | Postman | Current desktop app | Manual endpoint verification and shareable collection. | Multiple API clients; no benefit to using several. | Free tier sufficient for local work; plan terms TBD. | Low–medium if cloud collections used. |
 | Database tooling | MongoDB Compass | Current stable | Inspect jobs/events and validate persistence. | Multiple DB GUIs. | Free. | Low. |
@@ -40,7 +41,7 @@ Versions below are the planned compatibility baseline as of 2026-12-15. During P
 | CI | GitHub Actions | Hosted workflow service | Run lint, tests and build on pushes/PRs. | Self-hosted CI; too much setup. | Usage/cost depends on account limits; check current quota. | Medium. |
 | Demo runtime | Local API + separate local worker + Docker `rs0` MongoDB | Local Node + Docker | Free, zero-latency reproducible live demonstration and screen recording. | Paid Render Background Worker (deferred to Post-MVP). | Free. | None. |
 
-*(Removed `Recharts`, `Playwright`, and `Radix` from active MVP stack; see §5 Post-MVP / Out of Scope.)*
+*(Removed `Recharts` and `Radix` from active stack; `@playwright/test` added in P7a (`L-011`). See §5 Post-MVP / Out of Scope.)*
 
 ## 2. Runtime and package policy
 
@@ -137,7 +138,6 @@ Demonstration and evaluation use the public GitHub repository plus a live local 
 | Render Web Service + Background Worker (`render.yaml`) & MongoDB Atlas | Cloud hosting for always-on worker and web server. | Render Background Workers have no free tier; MVP uses local live demo + screen recording. |
 | `shadcn` CLI / Radix packages | UI component primitives. | MVP uses native HTML `<dialog>` + `<select>` and Tailwind CSS to keep dependencies minimal. |
 | `recharts` 3.x | Dashboard charts beyond the four status-count `StatCard`s. | Cut per `PRD.md` §8 cut-line to protect the 72-hour MVP schedule; counts + recent jobs satisfy US-008. |
-| `@playwright/test` | Automated browser E2E smoke tests. | Cut from MVP; Vitest + Supertest integration suite + Testing Library + manual browser QA/recording provide faster, non-flaky verification. |
 
 ## 6. Version verification commands
 

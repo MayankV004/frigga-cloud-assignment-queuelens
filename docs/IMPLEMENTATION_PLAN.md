@@ -490,7 +490,7 @@ Expected: clean setup instructions work and all checks exit 0.
 | L-008 | Redis/BullMQ comparison adapter | Useful future benchmark, not required in a MongoDB-based assignment. |
 | L-009 | Public SDK and webhook callbacks | Productization work outside assessment. |
 | L-010 | Recharts visualizations beyond four status `StatCard`s | Cut from MVP to protect 72-hour scope; counts + recent jobs satisfy US-008. |
-| L-011 | Playwright browser E2E test suite | Cut from MVP; Vitest + Supertest + Testing Library + manual QA/recording verify workflows faster. |
+| L-011 | Playwright browser E2E test suite | **Implemented in P7a** (`client/e2e/queuelens.spec.js`, `client/playwright.config.js`, CI E2E job). |
 | L-012 | Global Topbar job search & server-side text search | Cut from MVP; status/type/priority filters + pagination satisfy US-003. |
 | L-013 | Dedicated `/account/` profile management route | Cut from MVP; `AccountMenu` in `Topbar` handles user display and sign-out. |
 | L-014 | Cloud hosting (Render Web Service + Background Worker, `render.yaml`, MongoDB Atlas) | Deferred from MVP to avoid paid worker hosting; local live demo + recording proves the architecture. |
