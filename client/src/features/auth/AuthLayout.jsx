@@ -108,22 +108,20 @@ export function AuthLayout({ mode, children }) {
                 <Link
                   to="/login"
                   aria-current={isLogin ? 'page' : undefined}
-                  className={`relative z-10 min-w-[144px] sm:min-w-[156px] rounded-full px-5 py-2.5 text-center text-sm font-medium transition-colors duration-[var(--dur-base)] ${
-                    isLogin
-                      ? 'text-[var(--accent-contrast)]'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-                  }`}
+                  className={`relative z-10 min-w-[144px] sm:min-w-[156px] rounded-full px-5 py-2.5 text-center text-sm font-medium transition-colors duration-[var(--dur-base)] ${isLogin
+                    ? 'text-[var(--accent-contrast)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                    }`}
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/register"
                   aria-current={!isLogin ? 'page' : undefined}
-                  className={`relative z-10 min-w-[144px] sm:min-w-[156px] rounded-full px-5 py-2.5 text-center text-sm font-medium transition-colors duration-[var(--dur-base)] ${
-                    !isLogin
-                      ? 'text-[var(--accent-contrast)]'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-                  }`}
+                  className={`relative z-10 min-w-[144px] sm:min-w-[156px] rounded-full px-5 py-2.5 text-center text-sm font-medium transition-colors duration-[var(--dur-base)] ${!isLogin
+                    ? 'text-[var(--accent-contrast)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                    }`}
                 >
                   Create account
                 </Link>
