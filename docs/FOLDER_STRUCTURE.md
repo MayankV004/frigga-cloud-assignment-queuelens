@@ -112,6 +112,9 @@ queuelens/
 │   │   │       ├── sendEmailHandler.js
 │   │   │       ├── generateReportHandler.js
 │   │   │       └── resizeImageHandler.js
+│   │   ├── metrics/
+│   │   │   ├── workerMetrics.js             # Allowlisted Prometheus instruments + worker_id bucketing
+│   │   │   └── metricsServer.js             # Bearer-authenticated internal HTTP /metrics server
 │   │   ├── workers/
 │   │   │   ├── worker.js                   # Worker process entry point
 │   │   │   ├── workerLoop.js               # Bounded-concurrency polling loop
@@ -139,14 +142,16 @@ queuelens/
 │   │   │   ├── backoff.test.js
 │   │   │   ├── handlerSchemas.test.js
 │   │   │   ├── jobState.test.js
+│   │   │   ├── metrics.test.js
 │   │   │   ├── requestFingerprint.test.js
 │   │   │   └── retention.test.js
 │   │   ├── integration/
 │   │   │   ├── auth.test.js
 │   │   │   ├── jobsApi.test.js
+│   │   │   ├── leaseRecovery.test.js
+│   │   │   ├── metrics.test.js
 │   │   │   ├── workerClaim.test.js
 │   │   │   ├── retryAndDlq.test.js
-│   │   │   ├── leaseRecovery.test.js
 │   │   │   └── retention.test.js
 │   │   └── setup/
 │   │       ├── database.js
@@ -262,6 +267,12 @@ RETENTION_BATCH_SIZE=100
 RETENTION_BATCH_PAUSE_MS=50
 RETENTION_INTERVAL_MS=3600000
 
+# Worker Prometheus metrics ([DEFAULT ASSUMED] isolated loopback port + bearer token)
+METRICS_ENABLED=true
+METRICS_HOST=127.0.0.1
+METRICS_PORT=9101
+METRICS_AUTH_TOKEN=replace-with-local-metrics-token
+
 # Logging
 LOG_LEVEL=info
 
@@ -300,6 +311,10 @@ VITE_API_BASE_URL=/api
 | `RETENTION_BATCH_SIZE` | Worker + CLI | Max jobs updated/deleted per cleanup batch (`100` `[DEFAULT ASSUMED]`). |
 | `RETENTION_BATCH_PAUSE_MS` | Worker + CLI | Pause in ms between cleanup batches (`50` `[DEFAULT ASSUMED]`). |
 | `RETENTION_INTERVAL_MS` | Worker | Worker periodic retention cleanup interval (`3600000` `[DEFAULT ASSUMED]`). |
+| `METRICS_ENABLED` | Worker | Enable internal worker `/metrics` server (`false` default in `parseEnv`; `true` in `.env.example` `[DEFAULT ASSUMED]`). |
+| `METRICS_HOST` | Worker | Loopback bind address for worker metrics (`127.0.0.1` `[DEFAULT ASSUMED]`). |
+| `METRICS_PORT` | Worker | Internal HTTP port for worker metrics (`9101` `[DEFAULT ASSUMED]`). |
+| `METRICS_AUTH_TOKEN` | Worker | Static bearer token (>= 16 chars) required on `/metrics` when `METRICS_ENABLED=true`. |
 | `LOG_LEVEL` | API + worker | Pino log level, e.g. `info` or `debug`. |
 | `VITE_API_BASE_URL` | Client | Public API prefix; default `/api`; never store secret values in `VITE_` vars. |
 

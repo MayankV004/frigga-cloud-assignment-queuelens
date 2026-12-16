@@ -29,6 +29,7 @@ export function createWorkerLoop({
   retentionIdempotencyHours = 24,
   retentionBatchSize = 100,
   retentionBatchPauseMs = 50,
+  metrics = null,
   nowFn = () => new Date(),
   logger,
 }) {
@@ -51,6 +52,7 @@ export function createWorkerLoop({
       return await recoverExpiredLeases({
         batchSize: leaseRecoveryBatchSize,
         nowFn,
+        metrics,
         logger,
       });
     } catch (error) {
@@ -98,11 +100,25 @@ export function createWorkerLoop({
           break;
         }
 
-        const job = await claimNextJob({
-          workerId,
-          leaseMs,
-          now: nowFn(),
-        });
+        const claimStart = performance.now();
+        let job = null;
+        try {
+          job = await claimNextJob({
+            workerId,
+            leaseMs,
+            now: nowFn(),
+          });
+          metrics?.recordClaim({
+            durationSeconds: (performance.now() - claimStart) / 1000,
+            outcome: job ? 'claimed' : 'empty',
+          });
+        } catch (claimErr) {
+          metrics?.recordClaim({
+            durationSeconds: (performance.now() - claimStart) / 1000,
+            outcome: 'error',
+          });
+          throw claimErr;
+        }
         if (!job) {
           break;
         }
@@ -125,6 +141,7 @@ export function createWorkerLoop({
           maxPayloadBytes,
           handlerTimeoutMs,
           nowFn,
+          metrics,
           logger,
         }).finally(() => {
           activeTasks.delete(taskPromise);

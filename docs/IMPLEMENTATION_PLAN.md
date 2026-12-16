@@ -486,7 +486,7 @@ Expected: clean setup instructions work and all checks exit 0.
 | L-004 | Retention/archiving | **Implemented in P7b** (`retentionService.js`, partial retention indexes via `migrate.js`, worker timer, `npm run retention`). |
 | L-005 | Organisation/team roles | Expands authorization model and UI scope. |
 | L-006 | Per-type concurrency, priority aging, fairness | Advanced scheduling requires measured workload. |
-| L-007 | Prometheus metrics, OpenTelemetry, Grafana | Useful operationally but not required for MVP. |
+| L-007 | Prometheus metrics, OpenTelemetry, Grafana | **Prometheus worker `/metrics` implemented in P7c** (`workerMetrics.js`, `metricsServer.js`); OpenTelemetry tracing and Grafana dashboards remain Future Work. |
 | L-008 | Redis/BullMQ comparison adapter | Useful future benchmark, not required in a MongoDB-based assignment. |
 | L-009 | Public SDK and webhook callbacks | Productization work outside assessment. |
 | L-010 | Recharts visualizations beyond four status `StatCard`s | Cut from MVP to protect 72-hour scope; counts + recent jobs satisfy US-008. |

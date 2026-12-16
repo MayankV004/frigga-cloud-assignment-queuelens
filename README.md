@@ -102,10 +102,12 @@ NODE_ENV=production npm run worker -w server
 | `npm run start -w server` | Start the Express API in production mode (serves `client/dist` when built) |
 | `npm run worker -w server` | Start the worker process directly |
 | `npm run migrate -w server` | Ensure MongoDB indexes (`User`, `Job`, `JobEvent`) are synced |
+| `npm run retention` | Run one-shot bounded retention cleanup (`server/scripts/runRetention.js`) |
 | `npm run seed:demo` | Idempotently seed `demo@example.test` with 8 fixtures (`--reset-demo`, `--count=N`) |
 | `npm run lint` | Run ESLint 9 across all workspaces |
 | `npm test` | Run server unit tests and client React Testing Library tests |
 | `RATE_LIMIT_ENABLED=false MONGODB_TEST_URI='mongodb://127.0.0.1:27017/queuelens_test?replicaSet=rs0' npm run test:integration` | Run Express + Mongoose + Worker integration suite against Docker `rs0` |
+| `npm run test:e2e` | Run Playwright browser E2E suite against `client/dist` + API + worker |
 | `npm run build` | Build production React bundle into `client/dist` |
 | `npm audit --omit=dev` | Audit production dependencies |
 
@@ -138,12 +140,81 @@ If a change must be rolled back locally or in CI:
 
 ---
 
-## Engineering documentation & limitations
+## Testing
+
+Run all lint, unit, UI, integration, and browser E2E checks locally against Docker `rs0` MongoDB:
+
+```bash
+# 1. Lint and unit/UI tests
+npm run lint
+npm test
+
+# 2. Backend integration suite (requires Docker mongo:8 rs0)
+RATE_LIMIT_ENABLED=false MONGODB_TEST_URI='mongodb://127.0.0.1:27017/queuelens_test?replicaSet=rs0' npm run test:integration
+
+# 3. Build production client bundle and run Playwright E2E locally (first-time browser install)
+npx --workspace=client playwright install chromium
+npm run build
+npm run test:e2e
+```
+
+Playwright launches its own isolated production API and worker on `E2E_PORT=5055` (`[DEFAULT ASSUMED]`) against `queuelens_e2e` (`[DEFAULT ASSUMED]`) with `RATE_LIMIT_ENABLED=false`, creates a fresh `e2e-*@example.test` user per test, and cleans up test documents automatically after each case.
+
+---
+
+## Data retention
+
+QueueLens bounds database growth via a **transactional batched cleanup service** (`server/src/services/retentionService.js`) backed by partial indexes synced by `npm run migrate -w server`:
+
+- **Completed jobs:** Removed `30` days after `completedAt` (`RETENTION_COMPLETED_DAYS=30` `[DEFAULT ASSUMED]`).
+- **Dead jobs:** Removed `90` days after `deadAt` (falling back to `updatedAt` for older records; `RETENTION_DEAD_DAYS=90` `[DEFAULT ASSUMED]`).
+- **No orphaned `JobEvent`s:** Matching `JobEvent` documents are deleted in the same MongoDB transaction as their terminal `Job` documents across bounded batches (`RETENTION_BATCH_SIZE=100`, `RETENTION_BATCH_PAUSE_MS=50` `[DEFAULT ASSUMED]`). `queued` and `active` jobs are never deleted.
+- **Idempotency key expiration:** `idempotencyKey` and `requestFingerprint` are unset after `24` hours (`RETENTION_IDEMPOTENCY_HOURS=24` `[DEFAULT ASSUMED]`) without deleting any live or recent job.
+
+Retention runs periodically inside the worker (`RETENTION_INTERVAL_MS=3600000` `[DEFAULT ASSUMED]`) and can be triggered manually with `npm run retention`.
+
+---
+
+## Metrics
+
+Because the worker runs in its own OS process separate from the Express API, worker telemetry is exposed on an **isolated internal loopback HTTP server** (`METRICS_HOST=127.0.0.1`, `METRICS_PORT=9101` `[DEFAULT ASSUMED]`) rather than on the public Express API (`port 5000`).
+
+- **Auth required:** Requests require `Authorization: Bearer <METRICS_AUTH_TOKEN>` (validated with `crypto.timingSafeEqual`; missing or invalid tokens return `401`). Enable in `.env` with `METRICS_ENABLED=true` and a token of at least 16 characters.
+- **Exposed metrics:** `queuelens_job_claim_duration_seconds`, `queuelens_job_handler_duration_seconds`, `queuelens_job_retries_total`, `queuelens_job_dlq_total`, `queuelens_lease_recoveries_total`, and `queuelens_queue_depth` (computed per status via index-covered `COUNT_SCAN`, `totalDocsExamined: 0`).
+- **Safe label allowlist:** Only `type`, `status`, `outcome`, and bounded `worker_id` buckets (`bucket-0`..`bucket-7`) are permitted; high-cardinality IDs (`jobId`, `userId`, `lockToken`) are never used as labels.
+
+```bash
+curl -H "Authorization: Bearer $METRICS_AUTH_TOKEN" http://127.0.0.1:9101/metrics
+```
+
+---
+
+## Engineering documentation & changelog
 
 - [`docs/PRD.md`](./docs/PRD.md) — Requirements and scope boundaries
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — System design, REST DTO contracts, state machine, ADRs
-- [`docs/TESTING_AND_QA.md`](./docs/TESTING_AND_QA.md) — Test matrix, security checks, and P5 measured results
+- [`docs/TESTING_AND_QA.md`](./docs/TESTING_AND_QA.md) — Test matrix, security checks, and measured results
 - [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) — Phased plan (`P0`–`P6`) and Post-MVP backlog (`P7`)
 - [`docs/code0-development-log.md`](./docs/code0-development-log.md) — AI-assisted engineering log and independent verification record
+- [`CHANGELOG.md`](./CHANGELOG.md) — Versioned change history across P0–P7
 
-**Known MVP limitations:** Polling is used instead of WebSockets/SSE; handlers simulate work locally; `@vitest/coverage-v8` is not installed so percentage line coverage is omitted; Playwright E2E and cloud hosting are deferred to Post-MVP (`P7`).
+---
+
+## Future Work
+
+Backlog items from [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) §11 not built in the current scope:
+
+- **`L-001`:** SSE / WebSocket live updates (polling is used currently).
+- **`L-002`:** Real email, report, and image external integrations (handlers simulate work locally).
+- **`L-003`:** Queue cancellation and pause/resume controls.
+- **`L-005`:** Organisation and team role-based access control.
+- **`L-006`:** Per-type concurrency caps, priority aging, and multi-tenant fairness.
+- **`L-007` (deferred portion):** OpenTelemetry distributed tracing and Grafana dashboards (Prometheus worker metrics endpoint is implemented).
+- **`L-008`:** Redis / BullMQ comparison adapter.
+- **`L-009`:** Public SDK and outbound webhook callbacks.
+- **`L-010`:** Recharts time-series dashboard visualizations beyond status `StatCard`s.
+- **`L-012`:** Global Topbar job search and server-side text search.
+- **`L-013`:** Dedicated `/account/` profile management route.
+- **`L-014`:** Cloud hosting (`render.yaml`, Render Web Service + Background Worker, MongoDB Atlas).
+- **`L-015`:** Radix UI / `shadcn` component library migration (currently native HTML `<dialog>` + `<select>`).
+- **Coverage tooling:** Installing `@vitest/coverage-v8` if line-coverage percentages are desired in CI.

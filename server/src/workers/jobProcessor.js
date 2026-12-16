@@ -21,10 +21,12 @@ export async function processClaimedJob(
     handlerTimeoutMs = 30000,
     maxBackoffMs = DEFAULT_MAX_BACKOFF_MS,
     nowFn = () => new Date(),
+    metrics = null,
     logger,
   }
 ) {
   const startedMs = Date.now();
+  const startedPerf = performance.now();
   const controller = new AbortController();
   let timedOut = false;
   let ownershipLost = false;
@@ -72,6 +74,11 @@ export async function processClaimedJob(
 
   if (handlerError) {
     if (ownershipLost) {
+      metrics?.recordHandler({
+        type: job.type,
+        outcome: 'ownership_lost',
+        durationSeconds: (performance.now() - startedPerf) / 1000,
+      });
       logger?.warn(
         {
           event: 'job.ownership_lost',
@@ -134,6 +141,11 @@ export async function processClaimedJob(
     }
 
     if (!updated) {
+      metrics?.recordHandler({
+        type: job.type,
+        outcome: 'stale_lock',
+        durationSeconds: (performance.now() - startedPerf) / 1000,
+      });
       logger?.warn(
         {
           event: 'job.stale_lock',
@@ -147,6 +159,12 @@ export async function processClaimedJob(
     }
 
     if (updated.status === 'queued') {
+      metrics?.recordHandler({
+        type: job.type,
+        outcome: timedOut ? 'timeout' : 'retry',
+        durationSeconds: (performance.now() - startedPerf) / 1000,
+      });
+      metrics?.recordRetry({ type: updated.type });
       logger?.info(
         {
           event: 'job.retry_scheduled',
@@ -160,6 +178,12 @@ export async function processClaimedJob(
       return { status: 'retry_scheduled', job: updated, error: handlerError };
     }
 
+    metrics?.recordHandler({
+      type: job.type,
+      outcome: timedOut ? 'timeout' : 'dead',
+      durationSeconds: (performance.now() - startedPerf) / 1000,
+    });
+    metrics?.recordDlq({ type: updated.type, outcome: 'exhausted' });
     logger?.warn(
       {
         event: 'job.dead',
@@ -227,6 +251,11 @@ export async function processClaimedJob(
   }
 
   if (outcome.status === 'completed') {
+    metrics?.recordHandler({
+      type: job.type,
+      outcome: 'completed',
+      durationSeconds: (performance.now() - startedPerf) / 1000,
+    });
     logger?.info(
       {
         event: 'job.completed',
@@ -238,6 +267,11 @@ export async function processClaimedJob(
       'job.completed'
     );
   } else {
+    metrics?.recordHandler({
+      type: job.type,
+      outcome: 'stale_lock',
+      durationSeconds: (performance.now() - startedPerf) / 1000,
+    });
     logger?.warn(
       {
         event: 'job.stale_lock',

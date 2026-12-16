@@ -27,6 +27,7 @@ Versions below are the planned compatibility baseline as of 2026-12-15. During P
 | HTTP hardening | `helmet` | 8.x | Sets common security headers. | Manual header configuration; easy to miss defaults. | Free/open source. | Low. |
 | Rate limiting | `express-rate-limit` | 8.x | Protects login/register and job creation endpoints. | Custom in-memory limiter; unnecessary custom code. | Free; in-memory store is single-process only. | Low. |
 | Logging | `pino` + `pino-http` | Current compatible major versions | Structured JSON logs with low overhead and redaction. | `console.log`; unstructured and difficult to query. | Free/open source. | Low. |
+| Worker metrics | `prom-client` | 15.x | Lightweight Prometheus text exposition (`Histogram`, `Counter`, `Gauge`) on the worker's internal loopback `/metrics` port (added in P7c `L-007`). | Hand-rolled text serialization or OpenTelemetry SDK (deferred to Future Work). | Free/open source. | Low. |
 | Data fetching | TanStack Query | 5.x | Caching, loading/error states and controlled polling. | Redux Toolkit or Zustand for server state; unnecessary duplication. | Free/open source. | Low–medium. |
 | HTTP client | Browser `fetch` | Browser built-in | No additional dependency; same-origin requests and cookies. | Axios; useful but not necessary. | Free. | None. |
 | Routing | React Router | 7.x | Client-side routes for login, dashboard, jobs, detail and DLQ. | Hand-written conditional route rendering. | Free/open source. | Low. |

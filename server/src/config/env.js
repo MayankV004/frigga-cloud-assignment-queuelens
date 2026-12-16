@@ -44,6 +44,10 @@ const envSchema = z
     RETENTION_BATCH_SIZE: z.coerce.number().int().min(1).max(1000).default(100),
     RETENTION_BATCH_PAUSE_MS: z.coerce.number().int().min(0).max(5000).default(50),
     RETENTION_INTERVAL_MS: z.coerce.number().int().min(1000).default(3600000),
+    METRICS_ENABLED: booleanFromEnv(false),
+    METRICS_HOST: z.string().trim().min(1).default('127.0.0.1'),
+    METRICS_PORT: z.coerce.number().int().min(0).max(65535).default(9101),
+    METRICS_AUTH_TOKEN: z.string().trim().optional(),
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),
@@ -54,6 +58,17 @@ const envSchema = z
         code: 'custom',
         path: ['JOB_HEARTBEAT_MS'],
         message: 'JOB_HEARTBEAT_MS must be less than JOB_LEASE_MS',
+      });
+    }
+    if (
+      data.METRICS_ENABLED &&
+      (!data.METRICS_AUTH_TOKEN || data.METRICS_AUTH_TOKEN.length < 16)
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['METRICS_AUTH_TOKEN'],
+        message:
+          'METRICS_AUTH_TOKEN must be at least 16 characters when METRICS_ENABLED=true',
       });
     }
   });
