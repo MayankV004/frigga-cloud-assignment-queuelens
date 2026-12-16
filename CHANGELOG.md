@@ -2,6 +2,19 @@
 
 All notable changes to QueueLens are documented in this file.
 
+## [P7c] — Prometheus Worker Metrics (`L-007`)
+
+### Added
+- `prom-client` dependency in `server/package.json`.
+- `server/src/metrics/workerMetrics.js`: isolated Prometheus registry exposing `queuelens_job_claim_duration_seconds`, `queuelens_job_handler_duration_seconds`, `queuelens_job_retries_total`, `queuelens_job_dlq_total`, `queuelens_lease_recoveries_total`, and `COUNT_SCAN`-backed `queuelens_queue_depth` gauge per status (`totalDocsExamined: 0`), enforcing strict allowlisted labels (`type`, `status`, `outcome`, bounded `worker_id` buckets `bucket-0`..`bucket-7`).
+- `server/src/metrics/metricsServer.js`: dedicated internal HTTP `/metrics` server bound to `METRICS_HOST:METRICS_PORT` (`127.0.0.1:9101` `[DEFAULT ASSUMED]`, separate from Express API port `5000`), guarded by static `Authorization: Bearer <METRICS_AUTH_TOKEN>` via `crypto.timingSafeEqual`.
+- Worker instrumentation hooks in `worker.js`, `workerLoop.js`, `jobProcessor.js`, `leaseRecovery.js`, and graceful shutdown in `shutdown.js`.
+- Unit (`server/tests/unit/metrics.test.js`) and integration (`server/tests/integration/metrics.test.js`) tests covering label compliance, unauthenticated `401` rejections, public API `404`, live counter/histogram updates, and `COUNT_SCAN` explain verification.
+- Explain-back note at `docs/explain/L-007-prometheus-metrics.md`.
+
+### Changed
+- Updated `server/src/config/env.js`, `.env.example`, `README.md` (`Testing`, `Data retention`, `Metrics`, `Future Work`), `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/TECH_STACK.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/FOLDER_STRUCTURE.md`, and `docs/TESTING_AND_QA.md`.
+
 ## [P7b] — Retention and Archiving (`L-004`)
 
 ### Added

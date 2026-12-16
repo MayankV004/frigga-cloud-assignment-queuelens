@@ -15,7 +15,7 @@
 | Target users | Individual application developers and developers investigating failed background work; a technical evaluator reviews the implementation. |
 | Core problem | Asynchronous tasks need persistence, execution outside HTTP requests, visible lifecycle history, bounded retries, and safe recovery after worker interruption. |
 | Must-have features | Account access; job creation/list/details; separate worker; atomic claim; three allowlisted simulated handlers; retry/backoff; DLQ; manual retry; event history; lease recovery; owner isolation; dashboard counts; tests. |
-| Nice-to-have / Later | Push updates, export, cancellation, retention, teams, real external integrations, metrics vendor, SDK. |
+| Nice-to-have / Later | Push updates, export, cancellation, teams, real external integrations, OpenTelemetry/Grafana, SDK. *(Playwright E2E `L-011`, retention `L-004`, and Prometheus worker metrics `L-007` implemented in P7a–P7c.)* |
 | Constraints | One developer; 72-hour assignment window; limited/free-tier preference; no paid hosting; MERN required; Code0 activities must be documented honestly. |
 | Selected stack | React + Vite + Tailwind; Node.js + Express; MongoDB + Mongoose; Zod; cookie JWT; Vitest + Supertest. |
 | Scale expectation | Assessment-scale planning envelope: one API process, one or two worker processes, two slots per worker, and approximately 10,000 retained job records as an unverified assumption. Throughput TBD. |

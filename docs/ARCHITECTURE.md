@@ -618,7 +618,7 @@ No dashboards/metrics vendor is required. The UI dashboard uses MongoDB aggregat
 | Polling load | 1-second claim poll only when a worker has capacity; independent 5-second `LeaseRecovery` sweep. | High idle polling cost or large queue volume. Consider change streams or dedicated queue. |
 | MongoDB claim contention | Sequential intra-worker claim, atomic `findOneAndUpdate`, queue index, short transactions (`withTransaction`). | Claim latency or write-conflict rate rises under measured load. Benchmark before scaling. |
 | Long-running handlers | Separate worker process, concurrency slots, heartbeat, timeout. | Need per-type concurrency, resource isolation, or long-running workflow orchestration. |
-| Large event history | Separate `jobEvents` collection and index; bounded metadata. | Retention/archival required as records grow. |
+| Large event history | Separate `jobEvents` collection and index; bounded metadata. | Handled in P7b via bounded batched cleanup (`L-004`). |
 | Dashboard aggregation | Per-user aggregation on indexed jobs. | Dashboard query becomes slow; consider cached counters/materialized stats. |
 | Hot priority queue | Priority 1–5; index/query plan review (note ESR scan on future `runAt` jobs). | High-priority traffic starves low-priority jobs; add aging/fair scheduling. |
 
@@ -636,6 +636,8 @@ Do not publish a throughput claim until a repeatable benchmark is run and the ha
 ### Local demonstration topology
 
 - Three local processes run concurrently: React/Vite (or Express serving built `client/dist` via `/{*splat}`), Express API (`localhost:5000`), and separate Node.js worker (`npm run dev:worker`).
+- When `METRICS_ENABLED=true` (`[DEFAULT ASSUMED]` in `.env.example`; `false` by default in `parseEnv` so isolated unit/integration runs stay decoupled), the worker exposes Prometheus `/metrics` on its own loopback HTTP port (`METRICS_HOST=127.0.0.1`, `METRICS_PORT=9101` `[DEFAULT ASSUMED]`) guarded by `Authorization: Bearer <METRICS_AUTH_TOKEN>` (`crypto.timingSafeEqual`). The public Express API does **not** serve `/metrics`, avoiding shared-memory assumptions between processes and keeping scrapes off public routes.
+- Worker metrics emit only allowlisted labels (`type`, `status`, `outcome`, `worker_id` mapped via FNV-1a into `bucket-0`..`bucket-7`), compute `queuelens_queue_depth` via `COUNT_SCAN` (`db.command({ count: 'jobs', query: { status } })`, `totalDocsExamined: 0`), and defer OpenTelemetry tracing and Grafana dashboards to Future Work.
 - Both API and worker connect to the same Docker single-node `rs0` MongoDB instance.
 - Worker handles `SIGTERM`/`SIGINT`, stops claiming new jobs, and waits up to `WORKER_SHUTDOWN_GRACE_MS` before exiting.
 - Paid cloud hosting (e.g., Render Web Service + Background Worker + `render.yaml` + Atlas) is deferred to **Post-MVP / Out of Scope** (`IMPLEMENTATION_PLAN.md` §11); evaluation uses the public GitHub repo, local live run, and screen recording.

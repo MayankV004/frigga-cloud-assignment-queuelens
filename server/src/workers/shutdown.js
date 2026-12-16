@@ -3,6 +3,7 @@
  */
 export function registerShutdownHandlers({
   loop,
+  metricsServer = null,
   disconnectDatabase,
   workerId,
   logger,
@@ -23,6 +24,9 @@ export function registerShutdownHandlers({
 
     try {
       await loop.stop();
+      if (metricsServer) {
+        await metricsServer.stop();
+      }
       await disconnectDatabase();
       logger?.info(
         { event: 'worker.shutdown_completed', workerId },

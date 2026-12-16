@@ -11,6 +11,7 @@ export async function recoverExpiredLeases({
   nowFn = () => new Date(),
   now,
   maxBackoffMs = DEFAULT_MAX_BACKOFF_MS,
+  metrics = null,
   logger,
 } = {}) {
   const checkTime = now ?? nowFn();
@@ -73,8 +74,12 @@ export async function recoverExpiredLeases({
       recovered += 1;
       if (updated.status === 'queued') {
         requeued += 1;
+        metrics?.recordLeaseRecovery({ outcome: 'requeued' });
+        metrics?.recordRetry({ type: updated.type });
       } else if (updated.status === 'dead') {
         deadLettered += 1;
+        metrics?.recordLeaseRecovery({ outcome: 'dead' });
+        metrics?.recordDlq({ type: updated.type, outcome: 'lease_expired' });
       }
 
       logger?.warn(
