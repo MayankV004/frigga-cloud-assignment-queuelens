@@ -111,7 +111,7 @@ flowchart TD
 
 **Purpose:** Authenticate existing users.
 
-**Layout:** `AuthLayout` inherits the warm-paper `.ql-landing-paper` palette and `Newsreader Variable` serif headings — transparent, borderless form with `rounded-full` inputs and primary CTA centered under `1024 px`; borderless split layout `>= 1024 px` (transparent form left, warm-paper editorial overview + 3 lifecycle highlights right), `ThemeToggle compact` and link back to `/` in the header.
+**Layout:** `AuthLayout` inherits the warm-paper `.ql-landing-paper` palette and `Newsreader Variable` serif headings — 50/50 split on `>= 1024 px` (grid-washed left brand column with stacked 3-line display headline + transparent right form canvas with `Back to home` pill, `ThemeToggle compact`, `Sign in | Create account` pill switcher, `variant="underline"` transparent bottom-bordered icon inputs, and `rounded-full` primary CTA) and centered borderless form under `1024 px`.
 
 **Components:** `AuthLayout`, `FormField`, `Input`, `Button`, `InlineAlert`, `QueueLensMark`.
 
@@ -151,7 +151,7 @@ flowchart TD
 
 **Purpose:** Create an individual account.
 
-**Layout:** Same borderless transparent warm-paper `AuthLayout` split shell and `rounded-full` inputs as Login (`<1024 px` centered, `>=1024 px` split with product highlights); fields Name, Email, Password, Confirm Password, show/hide toggle, and `aria-live` error alert.
+**Layout:** Same 50/50 warm-paper `AuthLayout` split shell, `Sign in | Create account` pill switcher, transparent underline icon inputs, and `rounded-full` CTA as Login; fields Name, Email, Password, Confirm Password, show/hide toggle, and `aria-live` error alert.
 
 **States:** Empty, validation error, submitting, email-already-exists, success redirect.
 
@@ -541,9 +541,9 @@ All **35 semantic token pairs** (`140` checks across console Light/Dark and warm
 |---|---|---|---|---|
 | Baseline (`main` pre-UI) | `364.67 kB` (`109.64 kB` gzip) | `25.36 kB` (`5.69 kB` gzip) | Single bundle | System font only |
 | `UI-1`–`UI-3` (before route splitting) | `521.95 kB` (`161.13 kB` gzip) | `46.88 kB` (`9.14 kB` gzip) | `LandingPage`: `15.46 kB` (`4.40 kB` gzip) | `Inter` (`48.36 kB`, preloaded) + `JetBrains Mono` (`40.40 kB`) |
-| `UI-4` (route lazy-loading + warm-paper landing/auth polish) | `417.05 kB` (`136.14 kB` gzip) | `51.20 kB` (`9.98 kB` gzip) | `LandingPage` `13.48 kB`, `DashboardPage` `25.62 kB`, `JobDetailsPage` `13.40 kB`, `CreateJobDialog` `15.22 kB`, `JobsPage` `6.82 kB`, `DLQPage` `6.16 kB`, `LoginPage` `3.32 kB`, `RegisterPage` `4.76 kB`, `NotFoundPage` `1.96 kB` | `Inter` (`48.36 kB`, preloaded) + `JetBrains Mono` (`40.40 kB`) + `Newsreader` (`58.08 kB`) |
+| `UI-4` (route lazy-loading + warm-paper landing/auth polish) | `417.10 kB` (`136.16 kB` gzip) | `51.53 kB` (`10.05 kB` gzip) | `LandingPage` `13.34 kB`, `DashboardPage` `25.62 kB`, `JobDetailsPage` `13.40 kB`, `CreateJobDialog` `15.12 kB`, `JobsPage` `6.85 kB`, `DLQPage` `6.16 kB`, `LoginPage` `4.06 kB`, `RegisterPage` `6.02 kB`, `NotFoundPage` `1.96 kB` | `Inter` (`48.36 kB`, preloaded) + `JetBrains Mono` (`40.40 kB`) + `Newsreader` (`58.08 kB`) |
 
-Main-chunk delta vs. pre-UI baseline after UI-4 route splitting: **`+52.38 kB` raw (`+26.50 kB` gzip)** including React Router lazy runtime + `motion` `LazyMotion`.
+Main-chunk delta vs. pre-UI baseline after UI-4 route splitting: **`+52.43 kB` raw (`+26.52 kB` gzip)** including React Router lazy runtime + `motion` `LazyMotion`.
 
 ### 14.3 Lighthouse Scores (Production Express `client/dist`, Lighthouse `13.8.0`)
 
@@ -555,7 +555,7 @@ Targets: Accessibility `>= 95`, Best Practices `>= 95`, Performance `>= 90` on l
 | `/` (`landing`) | Dark | 100 | 100 | 96 | `0.9 s` | `0.002` |
 | `/login` | Light | 100 | 100 | 96 | `0.9 s` | `0` |
 | `/login` | Dark | 100 | 100 | 96 | `0.9 s` | `0` |
-| `/dashboard` | Light | 99 | 100 | 100 | `0.9 s` | `0` |
+| `/dashboard` | Light | 100 | 100 | 100 | `0.9 s` | `0.046` |
 | `/dashboard` | Dark | 99 | 100 | 100 | `0.9 s` | `0.046` |
 
 Note on `Best Practices = 96` on unauthenticated `/` and `/login`: `AuthProvider` probes `GET /api/auth/me` on boot and receives an expected HTTP `401`, which Chrome records in `errors-in-console`; once authenticated on `/dashboard`, Best Practices reaches `100`.

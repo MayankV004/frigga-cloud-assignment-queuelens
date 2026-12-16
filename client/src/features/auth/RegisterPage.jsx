@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Eye, EyeOff } from 'lucide-react';
+import { ChevronRight, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { Button } from '../../components/ui/Button.jsx';
 import { FormField } from '../../components/ui/FormField.jsx';
 import { InlineAlert } from '../../components/ui/InlineAlert.jsx';
@@ -97,9 +97,12 @@ export function RegisterPage() {
   };
 
   return (
-    <AuthLayout>
+    <AuthLayout mode="register">
       <div className="space-y-6">
         <div className="space-y-1.5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+            Get started
+          </p>
           <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-[var(--text)]">
             Create account
           </h1>
@@ -119,27 +122,34 @@ export function RegisterPage() {
             error={fieldErrors.name}
             required
           >
-            <Input
-              ref={nameRef}
-              id="register-name"
-              name="name"
-              type="text"
-              autoComplete="name"
-              required
-              pill
-              value={name}
-              invalid={Boolean(fieldErrors.name)}
-              aria-describedby={
-                fieldErrors.name ? 'register-name-error' : undefined
-              }
-              onChange={(e) => {
-                setName(e.target.value);
-                if (fieldErrors.name) {
-                  setFieldErrors((prev) => ({ ...prev, name: undefined }));
+            <div className="relative">
+              <User
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]"
+              />
+              <Input
+                ref={nameRef}
+                id="register-name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                required
+                variant="underline"
+                placeholder="Ada Lovelace"
+                value={name}
+                invalid={Boolean(fieldErrors.name)}
+                aria-describedby={
+                  fieldErrors.name ? 'register-name-error' : undefined
                 }
-              }}
-              className="min-h-11 bg-[var(--surface)] text-sm"
-            />
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (fieldErrors.name) {
+                    setFieldErrors((prev) => ({ ...prev, name: undefined }));
+                  }
+                }}
+                className="min-h-11 pl-6.5 text-sm"
+              />
+            </div>
           </FormField>
 
           <FormField
@@ -148,30 +158,37 @@ export function RegisterPage() {
             error={fieldErrors.email}
             required
           >
-            <Input
-              ref={emailRef}
-              id="register-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              required
-              pill
-              value={email}
-              invalid={Boolean(fieldErrors.email)}
-              aria-describedby={
-                fieldErrors.email ? 'register-email-error' : undefined
-              }
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (fieldErrors.email) {
-                  setFieldErrors((prev) => ({ ...prev, email: undefined }));
+            <div className="relative">
+              <Mail
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]"
+              />
+              <Input
+                ref={emailRef}
+                id="register-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                required
+                variant="underline"
+                placeholder="you@example.com"
+                value={email}
+                invalid={Boolean(fieldErrors.email)}
+                aria-describedby={
+                  fieldErrors.email ? 'register-email-error' : undefined
                 }
-              }}
-              className="min-h-11 bg-[var(--surface)] text-sm"
-            />
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) {
+                    setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                  }
+                }}
+                className="min-h-11 pl-6.5 text-sm"
+              />
+            </div>
           </FormField>
 
           <FormField
@@ -182,6 +199,10 @@ export function RegisterPage() {
             required
           >
             <div className="relative">
+              <Lock
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]"
+              />
               <Input
                 ref={passwordRef}
                 id="register-password"
@@ -189,7 +210,8 @@ export function RegisterPage() {
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
                 required
-                pill
+                variant="underline"
+                placeholder="At least 10 characters"
                 value={password}
                 invalid={Boolean(fieldErrors.password)}
                 aria-describedby={
@@ -206,14 +228,14 @@ export function RegisterPage() {
                     }));
                   }
                 }}
-                className="min-h-11 bg-[var(--surface)] pr-12 text-sm"
+                className="min-h-11 pl-6.5 pr-10 text-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-pressed={showPassword}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center rounded-r-full text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                className="absolute right-0 top-0 inline-flex h-11 w-10 items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff aria-hidden="true" className="h-4 w-4" />
@@ -230,32 +252,39 @@ export function RegisterPage() {
             error={fieldErrors.confirmPassword}
             required
           >
-            <Input
-              ref={confirmRef}
-              id="register-confirm"
-              name="confirmPassword"
-              type={showPassword ? 'text' : 'password'}
-              autoComplete="new-password"
-              required
-              pill
-              value={confirmPassword}
-              invalid={Boolean(fieldErrors.confirmPassword)}
-              aria-describedby={
-                fieldErrors.confirmPassword
-                  ? 'register-confirm-error'
-                  : undefined
-              }
-              onChange={(e) => {
-                setConfirmPassword(e.target.value);
-                if (fieldErrors.confirmPassword) {
-                  setFieldErrors((prev) => ({
-                    ...prev,
-                    confirmPassword: undefined,
-                  }));
+            <div className="relative">
+              <Lock
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]"
+              />
+              <Input
+                ref={confirmRef}
+                id="register-confirm"
+                name="confirmPassword"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                required
+                variant="underline"
+                placeholder="Repeat your password"
+                value={confirmPassword}
+                invalid={Boolean(fieldErrors.confirmPassword)}
+                aria-describedby={
+                  fieldErrors.confirmPassword
+                    ? 'register-confirm-error'
+                    : undefined
                 }
-              }}
-              className="min-h-11 bg-[var(--surface)] text-sm"
-            />
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  if (fieldErrors.confirmPassword) {
+                    setFieldErrors((prev) => ({
+                      ...prev,
+                      confirmPassword: undefined,
+                    }));
+                  }
+                }}
+                className="min-h-11 pl-6.5 text-sm"
+              />
+            </div>
           </FormField>
 
           <Button
@@ -265,11 +294,12 @@ export function RegisterPage() {
             size="lg"
             loading={submitting}
           >
-            Create account
+            <span>Create account</span>
+            <ChevronRight aria-hidden="true" className="h-4 w-4" />
           </Button>
         </form>
 
-        <p className="text-sm text-[var(--text-muted)]">
+        <p className="text-center text-xs text-[var(--text-muted)]">
           Already registered?{' '}
           <Link
             to="/login"

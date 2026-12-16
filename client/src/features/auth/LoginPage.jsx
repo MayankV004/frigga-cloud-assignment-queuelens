@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Eye, EyeOff } from 'lucide-react';
+import { ChevronRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { Button } from '../../components/ui/Button.jsx';
 import { FormField } from '../../components/ui/FormField.jsx';
 import { InlineAlert } from '../../components/ui/InlineAlert.jsx';
@@ -70,9 +70,12 @@ export function LoginPage() {
   };
 
   return (
-    <AuthLayout>
+    <AuthLayout mode="login">
       <div className="space-y-6">
         <div className="space-y-1.5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+            Welcome back
+          </p>
           <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-[var(--text)]">
             Sign in to QueueLens
           </h1>
@@ -85,37 +88,44 @@ export function LoginPage() {
           {serverError && <InlineAlert tone="error">{serverError}</InlineAlert>}
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
           <FormField
             label="Email address"
             htmlFor="login-email"
             error={fieldErrors.email}
             required
           >
-            <Input
-              ref={emailRef}
-              id="login-email"
-              name="email"
-              type="email"
-              autoComplete="username"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              required
-              pill
-              value={email}
-              invalid={Boolean(fieldErrors.email)}
-              aria-describedby={
-                fieldErrors.email ? 'login-email-error' : undefined
-              }
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (fieldErrors.email) {
-                  setFieldErrors((prev) => ({ ...prev, email: undefined }));
+            <div className="relative">
+              <Mail
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]"
+              />
+              <Input
+                ref={emailRef}
+                id="login-email"
+                name="email"
+                type="email"
+                autoComplete="username"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                required
+                variant="underline"
+                placeholder="you@example.com"
+                value={email}
+                invalid={Boolean(fieldErrors.email)}
+                aria-describedby={
+                  fieldErrors.email ? 'login-email-error' : undefined
                 }
-              }}
-              className="min-h-11 bg-[var(--surface)] text-sm"
-            />
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) {
+                    setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                  }
+                }}
+                className="min-h-11 pl-6.5 text-sm"
+              />
+            </div>
           </FormField>
 
           <FormField
@@ -125,6 +135,10 @@ export function LoginPage() {
             required
           >
             <div className="relative">
+              <Lock
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]"
+              />
               <Input
                 ref={passwordRef}
                 id="login-password"
@@ -132,7 +146,8 @@ export function LoginPage() {
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
                 required
-                pill
+                variant="underline"
+                placeholder="Enter your password"
                 value={password}
                 invalid={Boolean(fieldErrors.password)}
                 aria-describedby={
@@ -147,14 +162,14 @@ export function LoginPage() {
                     }));
                   }
                 }}
-                className="min-h-11 bg-[var(--surface)] pr-12 text-sm"
+                className="min-h-11 pl-6.5 pr-10 text-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-pressed={showPassword}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center rounded-r-full text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                className="absolute right-0 top-0 inline-flex h-11 w-10 items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff aria-hidden="true" className="h-4 w-4" />
@@ -172,11 +187,12 @@ export function LoginPage() {
             size="lg"
             loading={submitting}
           >
-            Continue
+            <span>Continue</span>
+            <ChevronRight aria-hidden="true" className="h-4 w-4" />
           </Button>
         </form>
 
-        <p className="text-sm text-[var(--text-muted)]">
+        <p className="text-center text-xs text-[var(--text-muted)]">
           New to QueueLens?{' '}
           <Link
             to="/register"
