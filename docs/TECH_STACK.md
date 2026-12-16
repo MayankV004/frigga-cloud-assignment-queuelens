@@ -98,11 +98,14 @@ Exact patch versions are locked in `package-lock.json`; ranges below show the in
 | Package | Purpose |
 |---|---|
 | `react`, `react-dom` 19.3.x | UI runtime. |
-| `vite` 8.4.x, `@vitejs/plugin-react` | Frontend build/dev server. |
-| `tailwindcss` 4.x, `@tailwindcss/vite` | Styling and Vite integration. |
-| `react-router` 7.x | Client routing. |
+| `vite` 8.4.x, `@vitejs/plugin-react` | Frontend build/dev server + Latin primary font preload hook. |
+| `tailwindcss` 4.x, `@tailwindcss/vite` | Layout/utility styling paired with semantic CSS tokens (`tokens.css`). |
+| `react-router` 7.x | Client routing (including dev-only `/__ui` primitive showcase). |
 | `@tanstack/react-query` 5.x | Server data fetching, caching and polling. |
 | `lucide-react` | Icons. |
+| `motion` | Lightweight route/list/number/simulation animations via `<LazyMotion features={domAnimation}>` and `m.*` components wrapped in `<MotionConfig reducedMotion="user">`. |
+| `@fontsource-variable/inter` | Self-hosted variable UI sans-serif font (Latin subset only via `@font-face` in `fonts.css`, `font-display: swap`, preloaded). |
+| `@fontsource-variable/jetbrains-mono` | Self-hosted variable monospace font for job types, IDs, payloads, and tabular telemetry counts (Latin subset, `font-display: swap`). |
 | `vitest`, `@testing-library/react`, `@testing-library/user-event`, `jsdom` | Component tests. |
 | `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh` | Dev linting for React hooks and Vite fast refresh. |
 

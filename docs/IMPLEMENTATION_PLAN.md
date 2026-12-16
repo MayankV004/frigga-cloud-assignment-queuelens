@@ -534,3 +534,16 @@ This is a suggested sequence within a 72-hour deadline window. The estimates are
 | 1 | Advanced filtering or JSON export | Status/type/priority filters and pagination. |
 | 2 | `seedDemo.js` polish (`P4-T07`) | Ability to create jobs manually through UI. |
 | Never cut | Worker is separate; jobs persist; atomic claim; retry/DLQ; ownership checks; core tests; honest docs; Code0 evidence; local live-demo recording | These prove the product works and the assignment requirements are met. |
+
+---
+
+## 15. UI Overhaul Track (`UI-1` to `UI-4`)
+
+Separate frontend-only redesign track following completion of `P0`–`P7`; does **not** renumber backend phases or `L-*` backlog items, and does not alter API contracts, Mongoose models, auth rules, or TanStack Query keys/polling intervals.
+
+| Phase | Branch | Focus | Status |
+|---|---|---|---|
+| **UI-1** | `feat/ui-1-foundation` | Design tokens (`tokens.css` Light + Dark + System), self-hosted Latin Inter & JetBrains Mono fonts, non-flashing theme engine + 3-state `ThemeToggle`, `MotionConfig`/`LazyMotion` + CSS `@starting-style` `<dialog>`, single `JOB_STATUS_MAP`, shared UI primitives (`Button`, `IconButton`, `Input`, `Textarea`, `Select`, `FormField`, `Panel`, `Table`, `Skeleton`, `EmptyState`, `ErrorState`, `InlineAlert`, `ToastProvider`, `ModalDialog`, `ConfirmDialog`), collapsible `Sidebar` / `Topbar` user disclosure, and dev-only `/__ui` route. | **Complete** |
+| **UI-2** | `feat/ui-2-app-pages` | App pages restyle (`Dashboard`, `Jobs`, `JobDetails`, `DLQ`, `CreateJobDialog`), responsive card stacks `<640px`, relative timestamps, and polling-safe list/number motion. | Planned |
+| **UI-3** | `feat/ui-3-auth-landing` | Split auth pages, lazy-loaded public `/` landing page + client-side lifecycle simulation, static SEO/OG meta, brand favicon, and 404 page. | Planned |
+| **UI-4** | `feat/ui-4-audit-polish` | Full contrast audit, reduced-motion & keyboard verification, Lighthouse check, bundle delta report, expanded Playwright UI assertions, and multi-theme/breakpoint screenshots in `docs/ui/screenshots/`. | Planned |

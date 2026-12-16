@@ -1,16 +1,13 @@
+import { JOB_STATUS_LABELS } from './jobStatus.js';
+
+export { JOB_STATUS_LABELS };
+
 const dateTimeFormatter = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: 'numeric',
   hour: '2-digit',
   minute: '2-digit',
   second: '2-digit',
-});
-
-export const JOB_STATUS_LABELS = Object.freeze({
-  queued: 'Queued',
-  active: 'Active',
-  completed: 'Completed',
-  dead: 'Dead',
 });
 
 export const JOB_TYPE_LABELS = Object.freeze({

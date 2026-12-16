@@ -30,6 +30,7 @@ Separate Worker Process (server/src/workers/worker.js)
 - **At-least-once execution:** Workers claim jobs via a transaction-guarded atomic transition (`queued` → `active`) with a unique `lockToken` and `lockedUntil` lease. Stale lock tokens cannot commit completions, failures, or heartbeats.
 - **Per-user ownership & idempotency:** Every job and event query enforces `createdBy: req.user.id`. `Idempotency-Key` headers store a canonical `requestFingerprint` (excluding defaulted `runAt`), returning `200` on exact replay or `409 IDEMPOTENCY_CONFLICT` on parameter mismatch.
 - **Manual DLQ retry:** Empty-body `POST /api/jobs/:jobId/retry` increments `retryGeneration`, resets `attemptsMade` to `0`, resets `payload.failUntilAttempt` to `0` if present, clears transient error/lock/result fields, and preserves prior execution events.
+- **UI foundation (UI-1):** 3-state `System` / `Light` / `Dark` theme engine (non-flashing head script + `ThemeToggle` in `Topbar`), self-hosted Latin variable fonts (`Inter Variable`, `JetBrains Mono Variable`), `LazyMotion` route transitions, collapsible desktop icon rail / accessible mobile drawer, and dev-only `/__ui` primitive gallery. (App page restyles, landing `/`, and updated multi-theme screenshots follow in UI-2..UI-4.)
 
 ---
 
@@ -239,4 +240,5 @@ Backlog items from [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md
 - **`L-013`:** Dedicated `/account/` profile management route.
 - **`L-014`:** Cloud hosting (`render.yaml`, Render Web Service + Background Worker, MongoDB Atlas).
 - **`L-015`:** Radix UI / `shadcn` component library migration (currently native HTML `<dialog>` + `<select>`).
+- **UI Overhaul Future Work (explicitly out of scope):** Command palette, telemetry charts beyond reserved `--chart-1..6` tokens (`L-010`), customizable dashboards, SSE live indicators (`L-001`), i18n, and new backend sparkline endpoints.
 - **Coverage tooling:** Installing `@vitest/coverage-v8` if line-coverage percentages are desired in CI.

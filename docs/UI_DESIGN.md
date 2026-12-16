@@ -1,8 +1,8 @@
 # QueueLens — UI Design Specification
 
-**Version:** 1.0  
-**Date:** 2026-12-15  
-**Visual direction:** Dark developer-tool dashboard; restrained color; dense but readable data tables.
+**Version:** 2.0 (UI-1 Foundation active; UI-2..UI-4 scheduled)  
+**Date:** 2026-12-16  
+**Visual direction:** Calm, dense operations console in both Light and Dark themes (`system` default); 1px hairline separators, restrained cobalt accent, semantic status tokens, and purposeful motion.
 
 ## 1. Design principles
 
@@ -84,18 +84,18 @@ flowchart TD
 
 ### Layout
 
-- Desktop: fixed/collapsible left navigation (240 px expanded, 72 px collapsed), top bar (64 px), content area with maximum width around 1440 px.
-- Tablet: 220 px sidebar or drawer depending on available width; table columns reduced.
-- Mobile: top bar with menu button; navigation drawer; content uses one-column cards; create form uses full-screen sheet/dialog.
+- Desktop (`>= 1024 px`): fixed left navigation (`240 px` expanded, `68 px` collapsed icon rail, preference persisted in `ql-sidebar-collapsed`), sticky top bar (`56 px`), content centered around `1280 px` max width with `24 px` / `32 px` padding.
+- Tablet (`640–1023 px`): off-canvas navigation drawer; table columns reduced.
+- Mobile (`< 640 px`): top bar with menu button opening focus-managed drawer (backdrop scrim + `Escape` close + focus restoration); content uses one-column cards; native `<dialog>` forms render cleanly above `360 px`.
 
 ### Components
 
-- `AppShell`: authenticated page shell.
-- `Sidebar`: QueueLens mark and links to Dashboard, Jobs, Dead Letter Queue.
-- `Topbar`: page title, optional breadcrumb, account menu.
+- `AppShell`: authenticated layout with skip link and lightweight `LazyMotion` route transition (`opacity` + `6px` `y`, `160 ms`).
+- `Sidebar`: QueueLens mark, Primary links (`Dashboard`, `Jobs`, `Dead Letter Queue`), collapse toggle on desktop, and `"Simulated worker mode"` status pill in the footer.
+- `Topbar`: mobile menu trigger, active page title, 3-state `ThemeToggle`, and `AccountMenu` disclosure (`aria-expanded`, `Escape` and outside-click close, name/email + `Sign out`).
 - `PageHeader`: title, supporting copy, primary action slot.
 - `ToastProvider`: brief success/error feedback; not the only place persistent errors appear.
-- `ConfirmDialog`: explicit confirmation for manual retry built with native `<dialog>`.
+- `ConfirmDialog` & `ModalDialog`: native `<dialog>` top-layer dialogs animated with `@starting-style` + `transition-behavior: allow-discrete` + `overlay`.
 
 ## 5. Screen specifications
 
@@ -361,89 +361,88 @@ Show signed-in user's name/email and a Sign out action inside `Topbar`. No profi
 
 ## 6. Design system
 
-### 6.1 Color tokens
+### 6.1 Color tokens (`client/src/styles/tokens.css`)
 
-Dark mode is the MVP default. Ratios below are calculated for the specified foreground/background pairs using the WCAG relative-luminance formula. They are design-token pair checks, not a substitute for testing every component state.
+All components consume semantic CSS variables rather than hard-coded hex values. Light and Dark schemes are designed separately (never CSS-inverted) and verified against WCAG 2.2 AA (`>= 4.5:1` text/background, `>= 3.0:1` UI borders and focus rings).
 
-| Token | Hex | Usage |
-|---|---|---|
-| `--bg` | `#0B1020` | App background |
-| `--surface` | `#111827` | Sidebar, cards, dialogs |
-| `--surface-raised` | `#172033` | Hover/elevated panels |
-| `--border` | `#293449` | Dividers and outlines |
-| `--text` | `#F8FAFC` | Primary text |
-| `--text-muted` | `#A7B4CA` | Secondary text |
-| `--primary` | `#3158D4` | Primary button background |
-| `--primary-text` | `#FFFFFF` | Text on primary button |
-| `--success` | `#34D399` | Success/status accent |
-| `--warning` | `#FBBF24` | Warning/status accent |
-| `--danger` | `#FB7185` | Error/status accent |
-| `--focus` | `#8FAEFF` | Keyboard focus ring |
+| Semantic token | Light value | Dark value | Usage |
+|---|---|---|---|
+| `--bg` | `#f7f8fa` | `#0b0d11` | App canvas background |
+| `--surface` | `#ffffff` | `#12151c` | Cards, sidebar, topbar, tables, dialogs |
+| `--surface-raised` | `#f1f3f6` | `#191e28` | Table headers, controls, secondary buttons |
+| `--surface-hover` | `#e9edf3` | `#222835` | Hover backgrounds |
+| `--border` | `#dfe4ec` | `#293141` | 1px hairline separators |
+| `--border-strong` | `#6f7a8a` | `#6e7b8f` | Input & interactive control boundaries (`>= 3:1`) |
+| `--text` | `#111622` | `#f1f5f9` | Primary text |
+| `--text-muted` | `#556070` | `#abb6c5` | Secondary text (`>= 4.5:1`) |
+| `--text-subtle` | `#556070` | `#8f9cad` | Metadata, table headers, hints (`>= 4.5:1`) |
+| `--accent` | `#1d4ed8` | `#60a5fa` | Primary button fill, active accent, links |
+| `--accent-hover` | `#1e40af` | `#93c5fd` | Accent hover state |
+| `--accent-contrast` | `#ffffff` | `#081120` | Text on `--accent` fill (`>= 6.7:1`) |
+| `--focus-ring` | `#1d4ed8` | `#93c5fd` | Keyboard `:focus-visible` outline (`2px solid`) |
+| `--danger` / `--danger-contrast` | `#be123c` / `#ffffff` | `#fb7185` / `#190409` | Destructive action fill and error text |
+| `--status-queued-{fg,bg,border}` | `#78350f` / `#fef3c7` / `#b45309` | `#fcd34d` / `#291c07` / `#d97706` | Queued status (amber) |
+| `--status-active-{fg,bg,border}` | `#1e3a8a` / `#dbeafe` / `#2563eb` | `#93c5fd` / `#0f2140` / `#3b82f6` | Active status (blue) |
+| `--status-completed-{fg,bg,border}` | `#065f46` / `#d1fae5` / `#047857` | `#6ee7b7` / `#07261d` / `#10b981` | Completed status (green) |
+| `--status-dead-{fg,bg,border}` | `#9f1239` / `#ffe4e6` / `#be123c` | `#fda4af` / `#2c0f18` / `#f43f5e` | Dead status (red) |
+| `--status-neutral-{fg,bg,border}` | `#3d4654` / `#f1f3f6` / `#6f7a8a` | `#abb6c5` / `#191e28` / `#6e7b8f` | Reserved for future `cancelled` / `paused` |
+| `--shadow-{sm,md,lg}` | Subtle slate elevation | Deep dark elevation + inner rim | Popovers, toasts, and `<dialog>` layers |
+| `--chart-1..6` | Reserved palette | Reserved palette | Reserved for future telemetry (`L-010`); unused now |
 
-| Foreground / background pair | Contrast ratio | Use |
-|---|---:|---|
-| `#F8FAFC` on `#0B1020` | 18.10:1 | Primary dark text; passes AA/AAA for normal text. |
-| `#A7B4CA` on `#0B1020` | 9.04:1 | Muted dark text; passes AAA for normal text. |
-| `#FFFFFF` on `#3158D4` | 6.04:1 | Primary button label; passes AA. |
-| `#34D399` on `#111827` | 9.23:1 | Success text/accent on surface. |
-| `#FBBF24` on `#111827` | 10.63:1 | Warning text/accent on surface. |
-| `#FB7185` on `#111827` | 6.59:1 | Danger text/accent on surface. |
+### 6.2 Typography (`client/src/styles/fonts.css`)
 
-Never use the status accent as a low-opacity text color over an unknown background. Use status badge foreground/background token pairs and verify contrast after implementation.
+Self-hosted Latin-subset variable fonts bundled by Vite (`font-display: swap`; zero third-party font requests). Only `Inter Variable` is preloaded in production `index.html`.
 
-### 6.2 Typography
-
-Use system UI stack or Inter if bundled/available; do not depend on a remote font service for the demo.
+- **UI Sans (`--font-sans`):** `'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif`
+- **Mono (`--font-mono`):** `'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace` for job types, IDs, JSON payloads/results, attempts (`1/3`), and timestamps (`tabular-nums`).
 
 | Token | Size / line height | Usage |
 |---|---|---|
-| `text-xs` | 12 / 16 px | Table metadata and helper text (not essential instructions). |
-| `text-sm` | 14 / 20 px | Labels, table cells, secondary controls. |
-| `text-base` | 16 / 24 px | Body text and form values. |
+| `text-xs` | 12 / 16 px | Table headers, timestamps, helper hints. |
+| `text-sm` | 14 / 20 px | Body copy, controls, table rows (`~44 px`). |
+| `text-base` | 16 / 24 px | Auth form inputs and emphasized copy. |
 | `text-lg` | 18 / 28 px | Section titles. |
 | `text-xl` | 20 / 28 px | Page title on compact screens. |
 | `text-2xl` | 24 / 32 px | Desktop page title. |
-| `text-3xl` | 30 / 36 px | Optional metric emphasis only. |
+| `text-3xl` | 30 / 36 px | KPI metric emphasis (`tabular-nums`). |
 
 ### 6.3 Spacing, radius, and shadows
 
-- Spacing base: 4 px; scale `4, 8, 12, 16, 20, 24, 32, 40, 48`.
-- Control heights: 40 px default, 36 px compact, 44 px comfortable.
-- Radius: 6 px small controls, 10 px cards, 14 px dialogs, 999 px status pills.
-- Shadow: use a subtle shadow only for popovers/dialogs; distinguish cards primarily by surface/border rather than heavy elevation.
-- Tables: row height 52–56 px desktop; minimum touch target 44 x 44 px for icon-only controls.
+- Spacing base: 4 px; consistent `24 px` (`p-6`) and `32 px` (`lg:px-8`) page padding centered at `--content-max-width: 1280px`.
+- Control heights: `36 px` compact (`sm`), `40 px` default (`md`), `44 px` touch/mobile (`lg` and icon drawers).
+- Radius: `--radius-sm` (`6 px`), `--radius-md` (`8 px`), `--radius-lg` (`10 px` panels/tables), `--radius-xl` (`14 px` dialogs), `9999px` status badges.
+- Elevation: subtle hairline borders (`--border`) separate data regions; `--shadow-md` and `--shadow-lg` are reserved for floating menus, toasts, and modal dialogs.
 
-### 6.4 Icons and motion
+### 6.4 Icons and motion (`client/src/styles/motion.css`, `client/src/lib/motion.js`)
 
-Use Lucide icons consistently. Always pair icon-only controls with accessible labels/tooltips. Motion is functional only: 120–180 ms hover/focus transitions; respect `prefers-reduced-motion`; no animated counters or decorative looping effects.
+- Icons use `lucide-react` exclusively.
+- Motion tokens: `--dur-fast: 120ms`, `--dur-base: 200ms`, `--dur-slow: 320ms`, `--ease-out: cubic-bezier(0.22, 1, 0.36, 1)`, plus `MOTION_SPRING` for layout springs.
+- Animated properties are restricted to `transform` and `opacity` (plus color/border/background transitions on hover or theme switch).
+- **CSS motion:** button press (`scale(0.98)`), skeleton gradient shimmer (`.ql-skeleton`), active status pulse (`.ql-status-pulse`), sidebar drawer transition, and `<dialog>` open/close (`@starting-style`, `transition-behavior: allow-discrete`, `overlay`, with instant fallback).
+- **`motion` (`LazyMotion` + `domAnimation`, `strict`):** wrapped in `<MotionConfig reducedMotion="user">` in `App.jsx` for route transitions (`opacity` + `6 px` `y`, `160 ms`) and upcoming polling-safe list/number/landing choreography in UI-2/UI-3.
+- **Reduced motion:** both `MotionConfig` and `@media (prefers-reduced-motion: reduce)` disable spatial transitions, pulses, spinners, and shimmers while keeping UI state and final opacity visible.
 
 ## 7. Component library contract
 
-| Component | Important props | Variants / behaviour |
+| Component / Module | Key props / API | Behaviour |
 |---|---|---|
-| `AppShell` | `children` | Authenticated layout; responsive sidebar. |
-| `Sidebar` | `activePath`, `onNavigate`, `mobileOpen`, `onClose` | Expanded/collapsed/drawer. |
-| `Topbar` | `title`, `user`, `onSignOut`, `onMenuClick` | Desktop/mobile. |
-| `PageHeader` | `title`, `description`, `actions` | One primary action maximum. |
-| `Button` | `variant`, `size`, `loading`, `disabled`, `type`, `onClick` | `primary`, `secondary`, `ghost`, `danger`; `sm`, `md`, `lg`. |
-| `FormField` | `label`, `htmlFor`, `error`, `hint`, `required` | Always associates label with input. |
-| `StatusBadge` | `status` | queued, active, completed, dead; text always present. |
-| `TypeBadge` | `type` | SEND_EMAIL, GENERATE_REPORT, RESIZE_IMAGE. |
-| `PriorityBadge` | `priority` | 1 Low through 5 Critical; text and number. |
-| `StatCard` | `label`, `value`, `trend?`, `status?`, `href?` | Neutral metric card; clickable only with link. |
-| `JobFilters` | `filters`, `onChange`, `onClear` | Controlled filters with URL synchronization using native `<select>`. |
-| `JobTable` | `jobs`, `loading`, `onSelect`, `sort` | Desktop table; mobile card fallback. |
-| `JobCard` | `job`, `onSelect` | Compact mobile summary. |
-| `CreateJobDialog` | `open`, `onOpenChange`, `onCreated` | Native `<dialog>` (`showModal()`), focus management, Escape-to-close, mobile full-height sheet styling. |
-| `PayloadViewer` | `payload`, `redactedKeys` | Read-only formatted JSON; never renders HTML. |
-| `ResultViewer` | `result`, `error` | Success/error panel; bounded JSON. |
-| `EventTimeline` | `events`, `loading` | Chronological vertical timeline. |
-| `AttemptsIndicator` | `attemptsMade`, `maxAttempts`, `generation` | Text plus progress indicator. |
-| `ConfirmDialog` | `title`, `description`, `confirmLabel`, `onConfirm`, `loading` | Native `<dialog>` (`showModal()`), focus management, Escape-to-close; confirms manual retry. |
-| `EmptyState` | `title`, `description`, `action?` | Helpful no-data message. |
-| `ErrorState` | `title`, `message`, `onRetry?` | Persistent error with retry where safe. |
-| `Skeleton` | `variant`, `count` | Loading placeholders; aria-hidden. |
-| `Toast` | `type`, `message` | Short feedback; non-critical and dismissible. |
+| `ThemeProvider` / `useTheme` | `mode` (`system`/`light`/`dark`), `resolvedTheme`, `setMode` | Syncs `<html data-theme>`, `color-scheme`, `<meta name="color-scheme">`, `localStorage`, and OS `change` events. |
+| `ThemeToggle` | `compact?` | Accessible 3-state `radiogroup` (`System`, `Light`, `Dark`) with arrow-key support. |
+| `AppShell` | `Outlet` | Authenticated shell with skip link, persistent sidebar collapse, and route motion. |
+| `Sidebar` | `mobileOpen`, `onClose`, `collapsed`, `onToggleCollapse` | Desktop collapsible icon rail (`68 px` / `240 px`); mobile focus-managed drawer + footer status pill. |
+| `Topbar` | `title`, `user`, `onSignOut`, `onMenuClick` | Sticky header with `ThemeToggle` and `AccountMenu` disclosure (`aria-expanded`, `Escape` + outside click). |
+| `PageHeader` | `title`, `description`, `actions` | Title, subtle bottom rule, primary action slot. |
+| `Button` / `IconButton` | `variant`, `size`, `loading`, `label` | Tactile press, accessible disabled/loading states, 36–44 px targets. |
+| `Input` / `Textarea` / `Select` | `invalid?`, `mono?` | Tokenized form controls using native HTML elements and theme-aware autofill. |
+| `FormField` | `label`, `htmlFor`, `error`, `hint`, `required` | Programmatic label, hint, and `role="alert"` error IDs. |
+| `Panel` | `tone`, `padding`, `as?` | Flat bordered container (`default`, `raised`, `danger`). |
+| `TableContainer`..`TableCell` | `caption`, `sticky?` | Semantic accessible data table with sticky header and `~44 px` rows. |
+| `JobStatusBadge` | `status` | Renders icon + text + token styles solely from `JOB_STATUS_MAP`. |
+| `JobTypeBadge` / `PriorityBadge` | `type` / `priority` | Mono type chip and priority emphasis chip. |
+| `ModalDialog` / `ConfirmDialog` | `open`, `onClose`, `title`, `busy?` | Native `<dialog>` (`showModal()`/`close()`) with animated entry and Escape protection. |
+| `EmptyState` / `ErrorState` / `InlineAlert` | `title`, `description`/`message`, `action`/`onRetry` | Tokenized empty SVG card, persistent retryable error alert, and inline alerts. |
+| `Skeleton` / `ToastProvider` | `variant` (`card`, `row`, `table`, `panel`) | Tokenized shimmer placeholders and `aria-live="polite"` notifications. |
+| `UiKitchenSinkPage` (`/__ui`) | Dev-only (`import.meta.env.DEV`) | Showcases all UI primitives across themes; omitted from production bundles. |
 
 ## 8. Responsive breakpoints
 
@@ -474,14 +473,12 @@ Never make a page wider than the viewport because of a JSON payload or error mes
 - [ ] Browser zoom to 200% does not hide primary workflow controls.
 - [ ] Automated axe checks are supplemented by manual keyboard review.
 
-## 10. Dark mode rules
+## 10. Theme switching & multi-mode rules
 
-- Dark mode is the MVP default; do not add a theme toggle unless core workflows are complete.
-- Use the tokens in section 6.1; avoid pure black backgrounds.
-- Avoid low-contrast muted text; use `--text-muted` for secondary information.
-- Use subtle borders to separate regions rather than many shadows.
-- Status badge background must be distinct from surface and must pass text contrast checks.
-- Charts must use labelled axes/tooltips and more than color alone to distinguish series.
+- **Default mode (`system`):** `client/index.html` runs a small blocking inline script inside `<head>` before first paint to read `localStorage['ql-theme']` inside `try/catch`, fall back to `prefers-color-scheme`, and set `data-theme="light|dark"`, `data-theme-mode`, `style.colorScheme`, and `<meta name="color-scheme">` on `<html>` (zero FOUC).
+- While `mode === 'system'`, `ThemeProvider` listens to `matchMedia('(prefers-color-scheme: dark)')` `change` events and cross-tab `storage` events.
+- User toggles apply `data-theme-switching="true"` for `150 ms` on background/border/color properties only (never on first paint or under `prefers-reduced-motion: reduce`).
+- Never use CSS `invert()`/filter hacks; style scrollbars (`scrollbar-color`), form controls (`color-scheme`), text `::selection`, and `:-webkit-autofill` explicitly for both themes.
 
 ## 11. Microcopy rules
 
@@ -496,5 +493,19 @@ Never make a page wider than the viewport because of a JSON payload or error mes
 
 - Global job search in `Topbar` and server-side text search on `JobsPage`.
 - Dedicated `/account/` profile management route.
-- Recharts visualizations beyond the four status-count `StatCard`s.
-- Radix UI / `shadcn` component library migration (MVP uses native `<dialog>` and `<select>`).
+- Recharts or telemetry visualizations beyond reserved `--chart-1..6` tokens (`L-010`).
+- Command palette, customizable dashboards, SSE live indicators (`L-001`), i18n, and new backend endpoints for sparklines.
+- Radix UI / `shadcn` component library migration (QueueLens uses native `<dialog>` and `<select>`).
+
+## 13. How to add a status or page
+
+### Adding a status
+
+1. Ensure non-neutral status tokens (`--status-<name>-{fg,bg,border}`) exist in `client/src/styles/tokens.css` for both Light and Dark themes (or reuse `--status-neutral-*`).
+2. Add one entry to `JOB_STATUS_MAP` in `client/src/lib/jobStatus.js` (`label`, `Icon`, `badgeClasses`, `accentColor`, `borderAccentColor`, `pulse`, `spin`). `JobStatusBadge` and `JOB_STATUS_LABELS` update automatically.
+
+### Adding a page
+
+1. Create the feature page component under `client/src/features/<area>/<PageName>.jsx`, call `useDocumentTitle('<Title>')`, and consume semantic tokens only.
+2. Register the `<Route>` in `client/src/app/routes.jsx` (wrapping authenticated views in `<ProtectedRoute><AppShell /></ProtectedRoute>`, or lazy-loading public heavy routes) and add its header title mapping to `ROUTE_TITLES` in `client/src/components/layout/AppShell.jsx`.
+3. Wrap shared primitives (`PageHeader`, `Panel`, `TableContainer`, `EmptyState`, `ErrorState`, `Skeleton`) rather than inventing new card/button styles.

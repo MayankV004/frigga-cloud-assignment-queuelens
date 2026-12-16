@@ -59,7 +59,7 @@ Production-mode local verification (`npm run start -w server`) can serve the Rea
 
 | Container / module | Responsibility | Must not do |
 |---|---|---|
-| React SPA | Login/register, dashboard, job explorer, create job, details/timeline, DLQ. Uses same-origin API and TanStack Query. | Run job handlers or contain secrets. |
+| React SPA | Login/register, dashboard, job explorer, create job, details/timeline, DLQ, theme engine (`system`/`light`/`dark` via blocking `index.html` script + `ThemeProvider`), `LazyMotion` route transitions, and dev-only `/__ui` kitchen sink (`/` landing planned in UI-3). Uses same-origin API and TanStack Query. | Run job handlers, call external font/CDN URLs, or contain secrets. |
 | Express API | Authenticate requests, validate inputs, authorize ownership, call services, return JSON, serve production SPA assets. | Execute background handlers inside request handlers. |
 | Job services | Create/list/read/retry jobs; enforce state transitions and user ownership. | Know about React components or browser state. |
 | Worker process | Poll, recover leases, atomically claim due jobs, execute handlers with bounded concurrency, persist outcome/events. | Accept arbitrary user code or public HTTP traffic. |

@@ -4,16 +4,17 @@ export function FormField({
   error,
   hint,
   required = false,
+  className = '',
   children,
 }) {
   const hintId = hint ? `${htmlFor}-hint` : undefined;
   const errorId = error ? `${htmlFor}-error` : undefined;
 
   return (
-    <div className="space-y-1.5">
+    <div className={`space-y-1.5 ${className}`}>
       <label
         htmlFor={htmlFor}
-        className="block text-sm font-medium text-[var(--text)]"
+        className="block text-xs font-medium tracking-wide text-[var(--text)]"
       >
         {label}
         {required && (
@@ -24,7 +25,7 @@ export function FormField({
       </label>
       {children}
       {hint && !error && (
-        <p id={hintId} className="text-xs text-[var(--text-muted)]">
+        <p id={hintId} className="text-xs text-[var(--text-subtle)]">
           {hint}
         </p>
       )}

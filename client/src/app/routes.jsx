@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from '../components/layout/AppShell.jsx';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
@@ -8,6 +9,10 @@ import { DLQPage } from '../features/jobs/DLQPage.jsx';
 import { JobDetailsPage } from '../features/jobs/JobDetailsPage.jsx';
 import { JobsPage } from '../features/jobs/JobsPage.jsx';
 import { useCurrentUser } from '../hooks/useCurrentUser.js';
+
+const UiKitchenSinkPage = import.meta.env.DEV
+  ? lazy(() => import('../features/dev/UiKitchenSinkPage.jsx'))
+  : null;
 
 function ProtectedRoute({ children }) {
   const { user, isLoading } = useCurrentUser();
@@ -44,6 +49,23 @@ function PublicOnlyRoute({ children }) {
 export function AppRoutes() {
   return (
     <Routes>
+      {UiKitchenSinkPage && (
+        <Route
+          path="/__ui"
+          element={
+            <Suspense
+              fallback={
+                <div className="min-h-screen bg-[var(--bg)] p-6">
+                  <Skeleton variant="row" count={4} />
+                </div>
+              }
+            >
+              <UiKitchenSinkPage />
+            </Suspense>
+          }
+        />
+      )}
+
       <Route
         path="/login"
         element={

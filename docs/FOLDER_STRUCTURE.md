@@ -41,7 +41,7 @@ queuelens/
 │   │   │   │   ├── EventTimeline.test.jsx
 │   │   │   │   ├── JobFilters.test.jsx
 │   │   │   │   └── JobStatusBadge.test.jsx
-│   │   │   └── ui/                        # Small accessible native primitives (<dialog>, <select>, Button, ConfirmDialog, etc.)
+│   │   │   └── ui/                        # Tokenized native primitives (Button, IconButton, Input, Select, Panel, Table, ThemeProvider, ThemeToggle, ModalDialog, etc.)
 │   │   ├── features/
 │   │   │   ├── auth/
 │   │   │   │   ├── authApi.js             # Auth fetch functions
@@ -55,6 +55,8 @@ queuelens/
 │   │   │   │   ├── DashboardPage.jsx
 │   │   │   │   ├── DashboardPage.test.jsx
 │   │   │   │   └── StatCard.jsx
+│   │   │   ├── dev/
+│   │   │   │   └── UiKitchenSinkPage.jsx  # Dev-only /__ui primitive gallery (tree-shaken in prod)
 │   │   │   └── jobs/
 │   │   │       ├── jobsApi.js             # Job REST functions
 │   │   │       ├── JobsPage.jsx
@@ -69,14 +71,21 @@ queuelens/
 │   │   ├── hooks/
 │   │   │   ├── useCurrentUser.js
 │   │   │   ├── useDocumentTitle.js
+│   │   │   ├── useTheme.js                # 3-state theme hook (system/light/dark)
 │   │   │   └── useToast.js
 │   │   ├── lib/
 │   │   │   ├── apiClient.js               # Same-origin fetch wrapper
-│   │   │   ├── formatters.js              # Date/number/status display helpers
+│   │   │   ├── formatters.js              # Date/number display helpers (re-exports JOB_STATUS_LABELS)
 │   │   │   ├── formatters.test.js
-│   │   │   └── queryKeys.js               # Stable TanStack Query keys
+│   │   │   ├── jobStatus.js               # Single source of truth status map (color, icon, label)
+│   │   │   ├── motion.js                  # Shared spring and transition curves
+│   │   │   ├── queryKeys.js               # Stable TanStack Query keys
+│   │   │   └── themeContext.js            # Storage/DOM helpers and React theme context
 │   │   ├── styles/
-│   │   │   └── index.css                  # Tailwind import and design tokens
+│   │   │   ├── fonts.css                  # Self-hosted Latin Inter & JetBrains Mono @font-face
+│   │   │   ├── index.css                  # Tailwind import, root native UI & autofill theming
+│   │   │   ├── motion.css                 # Dialog @starting-style, shimmer, pulse, reduced-motion rules
+│   │   │   └── tokens.css                 # Light & Dark palette and semantic CSS variables
 │   │   ├── test/
 │   │   │   └── setup.js                   # Testing Library setup
 │   │   ├── App.jsx

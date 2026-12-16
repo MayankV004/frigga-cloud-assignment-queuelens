@@ -1,5 +1,11 @@
-import { useId } from 'react';
 import { formatDateTime } from '../../lib/formatters.js';
+import {
+  TableContainer,
+  TableHeader,
+  TableHeaderCell,
+  TableRow,
+  TableCell,
+} from '../ui/Table.jsx';
 import { JobCard } from './JobCard.jsx';
 import { JobStatusBadge } from './JobStatusBadge.jsx';
 import { JobTypeBadge } from './JobTypeBadge.jsx';
@@ -11,8 +17,6 @@ export function JobTable({
   caption = 'Background jobs',
   compact = false,
 }) {
-  const captionId = useId();
-
   return (
     <>
       <div className="space-y-3 sm:hidden">
@@ -21,90 +25,62 @@ export function JobTable({
         ))}
       </div>
 
-      <div
-        tabIndex={0}
-        role="region"
-        aria-labelledby={captionId}
-        className="hidden sm:block overflow-x-auto rounded-[10px] border border-[var(--border)] bg-[var(--surface)]"
-      >
-        <table className="w-full border-collapse text-left text-sm">
-          <caption id={captionId} className="visually-hidden">
-            {caption}
-          </caption>
-          <thead className="border-b border-[var(--border)] bg-[var(--surface-raised)] text-xs uppercase tracking-wider text-[var(--text-muted)]">
-            <tr>
-              <th scope="col" className="px-4 py-3 font-medium">
-                Name
-              </th>
-              <th scope="col" className="px-4 py-3 font-medium">
-                Type
-              </th>
-              <th scope="col" className="px-4 py-3 font-medium">
-                Status
-              </th>
-              {!compact && (
-                <th scope="col" className="px-4 py-3 font-medium">
-                  Priority
-                </th>
-              )}
-              <th scope="col" className="px-4 py-3 font-medium">
-                Attempts
-              </th>
-              <th scope="col" className="hidden lg:table-cell px-4 py-3 font-medium">
-                Created
-              </th>
-              {!compact && (
-                <th
-                  scope="col"
-                  className="hidden xl:table-cell px-4 py-3 font-medium"
+      <TableContainer caption={caption} className="hidden sm:block">
+        <TableHeader>
+          <tr>
+            <TableHeaderCell>Name</TableHeaderCell>
+            <TableHeaderCell>Type</TableHeaderCell>
+            <TableHeaderCell>Status</TableHeaderCell>
+            {!compact && <TableHeaderCell>Priority</TableHeaderCell>}
+            <TableHeaderCell>Attempts</TableHeaderCell>
+            <TableHeaderCell className="hidden lg:table-cell">
+              Created
+            </TableHeaderCell>
+            {!compact && (
+              <TableHeaderCell className="hidden xl:table-cell">
+                Run At
+              </TableHeaderCell>
+            )}
+          </tr>
+        </TableHeader>
+        <tbody className="divide-y divide-[var(--border)]">
+          {jobs.map((job) => (
+            <TableRow key={job.id}>
+              <TableCell className="font-medium text-[var(--text)]">
+                <button
+                  type="button"
+                  onClick={() => onSelect(job.id)}
+                  className="text-left hover:text-[var(--accent)] hover:underline cursor-pointer"
                 >
-                  Run At
-                </th>
+                  {job.name}
+                </button>
+              </TableCell>
+              <TableCell>
+                <JobTypeBadge type={job.type} />
+              </TableCell>
+              <TableCell>
+                <JobStatusBadge status={job.status} />
+              </TableCell>
+              {!compact && (
+                <TableCell>
+                  <PriorityBadge priority={job.priority} />
+                </TableCell>
               )}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--border)]">
-            {jobs.map((job) => (
-              <tr
-                key={job.id}
-                className="h-14 hover:bg-[var(--surface-raised)]/60 transition-colors"
-              >
-                <td className="px-4 py-3 font-medium text-[var(--text)]">
-                  <button
-                    type="button"
-                    onClick={() => onSelect(job.id)}
-                    className="text-left hover:text-[var(--focus)] hover:underline cursor-pointer"
-                  >
-                    {job.name}
-                  </button>
-                </td>
-                <td className="px-4 py-3">
-                  <JobTypeBadge type={job.type} />
-                </td>
-                <td className="px-4 py-3">
-                  <JobStatusBadge status={job.status} />
-                </td>
-                {!compact && (
-                  <td className="px-4 py-3">
-                    <PriorityBadge priority={job.priority} />
-                  </td>
-                )}
-                <td className="px-4 py-3 text-[var(--text)]">
-                  {job.attemptsMade}/{job.maxAttempts}
-                </td>
-                <td className="hidden lg:table-cell px-4 py-3 text-xs text-[var(--text-muted)]">
-                  {formatDateTime(job.createdAt)}
-                </td>
-                {!compact && (
-                  <td className="hidden xl:table-cell px-4 py-3 text-xs text-[var(--text-muted)]">
-                    {formatDateTime(job.runAt)}
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+              <TableCell className="font-mono text-xs tabular-nums text-[var(--text)]">
+                {job.attemptsMade}/{job.maxAttempts}
+              </TableCell>
+              <TableCell className="hidden lg:table-cell text-xs tabular-nums text-[var(--text-muted)]">
+                {formatDateTime(job.createdAt)}
+              </TableCell>
+              {!compact && (
+                <TableCell className="hidden xl:table-cell text-xs tabular-nums text-[var(--text-muted)]">
+                  {formatDateTime(job.runAt)}
+                </TableCell>
+              )}
+            </TableRow>
+          ))}
+        </tbody>
+      </TableContainer>
     </>
   );
 }

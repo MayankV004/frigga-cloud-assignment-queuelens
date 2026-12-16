@@ -22,8 +22,10 @@ export function ConfirmDialog({
       busy={loading}
       maxWidthClass="max-w-md"
     >
-      <p className="text-sm text-[var(--text-muted)]">{description}</p>
-      <div className="mt-6 flex flex-wrap justify-end gap-3">
+      <p className="text-sm leading-relaxed text-[var(--text-muted)]">
+        {description}
+      </p>
+      <div className="mt-6 flex flex-wrap justify-end gap-2.5">
         <Button
           variant="secondary"
           onClick={onClose}

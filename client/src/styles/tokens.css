@@ -1,0 +1,275 @@
+/* ==========================================================================
+   QueueLens Design Tokens
+   1. Raw palette primitives
+   2. Typography, layout, & motion tokens
+   3. Semantic theme tokens (light & dark designed separately)
+   ========================================================================== */
+
+:root {
+  /* Raw neutral palette — Light */
+  --raw-gray-50: #f7f8fa;
+  --raw-gray-100: #f1f3f6;
+  --raw-gray-150: #e9edf3;
+  --raw-gray-200: #dfe4ec;
+  --raw-gray-450: #6f7a8a;
+  --raw-gray-600: #556070;
+  --raw-gray-700: #3d4654;
+  --raw-gray-900: #111622;
+
+  /* Raw neutral palette — Dark (layered near-black, never #000) */
+  --raw-slate-950: #0b0d11;
+  --raw-slate-900: #12151c;
+  --raw-slate-850: #191e28;
+  --raw-slate-800: #222835;
+  --raw-slate-750: #293141;
+  --raw-slate-500: #6e7b8f;
+  --raw-slate-400: #8f9cad;
+  --raw-slate-300: #abb6c5;
+  --raw-slate-50: #f1f5f9;
+
+  /* Raw brand accent (Cobalt / Console Blue) */
+  --raw-blue-700: #1e40af;
+  --raw-blue-600: #1d4ed8;
+  --raw-blue-400: #60a5fa;
+  --raw-blue-300: #93c5fd;
+  --raw-blue-950: #081120;
+
+  /* Raw semantic status colors */
+  --raw-amber-900: #78350f;
+  --raw-amber-700: #b45309;
+  --raw-amber-600: #d97706;
+  --raw-amber-300: #fcd34d;
+  --raw-amber-100: #fef3c7;
+  --raw-amber-950: #291c07;
+
+  --raw-cobalt-900: #1e3a8a;
+  --raw-cobalt-600: #2563eb;
+  --raw-cobalt-500: #3b82f6;
+  --raw-cobalt-300: #93c5fd;
+  --raw-cobalt-100: #dbeafe;
+  --raw-cobalt-950: #0f2140;
+
+  --raw-green-900: #065f46;
+  --raw-green-700: #047857;
+  --raw-green-500: #10b981;
+  --raw-green-300: #6ee7b7;
+  --raw-green-100: #d1fae5;
+  --raw-green-950: #07261d;
+
+  --raw-red-900: #9f1239;
+  --raw-red-700: #be123c;
+  --raw-red-500: #f43f5e;
+  --raw-red-400: #fb7185;
+  --raw-red-300: #fda4af;
+  --raw-red-100: #ffe4e6;
+  --raw-red-950: #2c0f18;
+
+  /* Typography */
+  --font-sans:
+    'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular,
+    Menlo, Monaco, Consolas, monospace;
+
+  /* Layout & radii */
+  --content-max-width: 1280px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-full: 9999px;
+
+  /* Motion */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --dur-theme: 150ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Baseline fallback: Light semantic tokens */
+  --bg: var(--raw-gray-50);
+  --surface: #ffffff;
+  --surface-raised: var(--raw-gray-100);
+  --surface-hover: var(--raw-gray-150);
+  --border: var(--raw-gray-200);
+  --border-strong: var(--raw-gray-450);
+
+  --text: var(--raw-gray-900);
+  --text-muted: var(--raw-gray-600);
+  --text-subtle: var(--raw-gray-600);
+
+  --accent: var(--raw-blue-600);
+  --accent-hover: var(--raw-blue-700);
+  --accent-contrast: #ffffff;
+  --accent-soft: #eff6ff;
+  --focus-ring: var(--raw-blue-600);
+
+  --danger: var(--raw-red-700);
+  --danger-hover: var(--raw-red-900);
+  --danger-contrast: #ffffff;
+
+  /* Temporary aliases for UI-2/UI-3 pages until restyled */
+  --primary: var(--accent);
+  --primary-text: var(--accent-contrast);
+  --focus: var(--accent);
+  --success: var(--status-completed-fg);
+  --warning: var(--status-queued-fg);
+
+  --status-queued-fg: var(--raw-amber-900);
+  --status-queued-bg: var(--raw-amber-100);
+  --status-queued-border: var(--raw-amber-700);
+
+  --status-active-fg: var(--raw-cobalt-900);
+  --status-active-bg: var(--raw-cobalt-100);
+  --status-active-border: var(--raw-cobalt-600);
+
+  --status-completed-fg: var(--raw-green-900);
+  --status-completed-bg: var(--raw-green-100);
+  --status-completed-border: var(--raw-green-700);
+
+  --status-dead-fg: var(--raw-red-900);
+  --status-dead-bg: var(--raw-red-100);
+  --status-dead-border: var(--raw-red-700);
+
+  --status-neutral-fg: var(--raw-gray-700);
+  --status-neutral-bg: var(--raw-gray-100);
+  --status-neutral-border: var(--raw-gray-450);
+
+  --info-fg: var(--raw-cobalt-900);
+  --info-bg: var(--raw-cobalt-100);
+  --info-border: var(--raw-cobalt-600);
+
+  --backdrop: rgb(15 23 42 / 0.45);
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.05);
+  --shadow-md: 0 4px 12px rgb(15 23 42 / 0.08), 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-lg: 0 14px 32px rgb(15 23 42 / 0.14), 0 2px 8px rgb(15 23 42 / 0.06);
+
+  --scrollbar-track: var(--raw-gray-100);
+  --scrollbar-thumb: var(--raw-gray-450);
+
+  /* Reserved for future telemetry charts (L-010, do not render charts yet) */
+  --chart-1: #1d4ed8;
+  --chart-2: #047857;
+  --chart-3: #b45309;
+  --chart-4: #be123c;
+  --chart-5: #4f46e5;
+  --chart-6: #556070;
+
+  color-scheme: light dark;
+}
+
+/* Explicit light override (and default when resolved light) */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+/* Explicit / resolved dark theme */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: var(--raw-slate-950);
+  --surface: var(--raw-slate-900);
+  --surface-raised: var(--raw-slate-850);
+  --surface-hover: var(--raw-slate-800);
+  --border: var(--raw-slate-750);
+  --border-strong: var(--raw-slate-500);
+
+  --text: var(--raw-slate-50);
+  --text-muted: var(--raw-slate-300);
+  --text-subtle: var(--raw-slate-400);
+
+  --accent: var(--raw-blue-400);
+  --accent-hover: var(--raw-blue-300);
+  --accent-contrast: var(--raw-blue-950);
+  --accent-soft: #10203a;
+  --focus-ring: var(--raw-blue-300);
+
+  --danger: var(--raw-red-400);
+  --danger-hover: var(--raw-red-300);
+  --danger-contrast: #190409;
+
+  --status-queued-fg: var(--raw-amber-300);
+  --status-queued-bg: var(--raw-amber-950);
+  --status-queued-border: var(--raw-amber-600);
+
+  --status-active-fg: var(--raw-cobalt-300);
+  --status-active-bg: var(--raw-cobalt-950);
+  --status-active-border: var(--raw-cobalt-500);
+
+  --status-completed-fg: var(--raw-green-300);
+  --status-completed-bg: var(--raw-green-950);
+  --status-completed-border: var(--raw-green-500);
+
+  --status-dead-fg: var(--raw-red-300);
+  --status-dead-bg: var(--raw-red-950);
+  --status-dead-border: var(--raw-red-500);
+
+  --status-neutral-fg: var(--raw-slate-300);
+  --status-neutral-bg: var(--raw-slate-850);
+  --status-neutral-border: var(--raw-slate-500);
+
+  --info-fg: var(--raw-cobalt-300);
+  --info-bg: var(--raw-cobalt-950);
+  --info-border: var(--raw-cobalt-500);
+
+  --backdrop: rgb(3 6 12 / 0.72);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 6px 16px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.03);
+  --shadow-lg: 0 18px 40px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.05);
+
+  --scrollbar-track: var(--raw-slate-900);
+  --scrollbar-thumb: var(--raw-slate-500);
+
+  --chart-1: #60a5fa;
+  --chart-2: #34d399;
+  --chart-3: #fbbf24;
+  --chart-4: #fb7185;
+  --chart-5: #a78bfa;
+  --chart-6: #94a3b8;
+}
+
+/* No-JS fallback before script or if JS disabled in dark OS */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: var(--raw-slate-950);
+    --surface: var(--raw-slate-900);
+    --surface-raised: var(--raw-slate-850);
+    --surface-hover: var(--raw-slate-800);
+    --border: var(--raw-slate-750);
+    --border-strong: var(--raw-slate-500);
+    --text: var(--raw-slate-50);
+    --text-muted: var(--raw-slate-300);
+    --text-subtle: var(--raw-slate-400);
+    --accent: var(--raw-blue-400);
+    --accent-hover: var(--raw-blue-300);
+    --accent-contrast: var(--raw-blue-950);
+    --accent-soft: #10203a;
+    --focus-ring: var(--raw-blue-300);
+    --danger: var(--raw-red-400);
+    --danger-hover: var(--raw-red-300);
+    --danger-contrast: #190409;
+    --status-queued-fg: var(--raw-amber-300);
+    --status-queued-bg: var(--raw-amber-950);
+    --status-queued-border: var(--raw-amber-600);
+    --status-active-fg: var(--raw-cobalt-300);
+    --status-active-bg: var(--raw-cobalt-950);
+    --status-active-border: var(--raw-cobalt-500);
+    --status-completed-fg: var(--raw-green-300);
+    --status-completed-bg: var(--raw-green-950);
+    --status-completed-border: var(--raw-green-500);
+    --status-dead-fg: var(--raw-red-300);
+    --status-dead-bg: var(--raw-red-950);
+    --status-dead-border: var(--raw-red-500);
+    --status-neutral-fg: var(--raw-slate-300);
+    --status-neutral-bg: var(--raw-slate-850);
+    --status-neutral-border: var(--raw-slate-500);
+    --info-fg: var(--raw-cobalt-300);
+    --info-bg: var(--raw-cobalt-950);
+    --info-border: var(--raw-cobalt-500);
+    --backdrop: rgb(3 6 12 / 0.72);
+    --scrollbar-track: var(--raw-slate-900);
+    --scrollbar-thumb: var(--raw-slate-500);
+  }
+}

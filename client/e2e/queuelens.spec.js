@@ -223,13 +223,14 @@ test.describe('QueueLens E2E suite (production build + API + worker)', () => {
       page.getByRole('heading', { name: 'Jobs', exact: true })
     ).toBeVisible();
 
+    await page.getByRole('button', { name: /Account menu/i }).click();
     const [logoutRes] = await Promise.all([
       page.waitForResponse(
         (res) =>
           res.url().includes('/api/auth/logout') &&
           res.request().method() === 'POST'
       ),
-      page.getByRole('button', { name: 'Sign out' }).click(),
+      page.getByRole('menuitem', { name: 'Sign out' }).click(),
     ]);
     expect(logoutRes.status()).toBe(200);
     await expect(

@@ -1,0 +1,156 @@
+/* ==========================================================================
+   Motion Rules & Native Top-Layer Dialog Transitions
+   - Only transform, opacity, color, background-color, border-color
+   - Theme switching applies 150ms color transition ONLY during user toggles
+   ========================================================================== */
+
+:root[data-theme-switching='true'] *,
+:root[data-theme-switching='true'] *::before,
+:root[data-theme-switching='true'] *::after {
+  transition-property: background-color, border-color, color, fill, stroke !important;
+  transition-duration: var(--dur-theme) !important;
+  transition-timing-function: var(--ease-out) !important;
+}
+
+/* Tactile button / tile press */
+.ql-press {
+  transition-property: transform, color, background-color, border-color;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ql-press:not(:disabled):active {
+    transform: scale(0.98);
+  }
+}
+
+/* Skeleton shimmer (transform-based gradient sweep on pseudo-element) */
+.ql-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--surface-raised);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ql-skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(255 255 255 / 0.08) 50%,
+      transparent 100%
+    );
+    animation: ql-shimmer 1.4s var(--ease-out) infinite;
+  }
+
+  :root[data-theme='light'] .ql-skeleton::after {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(17 22 34 / 0.05) 50%,
+      transparent 100%
+    );
+  }
+}
+
+@keyframes ql-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Active job status pulse indicator */
+@media (prefers-reduced-motion: no-preference) {
+  .ql-status-pulse {
+    animation: ql-pulse 1.8s var(--ease-out) infinite;
+  }
+}
+
+@keyframes ql-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+}
+
+/* Native <dialog> open/close top-layer animation with instant fallback */
+dialog.ql-dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: var(--dur-base);
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(6px) scale(0.985);
+  }
+}
+
+dialog.ql-dialog[open] {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+
+    @starting-style {
+      transform: translateY(6px) scale(0.985);
+    }
+  }
+}
+
+dialog.ql-dialog::backdrop {
+  background-color: transparent;
+  transition-property: background-color, display, overlay;
+  transition-duration: var(--dur-base);
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+dialog.ql-dialog[open]::backdrop {
+  background-color: var(--backdrop);
+
+  @starting-style {
+    background-color: transparent;
+  }
+}
+
+/* Drawer panel slide/fade transition */
+.ql-drawer {
+  transition-property: transform, opacity;
+  transition-duration: var(--dur-base);
+  transition-timing-function: var(--ease-out);
+}
+
+/* Reduced motion master safeguard */
+@media (prefers-reduced-motion: reduce) {
+  .ql-press,
+  .ql-drawer,
+  dialog.ql-dialog,
+  dialog.ql-dialog::backdrop {
+    transition-duration: 0ms !important;
+    transform: none !important;
+  }
+
+  .ql-skeleton::after,
+  .ql-status-pulse {
+    animation: none !important;
+  }
+
+  .animate-spin,
+  .animate-pulse {
+    animation: none !important;
+  }
+}

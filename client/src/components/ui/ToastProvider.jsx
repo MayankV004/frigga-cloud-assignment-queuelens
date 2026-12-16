@@ -30,11 +30,11 @@ export function ToastProvider({ children }) {
           <div
             key={toast.id}
             role="status"
-            className={`flex items-center justify-between gap-3 rounded-[10px] border px-4 py-3 text-sm shadow-lg ${
+            className={`flex items-center justify-between gap-3 rounded-[var(--radius-lg)] border px-4 py-3 text-sm shadow-[var(--shadow-md)] transition-opacity duration-[var(--dur-base)] ${
               toast.type === 'error'
-                ? 'border-[#7f1d1d] bg-[#2a121a] text-[#fecdd3]'
+                ? 'border-[var(--status-dead-border)] bg-[var(--status-dead-bg)] text-[var(--status-dead-fg)]'
                 : toast.type === 'success'
-                  ? 'border-[#065f46] bg-[#0d2820] text-[#d1fae5]'
+                  ? 'border-[var(--status-completed-border)] bg-[var(--status-completed-bg)] text-[var(--status-completed-fg)]'
                   : 'border-[var(--border)] bg-[var(--surface-raised)] text-[var(--text)]'
             }`}
           >
@@ -43,7 +43,7 @@ export function ToastProvider({ children }) {
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Dismiss notification"
-              className="rounded p-1 hover:bg-black/20 cursor-pointer"
+              className="rounded-[var(--radius-sm)] p-1 text-current opacity-75 hover:opacity-100 hover:bg-[var(--surface-hover)] cursor-pointer"
             >
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
