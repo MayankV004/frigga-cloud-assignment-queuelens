@@ -8,6 +8,7 @@
     "dev": "node --watch src/server.js",
     "worker": "node src/workers/worker.js",
     "migrate": "node scripts/migrate.js",
+    "seed:demo": "node scripts/seedDemo.js",
     "test": "npm run test:unit",
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration"

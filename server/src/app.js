@@ -18,7 +18,7 @@ import { createHealthRouter } from './routes/healthRoutes.js';
 import { createJobRouter } from './routes/jobRoutes.js';
 import { logger } from './utils/logger.js';
 
-const clientDistDir = path.resolve(import.meta.dirname, '../../../client/dist');
+const clientDistDir = path.resolve(import.meta.dirname, '../../client/dist');
 const clientIndexPath = path.join(clientDistDir, 'index.html');
 
 /**
