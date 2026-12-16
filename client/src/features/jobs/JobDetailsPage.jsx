@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Copy, RefreshCw, RotateCcw } from 'lucide-react';
@@ -50,6 +50,13 @@ export function JobDetailsPage() {
       return status === 'queued' || status === 'active' ? 3000 : false;
     },
   });
+
+  const jobUpdatedAt = jobQuery.data?.updatedAt;
+  useEffect(() => {
+    if (jobUpdatedAt) {
+      void qc.invalidateQueries({ queryKey: queryKeys.jobs.events(jobId) });
+    }
+  }, [qc, jobId, jobUpdatedAt]);
 
   const retryMutation = useMutation({
     mutationFn: () => retryDeadJob(jobId),

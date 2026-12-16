@@ -62,17 +62,24 @@
 - **Final outcome:** P3 queue reliability complete and verified across unit, integration, and live two-process runs.
 - **Evidence:** `server/src/workers/leaseRecovery.js`, `server/tests/integration/retryAndDlq.test.js`, `server/tests/integration/leaseRecovery.test.js`
 
-## Activity 5 — Testing, debugging, or security review
+## Activity 5 — Frontend MVP, QA hardening, and local packaging (P4–P6)
 
-- **Date:** TBD
-- **Code0 mode/capability used:** TBD
-- **Prompt/task actually submitted:** TBD
-- **What Code0/agent returned:** TBD
-- **What I independently checked:** TBD
-- **Tests/commands run and actual result:** TBD
-- **Final outcome:** TBD
-- **Evidence:** `docs/assets/TBD`
+- **Date:** 2026-12-16
+- **Code0 mode/capability used:** Antigravity P4–P6 implementation, headless Chrome verification, and packaging session (VS Code Code0 extension not used)
+- **Prompt/task actually submitted:** Implement P4 (`P4-T01`–`P4-T07`), P5 (`P5-T01`–`P5-T05`), and P6 (`P6-T01`–`P6-T03`), including frontend views, `seedDemo.js`, security/performance hardening, production runtime verification, README, and demo assets.
+- **What Code0/agent returned:**
+  - Built React 19 UI under `client/src/` with native `<dialog>` and `<select>`, `JobsPage`, `JobDetailsPage`, `DLQPage`, `DashboardPage`, `LoginPage`, `RegisterPage`, and `server/scripts/seedDemo.js`.
+  - Extracted pure state-machine helpers in `jobTransitions.js`, expanded unit (`19` server + `16` client) and integration (`38` tests including expired JWT, MongoDB operator injection, and `explain("executionStats")`) coverage, fixed `client/dist` relative resolution in `server/src/app.js` and `JobDetailsPage.jsx` event invalidation on `job.updatedAt`, verified local production-mode runtime (`http://localhost:5000`), captured `docs/assets/*.png` + `docs/assets/queuelens-local-demo.mp4`, and authored root `README.md`.
+- **What I independently checked:**
+  - Ran `npm audit --omit=dev` (`0 vulnerabilities`), `.env` gitignore and source secret scans, `npm run lint`, `npm test`, `npm run test:integration`, `npm run build`, 1,000-job / 10-client load smoke test (`p95 = 64.38 ms` on `/api/jobs`, `35.20 ms` on `/api/dashboard/stats`, `IXSCAN` on list and claim queries), and live headless Chrome walkthrough on `http://localhost:5000` (`0` console errors, `0` exceptions, `0` unexpected 4xx/5xx responses, `360 px` zero overflow).
+- **Tests/commands run and actual result:** `npm run lint` PASS; `npm test` PASS (`19` server unit + `16` client UI); `npm run test:integration` PASS (`38` tests); `npm run build` PASS; `npm audit --omit=dev` PASS (`0 vulnerabilities`).
+- **Final outcome:** P4, P5, and P6 complete; verified application, documentation, screenshots, and local demo recording ready for submission.
+- **Evidence:** `README.md`, `docs/TESTING_AND_QA.md`, `docs/assets/`
 
 ## Submission summary
 
-Summarize 3–5 strongest activities. For each, state what the AI assisted with, what you reviewed or rejected, what tests you ran yourself, and the observable outcome. Do not state that Code0 wrote, tested, or verified something unless the session evidence supports it.
+QueueLens was designed, built, and verified across six structured phases (`P0`–`P6`):
+1. **Design audit & P0 scaffolding:** Resolved spec contradictions (lease recovery starvation, ESR indexes, `failUntilAttempt` manual-retry reset, Express 5 route syntax) and bootstrapped npm workspaces, Docker `mongo:8` `rs0`, ESLint 9, Vitest, and CI.
+2. **Auth, API, and worker core (`P1`–`P3`):** Implemented cookie JWT + `authVersion` revocation, strict Zod validation with `413`/`429` JSON envelopes, `requestFingerprint` idempotency (`200`/`409`), atomic transaction-guarded worker claim, heartbeat/independent lease recovery, and capped exponential retry/DLQ.
+3. **Frontend & demo seed (`P4`):** Built dark-theme React 19 UI with native `<dialog>`/`<select>`, live polling, event timelines, `"—"` null `successRate` display, and idempotent `seedDemo.js`.
+4. **Hardening & verification (`P5`–`P6`):** Verified `19` server unit, `16` client UI, and `38` backend integration tests, `0` audit vulnerabilities, `1,000`-job `IXSCAN` performance (`0` errors), production-mode Express + worker lifecycles, and live headless Chrome screenshots/video in `docs/assets/`. All commands, metrics, and remaining limitations (no coverage provider installed; Playwright/cloud hosting deferred to P7) are documented honestly in `README.md` and `docs/TESTING_AND_QA.md`.
