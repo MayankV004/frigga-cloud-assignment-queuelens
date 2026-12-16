@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
-import { ArrowLeft, Layers } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Button } from '../../components/ui/Button.jsx';
+import { QueueLensMark } from '../../components/ui/QueueLensMark.jsx';
 import { ThemeToggle } from '../../components/ui/ThemeToggle.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { SITE_CONFIG } from '../../lib/siteConfig.js';
@@ -16,9 +17,7 @@ export function NotFoundPage() {
             to="/"
             className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight text-[var(--text)]"
           >
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] text-[var(--accent)]">
-              <Layers aria-hidden="true" className="h-3.5 w-3.5" />
-            </span>
+            <QueueLensMark className="h-6 w-6 shrink-0 text-[var(--text)]" />
             <span>{SITE_CONFIG.name}</span>
           </Link>
           <ThemeToggle compact />

@@ -176,8 +176,8 @@ export function LifecycleSimulation({ compact = false }) {
               />
               <span>Simulation</span>
             </span>
-            <span className="text-[var(--text-subtle)]" aria-hidden="true">
-              ·
+            <span className="text-[var(--border-strong)]" aria-hidden="true">
+              /
             </span>
             <span className="truncate font-mono text-[11px] tabular-nums text-[var(--text-subtle)]">
               step {activeIndex + 1}/{SIMULATION_FRAMES.length}

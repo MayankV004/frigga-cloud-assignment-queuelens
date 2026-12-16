@@ -384,10 +384,10 @@ All components consume semantic CSS variables rather than hard-coded hex values.
 | `--text` | `#111318` | `#f3f4f6` | Primary text |
 | `--text-muted` | `#555c68` | `#b2b8c4` | Secondary text (`>= 4.5:1`) |
 | `--text-subtle` | `#555c68` | `#9198a7` | Metadata, table headers, hints (`>= 4.5:1`) |
-| `--accent` | `#4338ca` | `#818cf8` | Primary button fill, active accent, links |
-| `--accent-hover` | `#3730a3` | `#a5b4fc` | Accent hover state |
-| `--accent-contrast` | `#ffffff` | `#0c0f24` | Text on `--accent` fill (`>= 6.3:1`) |
-| `--focus-ring` | `#4338ca` | `#a5b4fc` | Keyboard `:focus-visible` outline (`2px solid`) |
+| `--accent` | `#047857` | `#34d399` | Primary button fill, active accent, links |
+| `--accent-hover` | `#065f46` | `#6ee7b7` | Accent hover state |
+| `--accent-contrast` | `#ffffff` | `#042117` | Text on `--accent` fill (`>= 5.4:1`) |
+| `--focus-ring` | `#047857` | `#6ee7b7` | Keyboard `:focus-visible` outline (`2px solid`) |
 | `--danger` / `--danger-contrast` | `#be123c` / `#ffffff` | `#fb7185` / `#190409` | Destructive action fill and error text |
 | `--status-queued-{fg,bg,border}` | `#78350f` / `#fef7e0` / `#b45309` | `#fcd34d` / `#271b07` / `#d97706` | Queued status (amber) |
 | `--status-active-{fg,bg,border}` | `#1e3a8a` / `#e8f0fe` / `#2563eb` | `#93c5fd` / `#101e38` / `#3b82f6` | Active status (blue) |
@@ -435,7 +435,8 @@ Self-hosted Latin-subset variable fonts bundled by Vite (`font-display: swap`; z
 | Component / Module | Key props / API | Behaviour |
 |---|---|---|
 | `ThemeProvider` / `useTheme` | `mode` (`system`/`light`/`dark`), `resolvedTheme`, `setMode` | Syncs `<html data-theme>`, `color-scheme`, `<meta name="color-scheme">`, `localStorage`, and OS `change` events. |
-| `ThemeToggle` | `compact?` | Accessible 3-state `radiogroup` (`System`, `Light`, `Dark`) with arrow-key support. |
+| `QueueLensMark` | `className?` | Custom optical-viewfinder and staggered-queue SVG brand mark paired with `favicon.svg`. |
+| `ThemeToggle` | `compact?` | Accessible 3-state capsule `radiogroup` (`System`, `Light`, `Dark`) with arrow-key support and emerald active state. |
 | `AppShell` | `Outlet` | Authenticated shell with skip link, persistent sidebar collapse, and route motion. |
 | `Sidebar` | `mobileOpen`, `onClose`, `collapsed`, `onToggleCollapse` | Desktop collapsible icon rail (`68 px` / `240 px`); mobile focus-managed drawer + footer status pill. |
 | `Topbar` | `title`, `user`, `onSignOut`, `onMenuClick` | Sticky header with `ThemeToggle` and `AccountMenu` disclosure (`aria-expanded`, `Escape` + outside click). |
@@ -452,7 +453,7 @@ Self-hosted Latin-subset variable fonts bundled by Vite (`font-display: swap`; z
 | `Skeleton` / `ToastProvider` | `variant` (`card`, `row`, `table`, `panel`) | Tokenized shimmer placeholders and `aria-live="polite"` notifications. |
 | `AnimatedNumber` / `RelativeTime` / `RefetchIndicator` | `value`, `active` | Tweens only on actual count change, `<time title={absolute}>`, non-blocking poll pill. |
 | `LifecycleSimulation` | `compact?` | Client-side 3-frame queue demo (`Simulation` pill); pauses off-screen/hidden-tab and freezes on reduced motion. |
-| `LandingPage` / `AuthLayout` / `NotFoundPage` | Route / `subtitle` | Lazy-loaded `/` overview, responsive split auth shell, and styled `404` catch-all. |
+| `LandingPage` / `AuthLayout` / `NotFoundPage` | Route | Lazy-loaded `/` overview with `Live simulation` / `POST /api/jobs` workbench, split auth console + tx preview, and `404` route. |
 | `UiKitchenSinkPage` (`/__ui`) | Dev-only (`import.meta.env.DEV`) | Showcases all UI primitives across themes; omitted from production bundles. |
 
 ## 8. Responsive breakpoints
@@ -529,8 +530,8 @@ All **35 semantic token pairs** (`70` checks across Light and Dark modes) pass (
 
 - Primary text (`--text` on `--surface`): `18.58:1` Light / `16.88:1` Dark
 - Muted text (`--text-muted` on `--surface`): `6.74:1` Light / `9.33:1` Dark
-- Accent button (`--accent-contrast` on `--accent`): `7.90:1` Light / `6.35:1` Dark
-- Focus ring (`--focus-ring` on `--surface`): `7.90:1` Light / `9.32:1` Dark
+- Accent button (`--accent-contrast` on `--accent`): `5.48:1` Light / `8.84:1` Dark
+- Focus ring (`--focus-ring` on `--surface`): `5.48:1` Light / `12.19:1` Dark
 - Strong border (`--border-strong` on `--surface`): `4.14:1` Light / `4.02:1` Dark
 - Status pairs (`--status-{queued,active,completed,dead}-fg` on `bg`): `>= 6.89:1` Light / `>= 9.21:1` Dark
 
@@ -540,9 +541,9 @@ All **35 semantic token pairs** (`70` checks across Light and Dark modes) pass (
 |---|---|---|---|---|
 | Baseline (`main` pre-UI) | `364.67 kB` (`109.64 kB` gzip) | `25.36 kB` (`5.69 kB` gzip) | Single bundle | System font only |
 | `UI-1`–`UI-3` (before route splitting) | `521.95 kB` (`161.13 kB` gzip) | `46.88 kB` (`9.14 kB` gzip) | `LandingPage`: `15.46 kB` (`4.40 kB` gzip) | `Inter` (`48.36 kB`, preloaded) + `JetBrains Mono` (`40.40 kB`) |
-| `UI-4` (route lazy-loading + console polish) | `417.00 kB` (`136.15 kB` gzip) | `47.94 kB` (`9.41 kB` gzip) | `LandingPage` `16.15 kB`, `DashboardPage` `25.66 kB`, `JobDetailsPage` `13.43 kB`, `CreateJobDialog` `15.23 kB`, `JobsPage` `6.86 kB`, `DLQPage` `6.20 kB`, `LoginPage` `3.31 kB`, `RegisterPage` `4.75 kB`, `NotFoundPage` `1.96 kB` | Same Latin `.woff2` pair |
+| `UI-4` (route lazy-loading + console polish) | `417.16 kB` (`136.20 kB` gzip) | `49.08 kB` (`9.61 kB` gzip) | `LandingPage` `21.36 kB`, `DashboardPage` `25.66 kB`, `JobDetailsPage` `13.43 kB`, `CreateJobDialog` `15.23 kB`, `JobsPage` `6.86 kB`, `DLQPage` `6.20 kB`, `LoginPage` `3.30 kB`, `RegisterPage` `4.75 kB`, `NotFoundPage` `1.77 kB` | Same Latin `.woff2` pair |
 
-Main-chunk delta vs. pre-UI baseline after UI-4 route splitting: **`+52.33 kB` raw (`+26.51 kB` gzip)** including React Router lazy runtime + `motion` `LazyMotion`.
+Main-chunk delta vs. pre-UI baseline after UI-4 route splitting: **`+52.49 kB` raw (`+26.56 kB` gzip)** including React Router lazy runtime + `motion` `LazyMotion`.
 
 ### 14.3 Lighthouse Scores (Production Express `client/dist`, Lighthouse `13.8.0`)
 
@@ -550,11 +551,11 @@ Targets: Accessibility `>= 95`, Best Practices `>= 95`, Performance `>= 90` on l
 
 | Route | Theme | Performance | Accessibility | Best Practices | LCP | CLS |
 |---|---|---:|---:|---:|---:|---:|
-| `/` (`landing`) | Light | 99 | 100 | 96 | `0.9 s` | `0` |
+| `/` (`landing`) | Light | 100 | 100 | 96 | `0.9 s` | `0` |
 | `/` (`landing`) | Dark | 100 | 100 | 96 | `0.9 s` | `0` |
 | `/login` | Light | 100 | 100 | 96 | `0.9 s` | `0` |
 | `/login` | Dark | 100 | 100 | 96 | `0.9 s` | `0` |
-| `/dashboard` | Light | 99 | 100 | 100 | `0.9 s` | `0.046` |
+| `/dashboard` | Light | 99 | 100 | 100 | `0.9 s` | `0` |
 | `/dashboard` | Dark | 99 | 100 | 100 | `0.9 s` | `0.046` |
 
 Note on `Best Practices = 96` on unauthenticated `/` and `/login`: `AuthProvider` probes `GET /api/auth/me` on boot and receives an expected HTTP `401`, which Chrome records in `errors-in-console`; once authenticated on `/dashboard`, Best Practices reaches `100`.

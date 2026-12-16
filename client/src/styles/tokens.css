@@ -28,12 +28,12 @@
   --raw-slate-300: #b2b8c4;
   --raw-slate-50: #f3f4f6;
 
-  /* Raw brand accent (Restrained Indigo) */
-  --raw-indigo-700: #3730a3;
-  --raw-indigo-600: #4338ca;
-  --raw-indigo-400: #818cf8;
-  --raw-indigo-300: #a5b4fc;
-  --raw-indigo-950: #0c0f24;
+  /* Raw brand accent (Forest / Emerald Green) */
+  --raw-brand-800: #065f46;
+  --raw-brand-700: #047857;
+  --raw-brand-400: #34d399;
+  --raw-brand-300: #6ee7b7;
+  --raw-brand-950: #042117;
 
   /* Raw semantic status colors */
   --raw-amber-900: #78350f;
@@ -100,11 +100,11 @@
   --text-muted: var(--raw-gray-600);
   --text-subtle: var(--raw-gray-600);
 
-  --accent: var(--raw-indigo-600);
-  --accent-hover: var(--raw-indigo-700);
+  --accent: var(--raw-brand-700);
+  --accent-hover: var(--raw-brand-800);
   --accent-contrast: #ffffff;
-  --accent-soft: #eef2ff;
-  --focus-ring: var(--raw-indigo-600);
+  --accent-soft: #e4f7ee;
+  --focus-ring: var(--raw-brand-700);
 
   --danger: var(--raw-red-700);
   --danger-hover: var(--raw-red-900);
@@ -143,11 +143,11 @@
   --scrollbar-thumb: var(--raw-gray-450);
 
   /* Reserved for future telemetry charts (L-010, do not render charts yet) */
-  --chart-1: #4338ca;
-  --chart-2: #047857;
+  --chart-1: #047857;
+  --chart-2: #2563eb;
   --chart-3: #b45309;
   --chart-4: #be123c;
-  --chart-5: #6366f1;
+  --chart-5: #10b981;
   --chart-6: #555c68;
 
   color-scheme: light dark;
@@ -171,11 +171,11 @@
   --text-muted: var(--raw-slate-300);
   --text-subtle: var(--raw-slate-400);
 
-  --accent: var(--raw-indigo-400);
-  --accent-hover: var(--raw-indigo-300);
-  --accent-contrast: var(--raw-indigo-950);
-  --accent-soft: #1a1f3d;
-  --focus-ring: var(--raw-indigo-300);
+  --accent: var(--raw-brand-400);
+  --accent-hover: var(--raw-brand-300);
+  --accent-contrast: var(--raw-brand-950);
+  --accent-soft: #0a291f;
+  --focus-ring: var(--raw-brand-300);
 
   --danger: var(--raw-red-400);
   --danger-hover: var(--raw-red-300);
@@ -213,11 +213,11 @@
   --scrollbar-track: var(--raw-slate-900);
   --scrollbar-thumb: var(--raw-slate-500);
 
-  --chart-1: #818cf8;
-  --chart-2: #34d399;
+  --chart-1: #34d399;
+  --chart-2: #60a5fa;
   --chart-3: #fbbf24;
   --chart-4: #fb7185;
-  --chart-5: #a5b4fc;
+  --chart-5: #6ee7b7;
   --chart-6: #9198a7;
 }
 
@@ -233,11 +233,11 @@
     --text: var(--raw-slate-50);
     --text-muted: var(--raw-slate-300);
     --text-subtle: var(--raw-slate-400);
-    --accent: var(--raw-indigo-400);
-    --accent-hover: var(--raw-indigo-300);
-    --accent-contrast: var(--raw-indigo-950);
-    --accent-soft: #1a1f3d;
-    --focus-ring: var(--raw-indigo-300);
+    --accent: var(--raw-brand-400);
+    --accent-hover: var(--raw-brand-300);
+    --accent-contrast: var(--raw-brand-950);
+    --accent-soft: #0a291f;
+    --focus-ring: var(--raw-brand-300);
     --danger: var(--raw-red-400);
     --danger-hover: var(--raw-red-300);
     --danger-contrast: #190409;

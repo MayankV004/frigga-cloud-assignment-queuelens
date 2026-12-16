@@ -1,12 +1,22 @@
 import { Link } from 'react-router';
-import { ArrowLeft, Layers } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { SITE_CONFIG } from '../../lib/siteConfig.js';
 import { LifecycleSimulation } from '../../components/marketing/LifecycleSimulation.jsx';
+import { QueueLensMark } from '../../components/ui/QueueLensMark.jsx';
 import { ThemeToggle } from '../../components/ui/ThemeToggle.jsx';
+
+const TRANSACTION_TRACE = `session.withTransaction(async () => {
+  const job = await Job.findOneAndUpdate(
+    { status: "queued", runAt: { $lte: now } },
+    { $set: { status: "active", lockToken, lockedUntil } },
+    { sort: { priority: -1, createdAt: 1 } }
+  );
+  await JobEvent.create({ jobId: job._id, type: "JOB_CLAIMED" });
+});`;
 
 export function AuthLayout({ children }) {
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--surface)] text-[var(--text)]">
+    <div className="min-h-[100dvh] flex flex-col bg-[var(--surface)] text-[var(--text)]">
       <a
         href="#main-content"
         className="visually-hidden fixed left-3 top-3 z-50 rounded-[var(--radius-sm)] bg-[var(--accent)] px-3 py-2 text-sm font-medium text-[var(--accent-contrast)]"
@@ -21,9 +31,7 @@ export function AuthLayout({ children }) {
               to="/"
               className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight text-[var(--text)] transition-colors hover:text-[var(--accent)]"
             >
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] text-[var(--accent)]">
-                <Layers aria-hidden="true" className="h-3.5 w-3.5" />
-              </span>
+              <QueueLensMark className="h-6 w-6 shrink-0 text-[var(--text)]" />
               <span>{SITE_CONFIG.name}</span>
             </Link>
             <Link
@@ -49,10 +57,18 @@ export function AuthLayout({ children }) {
 
         <aside
           aria-label="Queue lifecycle preview"
-          className="hidden lg:col-span-7 lg:flex lg:items-center lg:justify-center border-l border-[var(--border)] bg-[var(--bg)] p-10 xl:p-16"
+          className="relative hidden overflow-hidden border-l border-[var(--border)] bg-[var(--bg)] p-10 lg:col-span-7 lg:flex lg:items-center lg:justify-center xl:p-14"
+          style={{
+            backgroundImage:
+              'radial-gradient(ellipse 65% 50% at 85% 10%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 70%), linear-gradient(to right, color-mix(in oklab, var(--border) 48%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in oklab, var(--border) 48%, transparent) 1px, transparent 1px)',
+            backgroundSize: '100% 100%, 28px 28px, 28px 28px',
+          }}
         >
-          <div className="w-full max-w-xl space-y-5">
+          <div className="relative z-10 w-full max-w-xl space-y-5">
             <div className="space-y-1.5">
+              <p className="font-mono text-[11px] font-medium text-[var(--accent)]">
+                Worker Control Plane
+              </p>
               <h2 className="text-lg font-semibold tracking-tight text-[var(--text)]">
                 {SITE_CONFIG.shortTagline}
               </h2>
@@ -60,7 +76,19 @@ export function AuthLayout({ children }) {
                 {SITE_CONFIG.description}
               </p>
             </div>
+
             <LifecycleSimulation compact />
+
+            <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[#1f2924] bg-[#0b0f0d] text-[#d1d5db]">
+              <div className="flex items-center justify-between border-b border-[#1f2924] px-3.5 py-2 font-mono text-[11px] text-[#9ca3af]">
+                <span>worker/claimJob.js</span>
+                <span className="text-[#34d399]">MongoDB rs0</span>
+              </div>
+              <pre className="overflow-x-auto p-3.5 font-mono text-[11px] leading-relaxed text-[#e5e7eb]">
+                <code>{TRANSACTION_TRACE}</code>
+              </pre>
+            </div>
+
             <p className="font-mono text-xs text-[var(--text-subtle)]">
               {SITE_CONFIG.stackSummary}
             </p>

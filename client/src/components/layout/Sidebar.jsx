@@ -3,13 +3,13 @@ import { NavLink } from 'react-router';
 import {
   AlertOctagon,
   LayoutDashboard,
-  Layers,
   ListChecks,
   PanelLeftClose,
   PanelLeftOpen,
   X,
 } from 'lucide-react';
 import { IconButton } from '../ui/IconButton.jsx';
+import { QueueLensMark } from '../ui/QueueLensMark.jsx';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -84,12 +84,10 @@ export function Sidebar({
               : 'justify-between px-3.5'
           }`}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--accent)] text-[var(--accent-contrast)]">
-              <Layers aria-hidden="true" className="h-3.5 w-3.5" />
-            </span>
+          <div className="flex items-center gap-2 min-w-0">
+            <QueueLensMark className="h-6 w-6 shrink-0 text-[var(--text)]" />
             <span
-              className={`truncate text-sm font-medium tracking-tight text-[var(--text)] ${
+              className={`truncate text-sm font-semibold tracking-tight text-[var(--text)] ${
                 collapsed ? 'lg:hidden' : ''
               }`}
             >
