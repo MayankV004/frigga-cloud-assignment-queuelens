@@ -1,0 +1,28 @@
+{
+  "name": "queuelens",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "dev:worker": "npm run worker -w server",
+    "test": "npm test -w server && npm test -w client",
+    "test:integration": "npm run test:integration -w server",
+    "lint": "eslint .",
+    "build": "npm run build -w client",
+    "seed:demo": "npm run seed:demo -w server"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0"
+  }
+}

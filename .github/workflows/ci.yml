@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run linter
+        run: npm run lint
+
+      - name: Start MongoDB single-node rs0 replica set
+        run: |
+          docker run -d --name mongo-rs0 -p 27017:27017 mongo:8 mongod --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do
+            if docker exec mongo-rs0 mongosh --quiet --eval "db.adminCommand('ping').ok" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          docker exec mongo-rs0 mongosh --quiet --eval "rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27017' }] })"
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Run server integration tests
+        env:
+          NODE_ENV: test
+          MONGODB_URI: mongodb://127.0.0.1:27017/queuelens_test?replicaSet=rs0
+          MONGODB_TEST_URI: mongodb://127.0.0.1:27017/queuelens_test?replicaSet=rs0
+          JWT_SECRET: ci-test-jwt-secret-must-be-at-least-32-chars
+          RATE_LIMIT_ENABLED: "false"
+        run: npm run test:integration
+
+      - name: Build React app
+        run: npm run build
