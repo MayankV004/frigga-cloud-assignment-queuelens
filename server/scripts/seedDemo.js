@@ -92,6 +92,7 @@ function buildCuratedFixtures(userId, now) {
       maxAttempts: 3,
       lastError: 'Simulated failure on attempt 3.',
       startedAt: new Date(now.getTime() - 90_000),
+      deadAt: new Date(now.getTime() - 80_000),
       runAt: new Date(now.getTime() - 80_000),
     },
     {
@@ -109,6 +110,7 @@ function buildCuratedFixtures(userId, now) {
       maxAttempts: 2,
       lastError: 'Simulated failure on attempt 2.',
       startedAt: new Date(now.getTime() - 60_000),
+      deadAt: new Date(now.getTime() - 55_000),
       runAt: new Date(now.getTime() - 55_000),
     },
     {
@@ -255,7 +257,7 @@ async function runSeed() {
               }
             : {}),
           ...(i % 5 === 0
-            ? { lastError: 'Simulated failure on attempt 3.' }
+            ? { lastError: 'Simulated failure on attempt 3.', deadAt: now }
             : {}),
         });
       }

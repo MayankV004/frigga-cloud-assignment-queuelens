@@ -65,7 +65,7 @@ Give an application developer a small, understandable control panel for seeing w
 | Users | Individual registered users. There are no organisations or cross-user shared queues. |
 | Ownership | Each user sees and manages only jobs they created. There is no admin role in the MVP. |
 | Job execution | Three allowlisted simulated handlers. No user-supplied code is executed. |
-| Retention | No automatic deletion in the MVP. A future retention policy is documented as Later. |
+| Retention | Implemented in P7b (`L-004`): bounded transactional cleanup removes `completed` jobs after 30 days (`RETENTION_COMPLETED_DAYS=30` `[DEFAULT ASSUMED]`) and `dead` jobs after 90 days (`RETENTION_DEAD_DAYS=90` `[DEFAULT ASSUMED]`) together with their `JobEvent`s, and expires `idempotencyKey`/`requestFingerprint` after 24 hours (`RETENTION_IDEMPOTENCY_HOURS=24` `[DEFAULT ASSUMED]`) without deleting `queued`/`active` jobs. |
 | Language | English UI only; dates and stored timestamps use UTC and are rendered in the browser's locale. |
 
 ### Local & CI MongoDB Replica-Set Bootstrap (`rs0`)
@@ -225,7 +225,7 @@ As a developer, I want abandoned active jobs to be recovered after a worker leas
 | FR-018 | Should | Provide a demo seed script (`server/scripts/seedDemo.js`, implemented in P4) that creates synthetic sample jobs for a local demo account. | US-008 |
 | FR-019 | Could | Export a user's jobs and event history as JSON. | — |
 | FR-020 | Later | Add live push updates through Server-Sent Events or WebSockets. | — |
-| FR-021 | Later | Add retention policies, bulk operations, job cancellation, and queue pause/resume. | — |
+| FR-021 | Post-MVP / P7b | **Retention (`L-004`) implemented in P7b** (30d completed, 90d dead, 24h idempotency-key expiry `[DEFAULT ASSUMED]`). Bulk operations, job cancellation (`L-003`), and queue pause/resume remain Later. | — |
 | FR-022 | Later | Add organisations, shared queues, admin roles, external integrations, and a public SDK. | — |
 
 ## 8. MVP scope and cut line
@@ -301,7 +301,7 @@ These are **acceptance targets**, not measured performance claims. Record actual
 These do not block local development; resolve before any future Post-MVP public deployment:
 
 1. Which public demo account credentials, if any, should be seeded locally by `seedDemo.js`? Do not commit a shared production password.
-2. Should job retention be added after the assignment? Default MVP behavior is manual/no automatic deletion.
+2. Job retention (`L-004`) is implemented in P7b (`30d` completed, `90d` dead, `24h` idempotency-key expiration `[DEFAULT ASSUMED]`), configurable via `RETENTION_*` env vars.
 
 ## 13. Requirement traceability matrix
 

@@ -2,6 +2,18 @@
 
 All notable changes to QueueLens are documented in this file.
 
+## [P7b] — Retention and Archiving (`L-004`)
+
+### Added
+- `server/src/services/retentionService.js`: bounded, transactional batched cleanup deleting expired `completed` jobs (`RETENTION_COMPLETED_DAYS=30` `[DEFAULT ASSUMED]`) and `dead` jobs (`RETENTION_DEAD_DAYS=90` `[DEFAULT ASSUMED]`) together with all matching `JobEvent`s, and expiring `idempotencyKey`/`requestFingerprint` after 24h (`RETENTION_IDEMPOTENCY_HOURS=24` `[DEFAULT ASSUMED]`) without deleting `queued`/`active` jobs.
+- `Job.deadAt` schema/DTO field (set on `dead` transitions, cleared on manual retry) and three partial retention indexes (`status: 'completed'`, `status: 'dead'`, `idempotencyKey: { $type: 'string' }`) synced idempotently by `server/scripts/migrate.js`.
+- Periodic `runRetentionPass` interval in `WorkerLoop` (`RETENTION_INTERVAL_MS=3600000` `[DEFAULT ASSUMED]`, stopped on `SIGTERM`) and standalone `server/scripts/runRetention.js` (`npm run retention` / `npm run retention -w server`).
+- Unit (`server/tests/unit/retention.test.js`), integration (`server/tests/integration/retention.test.js`), and E2E retention tests (`client/e2e/queuelens.spec.js`, `server/scripts/seedE2eRetentionFixture.js`).
+- Architecture explain-back note at `docs/explain/L-004-retention-archiving.md`.
+
+### Changed
+- Updated `.env.example`, `server/src/config/env.js`, `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/TECH_STACK.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/FOLDER_STRUCTURE.md`, and `docs/TESTING_AND_QA.md` for `L-004`.
+
 ## [P7a] — Playwright E2E Suite (`L-011`)
 
 ### Added

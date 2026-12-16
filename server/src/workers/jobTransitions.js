@@ -87,6 +87,7 @@ export async function applyFailureOrExpiryTransition({
     status: nextStatus,
     lastError: safeError,
     ...(nextRunAt ? { runAt: nextRunAt } : {}),
+    ...(nextStatus === 'dead' ? { deadAt: now } : {}),
   };
 
   const updated = await Job.findOneAndUpdate(

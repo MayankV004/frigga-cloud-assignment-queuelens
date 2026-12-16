@@ -37,6 +37,13 @@ const envSchema = z
     JOB_HANDLER_TIMEOUT_MS: z.coerce.number().int().min(100).default(30000),
     WORKER_SHUTDOWN_GRACE_MS: z.coerce.number().int().min(100).default(10000),
     JOB_MAX_PAYLOAD_BYTES: z.coerce.number().int().min(1024).default(16384),
+    RETENTION_ENABLED: booleanFromEnv(true),
+    RETENTION_COMPLETED_DAYS: z.coerce.number().int().min(1).default(30),
+    RETENTION_DEAD_DAYS: z.coerce.number().int().min(1).default(90),
+    RETENTION_IDEMPOTENCY_HOURS: z.coerce.number().int().min(1).default(24),
+    RETENTION_BATCH_SIZE: z.coerce.number().int().min(1).max(1000).default(100),
+    RETENTION_BATCH_PAUSE_MS: z.coerce.number().int().min(0).max(5000).default(50),
+    RETENTION_INTERVAL_MS: z.coerce.number().int().min(1000).default(3600000),
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),

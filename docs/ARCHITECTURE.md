@@ -64,7 +64,7 @@ Production-mode local verification (`npm run start -w server`) can serve the Rea
 | Job services | Create/list/read/retry jobs; enforce state transitions and user ownership. | Know about React components or browser state. |
 | Worker process | Poll, recover leases, atomically claim due jobs, execute handlers with bounded concurrency, persist outcome/events. | Accept arbitrary user code or public HTTP traffic. |
 | Handler registry | Map known job types to validated asynchronous functions. | Dynamically import an arbitrary path from a payload. |
-| MongoDB | Persist users, jobs, and events; provide atomic document updates and transactions. | Act as an unbounded log store without a future retention policy. |
+| MongoDB | Persist users, jobs, and events; provide atomic document updates and transactions. | Act as an unbounded log store if `RETENTION_ENABLED` is turned off. |
 
 ## 4. Component breakdown
 
@@ -330,6 +330,7 @@ Indexes: unique `{ email: 1 }`.
 | `result` | Mixed/Object | Optional bounded handler result; max 16 KiB; unset on manual retry. |
 | `startedAt` | Date | First successful claim timestamp for current lifecycle (set on claim only when unset; cleared on manual retry); optional. |
 | `completedAt` | Date | Set only on successful completion; optional; unset on manual retry. |
+| `deadAt` | Date | Set when exhausting retries or expiring final lease (`status: 'dead'`); optional; unset on manual retry. |
 | `createdAt`, `updatedAt` | Date | Mongoose timestamps. |
 
 Indexes:
@@ -339,6 +340,9 @@ Indexes:
 - `{ status: 1, priority: -1, createdAt: 1, runAt: 1 }` as the queue-claim index. Note on ESR order: because range field `runAt` follows sort fields `priority` and `createdAt`, MongoDB scans past future-scheduled higher-priority queued jobs on each poll; this trade-off is acceptable within the 10,000-job assessment envelope and must be verified with `explain("executionStats")` using future-scheduled fixtures in P3/P5.
 - `{ status: 1, lockedUntil: 1 }` for lease recovery.
 - Unique partial `{ createdBy: 1, idempotencyKey: 1 }` where `idempotencyKey` is a string.
+- Retention partial `{ completedAt: 1 }` where `status: 'completed'`.
+- Retention partial `{ deadAt: 1, updatedAt: 1 }` where `status: 'dead'` (supports `deadAt` with `updatedAt` fallback for pre-migration records).
+- Retention partial `{ createdAt: 1 }` where `idempotencyKey` is a string (for 24h key expiry without touching `queued`/`active` claim queries).
 
 Constraints: active jobs must have `lockedBy`, `lockToken`, and `lockedUntil`; non-active jobs must have those lock fields unset; `completed` jobs must have `completedAt` and no `lastError`; `dead` jobs must not be claimable by the worker. Enforce state transitions in services, not only in Mongoose schema validators.
 
@@ -356,7 +360,14 @@ Constraints: active jobs must have `lockedBy`, `lockToken`, and `lockedUntil`; n
 | `metadata` | Object | Allowlisted safe values only; no secrets or full raw payload. |
 | `createdAt` | Date | Immutable creation time. |
 
-Indexes: `{ jobId: 1, createdAt: 1, _id: 1 }` (deterministic tie-breaker when two events are created in the same millisecond inside one transaction); `{ userId: 1, createdAt: -1 }` only if needed for recent activity. No automatic TTL in MVP.
+Indexes: `{ jobId: 1, createdAt: 1, _id: 1 }` (deterministic tie-breaker when two events are created in the same millisecond inside one transaction); `{ userId: 1, createdAt: -1 }` only if needed for recent activity. Expired terminal jobs and their `JobEvent`s are deleted together via batched transactional cleanup (`L-004` in P7b) rather than independent TTL indexes so no orphaned `JobEvent`s remain.
+
+### 7.4a Retention & archiving design decision (Batched cleanup vs. TTL indexes)
+
+QueueLens chooses a **bounded batched cleanup job** (`server/src/services/retentionService.js`, invoked periodically by `WorkerLoop` via `RETENTION_INTERVAL_MS` `[DEFAULT ASSUMED]` and manually via `npm run retention -w server`) instead of MongoDB TTL indexes for three reasons:
+1. **No orphaned `JobEvent`s:** Each batch finds up to `RETENTION_BATCH_SIZE` (`100` `[DEFAULT ASSUMED]`) expired terminal job IDs, verifies terminal status inside a MongoDB `rs0` transaction, and deletes matching `JobEvent`s (`{ jobId: { $in: terminalIds } }`) together with their parent `Job` documents (`status: { $in: ['completed', 'dead'] }`). Independent collection-level TTL indexes on `JobEvent.createdAt` or `Job.completedAt` cannot coordinate cross-collection deletes and would leave orphaned events or prematurely trim early events on long-running/retried jobs.
+2. **Preserve `queued`/`active` jobs on `idempotencyKey` expiry:** Expiring `idempotencyKey` after `RETENTION_IDEMPOTENCY_HOURS` (`24` `[DEFAULT ASSUMED]`) uses `$unset: { idempotencyKey: '', requestFingerprint: '' }`, freeing the partial unique key without deleting active or recent jobs. TTL indexes can only delete entire documents.
+3. **Bounded DB impact & claim-index safety:** Small batches with `RETENTION_BATCH_PAUSE_MS` (`50` ms `[DEFAULT ASSUMED]`) pauses prevent WiredTiger write spikes, while partial retention indexes exclude `queued`/`active` rows so `claimNextJob` keeps using `status_1_priority_-1_createdAt_1_runAt_1`.
 
 ### 7.5 State/event consistency and transaction requirement
 
@@ -403,7 +414,7 @@ Error:
 DTO projections:
 
 - **User DTO:** `{ id, name, email, createdAt }` (never return `passwordHash` or `authVersion`).
-- **Job DTO:** `{ id, createdBy, name, type, payload, status, priority, runAt, attemptsMade, maxAttempts, backoffMs, retryGeneration, idempotencyKey, lockedBy, lockedUntil, lastError, result, startedAt, completedAt, createdAt, updatedAt }` (never return `lockToken` or `requestFingerprint`).
+- **Job DTO:** `{ id, createdBy, name, type, payload, status, priority, runAt, attemptsMade, maxAttempts, backoffMs, retryGeneration, idempotencyKey, lockedBy, lockedUntil, lastError, result, startedAt, completedAt, deadAt, createdAt, updatedAt }` (never return `lockToken` or `requestFingerprint`).
 
 Never include stack traces, password hashes, JWTs, `lockToken`, `requestFingerprint`, cookies, raw secrets, or another user's job data in a response.
 

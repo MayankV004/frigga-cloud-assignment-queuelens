@@ -483,7 +483,7 @@ Expected: clean setup instructions work and all checks exit 0.
 | L-001 | SSE/WebSocket live updates | Polling is sufficient for assessment. |
 | L-002 | Real email/report/image integrations | Requires credentials, idempotent external side effects and integration tests. |
 | L-003 | Queue cancellation and pause/resume | Adds additional transitions and race handling. |
-| L-004 | Retention/archiving | Needs data lifecycle policy and user expectations. |
+| L-004 | Retention/archiving | **Implemented in P7b** (`retentionService.js`, partial retention indexes via `migrate.js`, worker timer, `npm run retention`). |
 | L-005 | Organisation/team roles | Expands authorization model and UI scope. |
 | L-006 | Per-type concurrency, priority aging, fairness | Advanced scheduling requires measured workload. |
 | L-007 | Prometheus metrics, OpenTelemetry, Grafana | Useful operationally but not required for MVP. |
