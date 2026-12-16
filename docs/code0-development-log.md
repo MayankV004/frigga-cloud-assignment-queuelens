@@ -76,6 +76,17 @@
 - **Final outcome:** P4, P5, and P6 complete; verified application, documentation, screenshots, and local demo recording ready for submission.
 - **Evidence:** `README.md`, `docs/TESTING_AND_QA.md`, `docs/assets/`
 
+## Activity 6 — Post-MVP extensions (`P7a`–`P7c`: `L-011`, `L-004`, `L-007`)
+
+- **Date:** 2026-12-16
+- **Code0 mode/capability used:** Antigravity P7 phased implementation and GitHub Actions CI verification
+- **Prompt/task actually submitted:** Implement approved Post-MVP items in three branches (`L-011` Playwright E2E, `L-004` retention/archiving, `L-007` Prometheus metrics), update docs and `README.md`, fix CI retention CLI `JWT_SECRET`, and merge to `main`.
+- **What Code0/agent returned:** Added `client/playwright.config.js` + `client/e2e/queuelens.spec.js` + CI E2E gate (`L-011`), `server/src/services/retentionService.js` + partial retention indexes + `runRetention.js` (`L-004`), `server/src/metrics/workerMetrics.js` + `metricsServer.js` (`L-007`), explain-back notes in `docs/explain/`, `CHANGELOG.md`, and updated `README.md`.
+- **What I independently checked:** Ran 3 consecutive local E2E runs (`5 passed`), proved deliberate failure artifact generation, compared `explain("executionStats")` before/after retention indexes (`status_1_priority_-1_createdAt_1_runAt_1` `IXSCAN` preserved; `COUNT_SCAN` `totalDocsExamined: 0` for queue depth), ran live `curl` verification against `127.0.0.1:9101/metrics` (`401` unauthenticated, `404` on API `/api/metrics`, counters moving on retry/DLQ/recovery), and verified GitHub Actions CI run `49799082145` on `main` (`4d93601`) green in `1m41s`.
+- **Tests/commands run and actual result:** `npm run lint` PASS; `npm test` PASS (`26` server unit + `16` client UI); `npm run test:integration` PASS (`43` tests); `npm run build` PASS; `npm run test:e2e` PASS (`6` tests); `npm audit --omit=dev` PASS (`0 vulnerabilities`); GitHub Actions `main` CI (`49799082145`) PASS.
+- **Final outcome:** `L-011`, `L-004`, and `L-007` merged to `main` (`4d93601`) with all docs, `README.md`, and `CHANGELOG.md` synchronized.
+- **Evidence:** `client/e2e/queuelens.spec.js`, `server/src/services/retentionService.js`, `server/src/metrics/`, `docs/explain/`, `CHANGELOG.md`
+
 ## Submission summary
 
 QueueLens was designed, built, and verified across six structured phases (`P0`–`P6`):

@@ -31,7 +31,7 @@ Do not build the whole dashboard before proving the worker. The queue engine is 
 | P4 — Frontend MVP + demo seed | Auth pages, dashboard, Jobs, details/timeline, DLQ, polling, `seedDemo.js`. | 7.5 h | P1–P3 | User can operate the core queue in browser. |
 | P5 — Testing and hardening | Unit/integration/UI tests, security and performance smoke tests (no Playwright E2E). | 6 h | P1–P4 | Critical test suite passes. |
 | P6 — Local packaging & submission | Clean-clone verification, local prod-build test, README, screenshots/recording, Code0 evidence. | 2.5 h | P0–P5 | Public repository and reproducible recorded demo. |
-| P7 — Post-MVP backlog | Document optional improvements and deferred MVP cuts only. | 0 h MVP | P6 | Backlog written; no scope creep. |
+| P7 — Approved Post-MVP extensions (`L-011`, `L-004`, `L-007`) | Implemented Playwright E2E, retention/archiving, and Prometheus worker metrics; remaining L-items stay in §11 Future Work. | Incremental | P6 | CI, retention, and metrics verified. |
 
 ## 4. P0 — Setup and tooling
 
@@ -378,7 +378,7 @@ Expected: all primary product workflows can be demonstrated in the browser; buil
 | P5-T01 | Complete pure unit tests. Create/update `server/tests/unit/backoff.test.js`, `handlerSchemas.test.js`, `jobState.test.js`, `requestFingerprint.test.js`, plus client tests. | Deterministic logic coverage. | 1.0 h |
 | P5-T02 | Complete worker integration tests. Update `workerClaim.test.js`, `retryAndDlq.test.js`, `leaseRecovery.test.js`; `tests/setup/*`. | Concurrency, retries, independent lease recovery, timeout/lock-loss abort (`IT-REL-09`), stale lock tests. | 1.75 h |
 | P5-T03 | Complete API/auth integration tests. Update `auth.test.js`, `jobsApi.test.js`. | Owner isolation, DTO projections (`IT-JOB-09`), `sort` validation, `413`/`429` JSON envelopes, rate limit, idempotency `200`/`409`. | 1.0 h |
-| P5-T04 | Complete UI component flow tests and manual browser smoke verification (Playwright E2E deferred to P7). Create/update `client/src/features/*/*.test.jsx`. | Login/create/details/DLQ UI component coverage + manual Smoke-01/Smoke-02 verification. | 1.0 h |
+| P5-T04 | Complete UI component flow tests and browser smoke verification (later automated by Playwright E2E in P7a). Create/update `client/src/features/*/*.test.jsx`. | Login/create/details/DLQ UI component coverage + Smoke-01/Smoke-02 verification. | 1.0 h |
 | P5-T05 | Security/performance/QA pass. Update `docs/TESTING_AND_QA.md` with actual results; fix `server/src/middleware/*`, query/indexes, `client/src/*` only as needed. | `npm audit` review, manual QA, `explain("executionStats")` check, 1k-job/10-client smoke results via `seedDemo.js`. | 1.25 h |
 
 ### Acceptance criteria
@@ -527,7 +527,7 @@ This is a suggested sequence within a 72-hour deadline window. The estimates are
 
 ## 14. Cut line — what to drop first if time runs out
 
-*(Cloud/Render hosting, Recharts, Playwright E2E, Radix UI, global search, and `/account/` are already deferred to P7 Post-MVP.)*
+*(Cloud/Render hosting, Recharts, Radix UI, global search, `/account/`, and the unimplemented `L-*` items in §11 remain deferred to Future Work; Playwright E2E `L-011`, retention `L-004`, and Prometheus worker metrics `L-007` were implemented in P7a–P7c.)*
 
 | Priority to cut | Feature/task | Keep instead |
 |---:|---|---|

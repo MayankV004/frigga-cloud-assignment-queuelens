@@ -63,17 +63,27 @@ Run tests against the Docker single-node `rs0` replica set (`docker-compose.yml`
 | File | Cases |
 |---|---|
 | `server/tests/unit/backoff.test.js` | First retry delay; second retry delay; cap at max delay; attempt bounds; invalid settings rejected. |
+| `server/tests/unit/env.test.js` | Default environment parsing; short/missing `JWT_SECRET` rejection; invalid numeric worker bounds. |
 | `server/tests/unit/handlerSchemas.test.js` | Valid payload for each handler; missing field; invalid email/dimensions/non-integer values; unknown strict keys rejected; oversized payload; unsupported job type. |
-| `server/tests/unit/jobState.test.js` | Allowed transitions; forbidden transition; `maxAttempts` includes initial attempt; manual retry starts a new generation. |
+| `server/tests/unit/jobState.test.js` | Allowed transitions; forbidden transition; `maxAttempts` includes initial attempt; `lastError` sanitization. |
+| `server/tests/unit/metrics.test.js` | Strict Prometheus label allowlist enforcement (`type`, `status`, `outcome`, `worker_id`), forbidden ID rejection, deterministic `worker_id` bucketing, and `METRICS_ENABLED` token validation. |
+| `server/tests/unit/models.test.js` | `User` normalization & DTO projection; `Job` enums & integer bounds; `JobEvent` enums; password complexity schema. |
 | `server/tests/unit/requestFingerprint.test.js` | Stable canonical SHA-256 fingerprint; object key order independence; defaulted `runAt` excluded vs. explicit `runAt` included; mismatched payload detection. |
+| `server/tests/unit/retention.test.js` | `30d`/`90d`/`24h` cutoff calculation; invalid retention threshold rejection; `RETENTION_*` env parsing. |
 
 ### Frontend unit/component tests
 
-- `JobStatusBadge`: each valid status maps to visible status text and appropriate style.
-- `JobFilters`: selecting status/type updates controlled values and URL query state.
-- `CreateJobDialog`: native `<dialog>` opens with focus, closes on Escape when idle, validates fields, disables submit during request, converts `datetime-local` to UTC ISO, and shows simulated-handler warning.
-- `EventTimeline`: events render chronologically; empty state is announced.
-- `LoginPage`: invalid client input prevents request; server credential error is generic.
+- `App.test.jsx`: unauthenticated visitor redirects cleanly to `/login`.
+- `LoginPage.test.jsx`: invalid client input prevents request; server credential error is generic.
+- `DashboardPage.test.jsx`: empty state + `"—"` rendered when `successRate === null`; error state retry action.
+- `JobsPage.test.jsx`: list rendering, status filter query updates, empty filtered reset, and error retry state.
+- `JobDetailsPage.test.jsx`: dead job details, tabs, timeline, empty-body manual retry dialog, and ownership-safe 404 message.
+- `DLQPage.test.jsx`: confirms manual retry via native `<dialog>` and posts to `/api/jobs/:jobId/retry`.
+- `CreateJobDialog.test.jsx`: native `<dialog>` opens via `showModal()`, closes on Escape, converts `datetime-local` to UTC ISO, and submits.
+- `JobStatusBadge.test.jsx`: each valid status maps to visible status text and appropriate style.
+- `JobFilters.test.jsx`: selecting status/type updates controlled values and clears active filters.
+- `EventTimeline.test.jsx`: events render chronologically; empty state is announced.
+- `formatters.test.js`: `successRate` null formatting, priority/timestamp formatting, and `datetime-local` UTC conversion.
 
 ## 4. Integration test matrix
 
@@ -267,7 +277,7 @@ Security checks:
 - Inspect browser storage/cookies on localhost (`HttpOnly`, `SameSite=Lax`) and verify `COOKIE_SECURE=true` sets `Secure` in automated tests.
 - Scan logs and source for passwords, cookies, JWTs, and connection strings.
 
-## 11. P5 measured verification results (2026-12-16)
+## 11. Measured verification results (P5–P7, 2026-12-16)
 
 ### Automated suite results
 
@@ -278,7 +288,9 @@ Security checks:
 | Server unit tests | `npm test -w server` | PASS | 8 files, 26 tests passed (`metrics`, `models`, `handlerSchemas`, `retention`, `env`, `backoff`, `jobState`, `requestFingerprint`) |
 | Client UI tests | `npm test -w client` | PASS | 11 files, 16 tests passed (`App`, `LoginPage`, `DashboardPage`, `JobsPage`, `CreateJobDialog`, `JobDetailsPage`, `DLQPage`, `JobFilters`, `JobStatusBadge`, `EventTimeline`, `formatters`) |
 | Server integration tests | `RATE_LIMIT_ENABLED=false MONGODB_TEST_URI='mongodb://127.0.0.1:27017/queuelens_test?replicaSet=rs0' npm run test:integration` | PASS | 8 files, 43 tests passed (`auth`, `jobsApi`, `retryAndDlq`, `leaseRecovery`, `workerClaim`, `retention`, `metrics`, `health`) |
-| Production build | `npm run build` | PASS | Built `client/dist/index.html` (0.50 kB), CSS (25.36 kB), JS (364.56 kB) in 259 ms |
+| Production build | `npm run build` | PASS | Built `client/dist/index.html` (0.50 kB), CSS (25.36 kB), JS (364.67 kB) |
+| Playwright E2E | `npm run test:e2e` | PASS | 6 tests passed (`Smoke-01`, `Smoke-02`, logout + expired JWT, `<dialog>` focus/Escape, `360 px` mobile layout, retention CLI UI check) |
+| GitHub Actions CI (`main`) | Run `49799082145` | PASS | `verify` job green in `1m41s` (`lint`, `rs0`, unit, integration, `build`, Playwright E2E) |
 
 ### Security and hygiene verification
 

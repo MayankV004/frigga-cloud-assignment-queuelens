@@ -28,6 +28,7 @@ queuelens/
 │   │   │   │   ├── Sidebar.jsx            # Main navigation
 │   │   │   │   └── Topbar.jsx             # Page header/account menu
 │   │   │   ├── jobs/
+│   │   │   │   ├── AttemptsIndicator.jsx   # Attempt progress and retry generation display
 │   │   │   │   ├── JobStatusBadge.jsx     # queued/active/completed/dead label
 │   │   │   │   ├── JobTypeBadge.jsx       # Allowlisted type label
 │   │   │   │   ├── PriorityBadge.jsx      # Priority number/label
@@ -35,40 +36,55 @@ queuelens/
 │   │   │   │   ├── JobCard.jsx            # Mobile job card
 │   │   │   │   ├── JobFilters.jsx         # Controlled filter toolbar
 │   │   │   │   ├── EventTimeline.jsx      # Chronological job events
-│   │   │   │   └── PayloadViewer.jsx      # Safe read-only JSON display
-│   │   │   └── ui/                        # Small accessible native primitives (<dialog>, <select>, Button, etc.)
+│   │   │   │   ├── PayloadViewer.jsx      # Safe read-only JSON display
+│   │   │   │   ├── ResultViewer.jsx       # Safe read-only result/error display
+│   │   │   │   ├── EventTimeline.test.jsx
+│   │   │   │   ├── JobFilters.test.jsx
+│   │   │   │   └── JobStatusBadge.test.jsx
+│   │   │   └── ui/                        # Small accessible native primitives (<dialog>, <select>, Button, ConfirmDialog, etc.)
 │   │   ├── features/
 │   │   │   ├── auth/
 │   │   │   │   ├── authApi.js             # Auth fetch functions
+│   │   │   │   ├── authContext.js
 │   │   │   │   ├── AuthProvider.jsx       # Current-user query/context
 │   │   │   │   ├── LoginPage.jsx
+│   │   │   │   ├── LoginPage.test.jsx
 │   │   │   │   └── RegisterPage.jsx
 │   │   │   ├── dashboard/
 │   │   │   │   ├── dashboardApi.js
 │   │   │   │   ├── DashboardPage.jsx
+│   │   │   │   ├── DashboardPage.test.jsx
 │   │   │   │   └── StatCard.jsx
 │   │   │   └── jobs/
 │   │   │       ├── jobsApi.js             # Job REST functions
 │   │   │       ├── JobsPage.jsx
+│   │   │       ├── JobsPage.test.jsx
 │   │   │       ├── JobDetailsPage.jsx
+│   │   │       ├── JobDetailsPage.test.jsx
 │   │   │       ├── DLQPage.jsx
+│   │   │       ├── DLQPage.test.jsx
 │   │   │       ├── CreateJobDialog.jsx
+│   │   │       ├── CreateJobDialog.test.jsx
 │   │   │       └── RetryConfirmationDialog.jsx
 │   │   ├── hooks/
 │   │   │   ├── useCurrentUser.js
-│   │   │   └── useDocumentTitle.js
+│   │   │   ├── useDocumentTitle.js
+│   │   │   └── useToast.js
 │   │   ├── lib/
 │   │   │   ├── apiClient.js               # Same-origin fetch wrapper
 │   │   │   ├── formatters.js              # Date/number/status display helpers
+│   │   │   ├── formatters.test.js
 │   │   │   └── queryKeys.js               # Stable TanStack Query keys
 │   │   ├── styles/
 │   │   │   └── index.css                  # Tailwind import and design tokens
 │   │   ├── test/
 │   │   │   └── setup.js                   # Testing Library setup
 │   │   ├── App.jsx
+│   │   ├── App.test.jsx
 │   │   └── main.jsx                       # React entry point
 │   ├── index.html
 │   ├── vite.config.js                     # Vite config + /api dev proxy
+│   ├── vitest.config.js                   # Client jsdom Vitest config
 │   └── package.json
 ├── server/                                # Express API and worker workspace
 │   ├── src/
@@ -120,6 +136,7 @@ queuelens/
 │   │   │   ├── workerLoop.js               # Bounded-concurrency polling loop
 │   │   │   ├── claimNextJob.js              # Atomic job claim
 │   │   │   ├── jobProcessor.js              # Execute and persist outcome
+│   │   │   ├── jobTransitions.js            # Allowed transitions and failure/expiry persistence
 │   │   │   ├── heartbeat.js                 # Lease extension
 │   │   │   ├── leaseRecovery.js              # Expired lease recovery (independent timer)
 │   │   │   └── shutdown.js                  # SIGTERM/SIGINT handling
@@ -140,13 +157,16 @@ queuelens/
 │   ├── tests/
 │   │   ├── unit/
 │   │   │   ├── backoff.test.js
+│   │   │   ├── env.test.js
 │   │   │   ├── handlerSchemas.test.js
 │   │   │   ├── jobState.test.js
 │   │   │   ├── metrics.test.js
+│   │   │   ├── models.test.js
 │   │   │   ├── requestFingerprint.test.js
 │   │   │   └── retention.test.js
 │   │   ├── integration/
 │   │   │   ├── auth.test.js
+│   │   │   ├── health.test.js
 │   │   │   ├── jobsApi.test.js
 │   │   │   ├── leaseRecovery.test.js
 │   │   │   ├── metrics.test.js
@@ -161,7 +181,11 @@ queuelens/
 ├── docs/
 │   ├── README.md                            # Documentation index
 │   ├── code0-development-log.md              # Actual Code0 prompt/use/verification evidence
-│   ├── assets/                               # Real app screenshots used by docs/README and root README
+│   ├── assets/                               # Real app screenshots and demo MP4 used by README
+│   ├── explain/                              # Post-MVP architecture explain-back notes
+│   │   ├── L-004-retention-archiving.md
+│   │   ├── L-007-prometheus-metrics.md
+│   │   └── L-011-playwright-e2e.md
 │   ├── PRD.md
 │   ├── ARCHITECTURE.md
 │   ├── TECH_STACK.md
@@ -170,6 +194,7 @@ queuelens/
 │   ├── TESTING_AND_QA.md
 │   ├── IMPLEMENTATION_PLAN.md
 │   └── CODING_AGENT_PROMPT.md
+├── CHANGELOG.md                              # Versioned changes across P0–P7c
 ├── docker-compose.yml                       # Single-node MongoDB rs0 replica set for local dev
 ├── .env.example                             # Names/descriptions only; no secrets
 ├── .gitignore
@@ -329,11 +354,13 @@ The root `package.json` and `server/package.json` should expose these commands:
 | `npm run dev:worker` | Root | Start worker in a separate terminal (`npm run worker -w server`). |
 | `npm run worker -w server` | Server | Run the worker process (`node src/workers/worker.js`). |
 | `npm run start -w server` | Server | Run the API server serving built static SPA assets (`node src/server.js`). |
-| `npm run test` | Root | Run workspace unit tests. |
+| `npm run test` | Root | Run server unit tests and client Vitest UI tests (`src`). |
 | `npm run test:integration` | Root | Run server integration tests against `MONGODB_TEST_URI`. |
-| `npm run lint` | Root | Run ESLint 9 across `client` and `server`. |
-| `npm run build` | Root | Build the React app. |
-| `npm run seed:demo` | Root | Create synthetic demo data (`server/scripts/seedDemo.js`, implemented in P4); requires explicit seed account configuration. |
+| `npm run test:e2e` | Root | Run Playwright E2E suite against `client/dist` + API + worker (`L-011`). |
+| `npm run lint` | Root | Run ESLint 9 across `client`, `server`, and `client/e2e`. |
+| `npm run build` | Root | Build the React app into `client/dist`. |
+| `npm run retention` | Root | Run one-shot bounded retention cleanup (`server/scripts/runRetention.js`, `L-004`). |
+| `npm run seed:demo` | Root | Create synthetic demo data (`server/scripts/seedDemo.js`, implemented in P4); requires non-production DB. |
 
 ## 6. Git ignore rules
 
@@ -347,6 +374,7 @@ node_modules/
 client/dist/
 coverage/
 test-results/
+playwright-report/
 *.log
 .DS_Store
 ```

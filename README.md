@@ -125,7 +125,7 @@ Screenshots and a local live-demo recording captured against the production serv
 - [`docs/assets/mobile-dashboard.png`](./docs/assets/mobile-dashboard.png) — `360 px` responsive layout check
 - [`docs/assets/queuelens-local-demo.mp4`](./docs/assets/queuelens-local-demo.mp4) — End-to-end local walkthrough recording
 
-Full test counts, security check outcomes, 1,000-job benchmark measurements, and MongoDB `explain("executionStats")` results are documented in [`docs/TESTING_AND_QA.md`](./docs/TESTING_AND_QA.md).
+Full test counts, security check outcomes, 1,000-job benchmark measurements, MongoDB `explain("executionStats")` results, and GitHub Actions CI verification on `main` (`lint`, unit, integration, build, and Playwright E2E) are documented in [`docs/TESTING_AND_QA.md`](./docs/TESTING_AND_QA.md).
 
 ---
 
@@ -179,7 +179,7 @@ Retention runs periodically inside the worker (`RETENTION_INTERVAL_MS=3600000` `
 
 Because the worker runs in its own OS process separate from the Express API, worker telemetry is exposed on an **isolated internal loopback HTTP server** (`METRICS_HOST=127.0.0.1`, `METRICS_PORT=9101` `[DEFAULT ASSUMED]`) rather than on the public Express API (`port 5000`).
 
-- **Auth required:** Requests require `Authorization: Bearer <METRICS_AUTH_TOKEN>` (validated with `crypto.timingSafeEqual`; missing or invalid tokens return `401`). Enable in `.env` with `METRICS_ENABLED=true` and a token of at least 16 characters.
+- **Auth required:** Requests require `Authorization: Bearer <METRICS_AUTH_TOKEN>` (validated with `crypto.timingSafeEqual`; missing or invalid tokens return `401`). `.env.example` configures `METRICS_ENABLED=true` with a local token placeholder, while `parseEnv()` defaults `METRICS_ENABLED=false` when omitted so unconfigured test environments remain decoupled; enabling it requires a token of at least 16 characters.
 - **Exposed metrics:** `queuelens_job_claim_duration_seconds`, `queuelens_job_handler_duration_seconds`, `queuelens_job_retries_total`, `queuelens_job_dlq_total`, `queuelens_lease_recoveries_total`, and `queuelens_queue_depth` (computed per status via index-covered `COUNT_SCAN`, `totalDocsExamined: 0`).
 - **Safe label allowlist:** Only `type`, `status`, `outcome`, and bounded `worker_id` buckets (`bucket-0`..`bucket-7`) are permitted; high-cardinality IDs (`jobId`, `userId`, `lockToken`) are never used as labels.
 
@@ -193,10 +193,14 @@ curl -H "Authorization: Bearer $METRICS_AUTH_TOKEN" http://127.0.0.1:9101/metric
 
 - [`docs/PRD.md`](./docs/PRD.md) — Requirements and scope boundaries
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — System design, REST DTO contracts, state machine, ADRs
+- [`docs/TECH_STACK.md`](./docs/TECH_STACK.md) — Runtime/library choices and policy
+- [`docs/UI_DESIGN.md`](./docs/UI_DESIGN.md) — UI routes, visual tokens, and accessibility rules
+- [`docs/FOLDER_STRUCTURE.md`](./docs/FOLDER_STRUCTURE.md) — Workspace tree, module boundaries, env vars, and scripts
 - [`docs/TESTING_AND_QA.md`](./docs/TESTING_AND_QA.md) — Test matrix, security checks, and measured results
 - [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) — Phased plan (`P0`–`P6`) and Post-MVP backlog (`P7`)
+- [`docs/explain/`](./docs/explain/) — Architecture explain-back notes (`L-004`, `L-007`, `L-011`)
 - [`docs/code0-development-log.md`](./docs/code0-development-log.md) — AI-assisted engineering log and independent verification record
-- [`CHANGELOG.md`](./CHANGELOG.md) — Versioned change history across P0–P7
+- [`CHANGELOG.md`](./CHANGELOG.md) — Versioned change history across P0–P7c
 
 ---
 
