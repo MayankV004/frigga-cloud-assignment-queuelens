@@ -1,3 +1,4 @@
+import { runRetentionCleanup } from '../services/retentionService.js';
 import { claimNextJob } from './claimNextJob.js';
 import { processClaimedJob } from './jobProcessor.js';
 import { recoverExpiredLeases } from './leaseRecovery.js';
@@ -21,6 +22,13 @@ export function createWorkerLoop({
   handlerTimeoutMs,
   maxPayloadBytes,
   shutdownGraceMs = 10000,
+  retentionEnabled = true,
+  retentionIntervalMs = 3600000,
+  retentionCompletedDays = 30,
+  retentionDeadDays = 90,
+  retentionIdempotencyHours = 24,
+  retentionBatchSize = 100,
+  retentionBatchPauseMs = 50,
   nowFn = () => new Date(),
   logger,
 }) {
@@ -28,8 +36,10 @@ export function createWorkerLoop({
   let stopping = false;
   let tickRunning = false;
   let recoveryRunning = false;
+  let retentionRunning = false;
   let pollTimer = null;
   let recoveryTimer = null;
+  let retentionTimer = null;
 
   async function runRecoveryPass() {
     if (stopping || recoveryRunning) {
@@ -48,6 +58,30 @@ export function createWorkerLoop({
       return null;
     } finally {
       recoveryRunning = false;
+    }
+  }
+
+  async function runRetentionPass() {
+    if (!retentionEnabled || stopping || retentionRunning) {
+      return null;
+    }
+
+    retentionRunning = true;
+    try {
+      return await runRetentionCleanup({
+        now: nowFn(),
+        completedDays: retentionCompletedDays,
+        deadDays: retentionDeadDays,
+        idempotencyHours: retentionIdempotencyHours,
+        batchSize: retentionBatchSize,
+        batchPauseMs: retentionBatchPauseMs,
+        logger,
+      });
+    } catch (error) {
+      logger?.error({ err: error, workerId }, 'worker.retention_cleanup_error');
+      return null;
+    } finally {
+      retentionRunning = false;
     }
   }
 
@@ -117,6 +151,11 @@ export function createWorkerLoop({
         void runRecoveryPass();
       }, leaseRecoveryIntervalMs);
     }
+    if (retentionEnabled && !retentionTimer) {
+      retentionTimer = setInterval(() => {
+        void runRetentionPass();
+      }, retentionIntervalMs);
+    }
   }
 
   async function stop() {
@@ -128,6 +167,10 @@ export function createWorkerLoop({
     if (recoveryTimer) {
       clearInterval(recoveryTimer);
       recoveryTimer = null;
+    }
+    if (retentionTimer) {
+      clearInterval(retentionTimer);
+      retentionTimer = null;
     }
 
     if (activeTasks.size > 0) {
@@ -143,6 +186,7 @@ export function createWorkerLoop({
     stop,
     runTick,
     runRecoveryPass,
+    runRetentionPass,
     getActiveCount: () => activeTasks.size,
   };
 }

@@ -18,6 +18,7 @@
     "test:e2e": "npm run test:e2e -w client",
     "lint": "eslint .",
     "build": "npm run build -w client",
+    "retention": "npm run retention -w server",
     "seed:demo": "npm run seed:demo -w server"
   },
   "devDependencies": {

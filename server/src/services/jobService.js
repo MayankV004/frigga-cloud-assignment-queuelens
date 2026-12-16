@@ -214,6 +214,7 @@ export async function manualRetryJob({ userId, jobId, now = new Date() }) {
             result: '',
             startedAt: '',
             completedAt: '',
+            deadAt: '',
           },
         },
         { returnDocument: 'after', session }

@@ -22,6 +22,13 @@ async function startWorker() {
     handlerTimeoutMs: env.JOB_HANDLER_TIMEOUT_MS,
     maxPayloadBytes: env.JOB_MAX_PAYLOAD_BYTES,
     shutdownGraceMs: env.WORKER_SHUTDOWN_GRACE_MS,
+    retentionEnabled: env.RETENTION_ENABLED,
+    retentionIntervalMs: env.RETENTION_INTERVAL_MS,
+    retentionCompletedDays: env.RETENTION_COMPLETED_DAYS,
+    retentionDeadDays: env.RETENTION_DEAD_DAYS,
+    retentionIdempotencyHours: env.RETENTION_IDEMPOTENCY_HOURS,
+    retentionBatchSize: env.RETENTION_BATCH_SIZE,
+    retentionBatchPauseMs: env.RETENTION_BATCH_PAUSE_MS,
     logger,
   });
 

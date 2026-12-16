@@ -104,7 +104,8 @@ queuelens/
 │   │   │   ├── authService.js
 │   │   │   ├── jobService.js
 │   │   │   ├── eventService.js
-│   │   │   └── dashboardService.js
+│   │   │   ├── dashboardService.js
+│   │   │   └── retentionService.js          # Bounded transactional terminal retention & idempotency expiry
 │   │   ├── jobs/
 │   │   │   ├── registry.js                 # Fixed handler allowlist
 │   │   │   └── handlers/
@@ -129,6 +130,8 @@ queuelens/
 │   │   └── server.js                        # API bootstrap/listen/static SPA
 │   ├── scripts/
 │   │   ├── cleanupE2eUser.js              # Deletes synthetic e2e-* test user & jobs after E2E runs
+│   │   ├── runRetention.js                # One-shot retention cleanup CLI
+│   │   ├── seedE2eRetentionFixture.js     # E2E helper seeding aged terminal + live queued fixture
 │   │   ├── seedDemo.js                    # Creates synthetic demo jobs (implemented in P4)
 │   │   └── migrate.js                     # Explicit index/data migrations
 │   ├── tests/
@@ -136,13 +139,15 @@ queuelens/
 │   │   │   ├── backoff.test.js
 │   │   │   ├── handlerSchemas.test.js
 │   │   │   ├── jobState.test.js
-│   │   │   └── requestFingerprint.test.js
+│   │   │   ├── requestFingerprint.test.js
+│   │   │   └── retention.test.js
 │   │   ├── integration/
 │   │   │   ├── auth.test.js
 │   │   │   ├── jobsApi.test.js
 │   │   │   ├── workerClaim.test.js
 │   │   │   ├── retryAndDlq.test.js
-│   │   │   └── leaseRecovery.test.js
+│   │   │   ├── leaseRecovery.test.js
+│   │   │   └── retention.test.js
 │   │   └── setup/
 │   │       ├── database.js
 │   │       └── fixtures.js
@@ -248,6 +253,15 @@ JOB_HANDLER_TIMEOUT_MS=30000
 WORKER_SHUTDOWN_GRACE_MS=10000
 JOB_MAX_PAYLOAD_BYTES=16384
 
+# Retention & archiving ([DEFAULT ASSUMED] defaults)
+RETENTION_ENABLED=true
+RETENTION_COMPLETED_DAYS=30
+RETENTION_DEAD_DAYS=90
+RETENTION_IDEMPOTENCY_HOURS=24
+RETENTION_BATCH_SIZE=100
+RETENTION_BATCH_PAUSE_MS=50
+RETENTION_INTERVAL_MS=3600000
+
 # Logging
 LOG_LEVEL=info
 
@@ -279,6 +293,13 @@ VITE_API_BASE_URL=/api
 | `JOB_HANDLER_TIMEOUT_MS` | Worker | Maximum handler duration; default 30000. |
 | `WORKER_SHUTDOWN_GRACE_MS` | Worker | Positive integer; max ms to wait for in-flight handlers on `SIGTERM`/`SIGINT`; default 10000. |
 | `JOB_MAX_PAYLOAD_BYTES` | API + worker | JSON payload cap; default 16384. |
+| `RETENTION_ENABLED` | Worker | Enable periodic retention cleanup loop (`true` default `[DEFAULT ASSUMED]`). |
+| `RETENTION_COMPLETED_DAYS` | Worker + CLI | Days after `completedAt` before deleting `completed` jobs (`30` `[DEFAULT ASSUMED]`). |
+| `RETENTION_DEAD_DAYS` | Worker + CLI | Days after `deadAt` (`updatedAt` fallback) before deleting `dead` jobs (`90` `[DEFAULT ASSUMED]`). |
+| `RETENTION_IDEMPOTENCY_HOURS` | Worker + CLI | Hours after `createdAt` before expiring `idempotencyKey`/`requestFingerprint` (`24` `[DEFAULT ASSUMED]`). |
+| `RETENTION_BATCH_SIZE` | Worker + CLI | Max jobs updated/deleted per cleanup batch (`100` `[DEFAULT ASSUMED]`). |
+| `RETENTION_BATCH_PAUSE_MS` | Worker + CLI | Pause in ms between cleanup batches (`50` `[DEFAULT ASSUMED]`). |
+| `RETENTION_INTERVAL_MS` | Worker | Worker periodic retention cleanup interval (`3600000` `[DEFAULT ASSUMED]`). |
 | `LOG_LEVEL` | API + worker | Pino log level, e.g. `info` or `debug`. |
 | `VITE_API_BASE_URL` | Client | Public API prefix; default `/api`; never store secret values in `VITE_` vars. |
 

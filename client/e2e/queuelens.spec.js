@@ -5,6 +5,11 @@ import { expect, test } from '@playwright/test';
 
 const repoRoot = path.resolve(import.meta.dirname, '../..');
 const cleanupScript = path.join(repoRoot, 'server/scripts/cleanupE2eUser.js');
+const retentionSeedScript = path.join(
+  repoRoot,
+  'server/scripts/seedE2eRetentionFixture.js'
+);
+const retentionCliScript = path.join(repoRoot, 'server/scripts/runRetention.js');
 const e2eJwtSecret =
   process.env.E2E_JWT_SECRET || 'queuelens-e2e-jwt-secret-at-least-32-chars';
 
@@ -318,5 +323,47 @@ test.describe('QueueLens E2E suite (production build + API + worker)', () => {
     await expect(
       page.getByRole('link', { name: 'Jobs' }).last()
     ).toBeVisible();
+  });
+
+  test('removes aged terminal jobs via retention CLI while preserving queued jobs in UI', async ({
+    page,
+  }) => {
+    const { email } = await registerFreshUser(page, 'retention');
+    createdEmails.push(email);
+
+    const e2eEnv = {
+      ...process.env,
+      MONGODB_URI:
+        process.env.MONGODB_E2E_URI ||
+        'mongodb://127.0.0.1:27017/queuelens_e2e?replicaSet=rs0',
+    };
+
+    execFileSync('node', [retentionSeedScript, email], {
+      cwd: repoRoot,
+      stdio: 'inherit',
+      env: e2eEnv,
+    });
+
+    await page.goto('/jobs');
+    await expect(
+      page.getByRole('button', { name: 'Aged Retention Report' }).first()
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Retained Queued Report' }).first()
+    ).toBeVisible();
+
+    execFileSync('node', [retentionCliScript], {
+      cwd: repoRoot,
+      stdio: 'inherit',
+      env: e2eEnv,
+    });
+
+    await page.reload();
+    await expect(
+      page.getByRole('button', { name: 'Retained Queued Report' }).first()
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Aged Retention Report' })
+    ).toHaveCount(0);
   });
 });

@@ -19,7 +19,7 @@ flowchart TB
 | Unit | Pure functions and business rules | Vitest | Most tests; fast and deterministic. |
 | Integration | Express routes, MongoDB persistence, transactions, worker claim/retry/lease behaviour | Vitest + Supertest + Docker `rs0` MongoDB replica-set test DB | Focus on critical state transitions and authorization. |
 | UI component | Loading/error/empty states and user interaction | Vitest + Testing Library + user-event | Cover the primary screens/components. |
-| Browser E2E | Real browser routing, cookie auth/logout/expiry, `<dialog>` focus & Escape, `360 px` layout, and live API + worker lifecycles | Playwright (`@playwright/test`) over `client/dist` + API + worker (`retries: 0`) | 5 automated end-to-end specs in CI (`client/e2e/queuelens.spec.js`). |
+| Browser E2E | Real browser routing, cookie auth/logout/expiry, `<dialog>` focus & Escape, `360 px` layout, retention CLI UI check, and live API + worker lifecycles | Playwright (`@playwright/test`) over `client/dist` + API + worker (`retries: 0`) | 6 automated end-to-end specs in CI (`client/e2e/queuelens.spec.js`). |
 | Manual | Exploratory layout, Postman workflow, local live-demo recording | Browser + Postman + MongoDB Compass | Verification walkthrough captured in `docs/assets/`. |
 
 ## 2. Test tooling and commands
@@ -45,6 +45,9 @@ npm run build
 
 # Playwright browser E2E suite (requires built client/dist and Docker rs0 MongoDB)
 npm run test:e2e
+
+# One-shot retention cleanup CLI
+npm run retention -w server
 
 # Start app and worker in separate terminals
 npm run dev
@@ -272,9 +275,9 @@ Security checks:
 |---|---|---|---|
 | Dependency audit | `npm audit --omit=dev` | PASS | `found 0 vulnerabilities` |
 | Lint | `npm run lint` | PASS | 0 ESLint errors, 0 warnings across server and client |
-| Server unit tests | `npm test -w server` | PASS | 6 files, 19 tests passed (`models`, `handlerSchemas`, `env`, `jobState`, `requestFingerprint`, `backoff`) |
+| Server unit tests | `npm test -w server` | PASS | 7 files, 22 tests passed (`models`, `handlerSchemas`, `env`, `retention`, `jobState`, `requestFingerprint`, `backoff`) |
 | Client UI tests | `npm test -w client` | PASS | 11 files, 16 tests passed (`App`, `LoginPage`, `DashboardPage`, `JobsPage`, `CreateJobDialog`, `JobDetailsPage`, `DLQPage`, `JobFilters`, `JobStatusBadge`, `EventTimeline`, `formatters`) |
-| Server integration tests | `RATE_LIMIT_ENABLED=false MONGODB_TEST_URI='mongodb://127.0.0.1:27017/queuelens_test?replicaSet=rs0' npm run test:integration` | PASS | 6 files, 38 tests passed (`auth`, `jobsApi`, `retryAndDlq`, `leaseRecovery`, `workerClaim`, `health`) |
+| Server integration tests | `RATE_LIMIT_ENABLED=false MONGODB_TEST_URI='mongodb://127.0.0.1:27017/queuelens_test?replicaSet=rs0' npm run test:integration` | PASS | 7 files, 41 tests passed (`retention`, `auth`, `jobsApi`, `retryAndDlq`, `leaseRecovery`, `workerClaim`, `health`) |
 | Production build | `npm run build` | PASS | Built `client/dist/index.html` (0.50 kB), CSS (25.36 kB), JS (364.56 kB) in 259 ms |
 
 ### Security and hygiene verification
@@ -298,4 +301,4 @@ Security checks:
 ### Known limitations and deferred manual steps
 
 - **Coverage report:** `@vitest/coverage-v8` is not installed in the workspace dependencies, so line-coverage percentages were not measured (tests focused on behavioral correctness across the §3 and §4 matrices instead of synthetic coverage targets).
-- **Live Chrome verification update (P6) & P7a Playwright E2E:** Headless Google Chrome (`1440×900` desktop and `360×800` mobile) verified the compiled production bundle served by `NODE_ENV=production npm run start -w server` + `NODE_ENV=production npm run worker -w server` across login, dashboard, jobs list, native `<dialog>` job creation, `JOB_COMPLETED` timeline updates (fixed `JobDetailsPage.jsx` event invalidation on `job.updatedAt`), DLQ manual retry, `360 px` layout (`scrollWidth === 360`), `0` console/page/network errors, and captured screenshots + `queuelens-local-demo.mp4` in `docs/assets/`. In **P7a (`L-011`)**, `npm run test:e2e` automated these checks in `client/e2e/queuelens.spec.js` (5 tests passing across 3 consecutive runs with `retries: 0` plus a verified intentional-failure check emitting trace/screenshot artifacts).
+- **Live Chrome verification update (P6) & P7a–P7b verification:** Headless Google Chrome (`1440×900` desktop and `360×800` mobile) verified the compiled production bundle served by `NODE_ENV=production npm run start -w server` + `NODE_ENV=production npm run worker -w server` across login, dashboard, jobs list, native `<dialog>` job creation, `JOB_COMPLETED` timeline updates (fixed `JobDetailsPage.jsx` event invalidation on `job.updatedAt`), DLQ manual retry, `360 px` layout (`scrollWidth === 360`), `0` console/page/network errors, and captured screenshots + `queuelens-local-demo.mp4` in `docs/assets/`. In **P7a (`L-011`)** and **P7b (`L-004`)**, `npm run test:e2e` automated these checks in `client/e2e/queuelens.spec.js` (expanded to 6 tests with `retries: 0` including retention CLI removal of aged terminal jobs while keeping queued jobs in the UI), and `explain("executionStats")` before/after `migrate.js` confirmed the claim query still uses `IXSCAN` on `status_1_priority_-1_createdAt_1_runAt_1` (`inMemorySort: false`).

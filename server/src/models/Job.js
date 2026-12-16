@@ -115,6 +115,9 @@ const jobSchema = new mongoose.Schema(
     completedAt: {
       type: Date,
     },
+    deadAt: {
+      type: Date,
+    },
   },
   {
     timestamps: true,
@@ -132,6 +135,18 @@ jobSchema.index(
     unique: true,
     partialFilterExpression: { idempotencyKey: { $type: 'string' } },
   }
+);
+jobSchema.index(
+  { completedAt: 1 },
+  { partialFilterExpression: { status: 'completed' } }
+);
+jobSchema.index(
+  { deadAt: 1, updatedAt: 1 },
+  { partialFilterExpression: { status: 'dead' } }
+);
+jobSchema.index(
+  { createdAt: 1 },
+  { partialFilterExpression: { idempotencyKey: { $type: 'string' } } }
 );
 
 /**
@@ -159,6 +174,7 @@ export function toJobDto(job) {
     result: job.result ?? null,
     startedAt: job.startedAt ?? null,
     completedAt: job.completedAt ?? null,
+    deadAt: job.deadAt ?? null,
     createdAt: job.createdAt,
     updatedAt: job.updatedAt,
   };
