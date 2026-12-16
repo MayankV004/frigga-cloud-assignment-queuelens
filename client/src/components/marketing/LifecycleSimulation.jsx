@@ -103,7 +103,7 @@ const SIMULATION_FRAMES = [
 
 const FINAL_FRAME_INDEX = SIMULATION_FRAMES.length - 1;
 
-export function LifecycleSimulation({ compact = false }) {
+export function LifecycleSimulation({ compact = false, borderless = false }) {
   const shouldReduceMotion = useReducedMotion();
   const containerRef = useRef(null);
   const [frameIndex, setFrameIndex] = useState(
@@ -164,8 +164,20 @@ export function LifecycleSimulation({ compact = false }) {
 
   return (
     <div ref={containerRef} className="w-full">
-      <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)]">
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--bg)] px-4 py-2.5">
+      <div
+        className={`overflow-hidden ${
+          borderless
+            ? 'rounded-2xl bg-[var(--surface)] shadow-[var(--shadow-sm)]'
+            : 'rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)]'
+        }`}
+      >
+        <div
+          className={`flex items-center justify-between gap-2 px-4 py-2.5 ${
+            borderless
+              ? 'bg-[var(--surface-raised)]/55'
+              : 'border-b border-[var(--border)] bg-[var(--bg)]'
+          }`}
+        >
           <div className="flex items-center gap-2 min-w-0">
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text)]">
               <span
@@ -216,7 +228,13 @@ export function LifecycleSimulation({ compact = false }) {
           )}
         </div>
 
-        <div className={`divide-y divide-[var(--border)] ${compact ? 'text-xs' : 'text-sm'}`}>
+        <div
+          className={`${
+            borderless
+              ? 'divide-y divide-[var(--border)]/50'
+              : 'divide-y divide-[var(--border)]'
+          } ${compact ? 'text-xs' : 'text-sm'}`}
+        >
           {frame.jobs.map((job) => {
             const statusCfg = getJobStatusConfig(job.status);
             const StatusIcon = statusCfg.Icon;
@@ -269,7 +287,13 @@ export function LifecycleSimulation({ compact = false }) {
           })}
         </div>
 
-        <div className="border-t border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-xs text-[var(--text-muted)]">
+        <div
+          className={`px-4 py-2 text-xs text-[var(--text-muted)] ${
+            borderless
+              ? 'bg-[var(--surface-raised)]/55'
+              : 'border-t border-[var(--border)] bg-[var(--bg)]'
+          }`}
+        >
           {frame.caption}
         </div>
       </div>

@@ -30,6 +30,10 @@
     font-family: var(--font-mono);
   }
 
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+
   ::selection {
     background-color: var(--accent-soft);
     color: var(--text);

@@ -105,7 +105,7 @@ flowchart TD
 
 **Purpose:** Explain QueueLens's real MongoDB-backed queue mechanics honestly before sign-in, while letting already-authenticated visitors jump straight to `/dashboard`.
 
-**Layout:** Lazy-loaded route; sticky navigation (`ThemeToggle compact`, `#features`, `#how-it-works`, `GitHub` link from `SITE_CONFIG`, `Sign in` / `Get started` or `Open dashboard` when authenticated); Hero (`"Background jobs you can actually see."` + `LifecycleSimulation` clearly badged `Simulation`); 4-step `How it works`; 8-card `Capabilities` grid mapping strictly to implemented features; inline SVG/CSS architecture flow (`React Client -> Express API -> MongoDB rs0 <- Node Worker`); final CTA; minimal `<footer>`.
+**Layout:** Lazy-loaded route scoped to the `.ql-landing-paper` warm paper palette (`#FAF8F4` light / `#181715` warm dark charcoal) with a borderless floating header (`ThemeToggle compact`, `#how-it-works`, `#features`, `#topology`, `GitHub` link from `SITE_CONFIG`, `Sign in` / `Get started` or `Open dashboard` when authenticated); centered Newsreader serif Hero (`"Background jobs you can actually see."`) above a borderless tonal workbench (`Live simulation` / `POST /api/jobs`); borderless tonal `Execution mechanics` prose + `JobEvent` trace; open 2-column `Capabilities` ledger; tonal `System topology` strip; final centered CTA; minimal `<footer>`.
 
 ### 5.1 Login page — `LoginPage`
 
@@ -402,6 +402,7 @@ All components consume semantic CSS variables rather than hard-coded hex values.
 Self-hosted Latin-subset variable fonts bundled by Vite (`font-display: swap`; zero third-party font requests). Only `Inter Variable` is preloaded in production `index.html`.
 
 - **UI Sans (`--font-sans`):** `'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif`
+- **Editorial Serif (`--font-serif`):** `'Newsreader Variable', Georgia, Cambria, 'Times New Roman', Times, serif` for warm-paper Landing display headlines and section headings.
 - **Mono (`--font-mono`):** `'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace` for job types, IDs, JSON payloads/results, attempts (`1/3`), and timestamps (`tabular-nums`).
 
 | Token | Size / line height | Usage |
@@ -526,13 +527,13 @@ Never make a page wider than the viewport because of a JSON payload or error mes
 
 ### 14.1 WCAG Contrast Audit (`npm run audit:contrast -w client`)
 
-All **35 semantic token pairs** (`70` checks across Light and Dark modes) pass (`4.5:1` minimum for text pairs, `3.0:1` minimum for focus rings, input borders, and status borders). Key pairs:
+All **35 semantic token pairs** (`140` checks across console Light/Dark and warm-paper Landing Light/Dark) pass (`4.5:1` minimum for text pairs, `3.0:1` minimum for focus rings, input borders, and status borders). Key pairs:
 
-- Primary text (`--text` on `--surface`): `18.58:1` Light / `16.88:1` Dark
-- Muted text (`--text-muted` on `--surface`): `6.74:1` Light / `9.33:1` Dark
+- Primary text (`--text` on `--surface`): `18.58:1` Light (`17.49:1` Paper) / `16.88:1` Dark (`14.32:1` Paper Dark)
+- Muted text (`--text-muted` on `--surface`): `6.74:1` Light (`7.74:1` Paper) / `9.33:1` Dark (`8.90:1` Paper Dark)
 - Accent button (`--accent-contrast` on `--accent`): `5.48:1` Light / `8.84:1` Dark
-- Focus ring (`--focus-ring` on `--surface`): `5.48:1` Light / `12.19:1` Dark
-- Strong border (`--border-strong` on `--surface`): `4.14:1` Light / `4.02:1` Dark
+- Focus ring (`--focus-ring` on `--surface`): `5.48:1` Light / `12.19:1` Dark (`10.69:1` Paper Dark)
+- Strong border (`--border-strong` on `--surface`): `4.14:1` Light (`4.90:1` Paper) / `4.02:1` Dark (`4.11:1` Paper Dark)
 - Status pairs (`--status-{queued,active,completed,dead}-fg` on `bg`): `>= 6.89:1` Light / `>= 9.21:1` Dark
 
 ### 14.2 Bundle report (`npm run build -w client`)
@@ -541,7 +542,7 @@ All **35 semantic token pairs** (`70` checks across Light and Dark modes) pass (
 |---|---|---|---|---|
 | Baseline (`main` pre-UI) | `364.67 kB` (`109.64 kB` gzip) | `25.36 kB` (`5.69 kB` gzip) | Single bundle | System font only |
 | `UI-1`–`UI-3` (before route splitting) | `521.95 kB` (`161.13 kB` gzip) | `46.88 kB` (`9.14 kB` gzip) | `LandingPage`: `15.46 kB` (`4.40 kB` gzip) | `Inter` (`48.36 kB`, preloaded) + `JetBrains Mono` (`40.40 kB`) |
-| `UI-4` (route lazy-loading + console polish) | `417.16 kB` (`136.20 kB` gzip) | `49.08 kB` (`9.61 kB` gzip) | `LandingPage` `21.36 kB`, `DashboardPage` `25.66 kB`, `JobDetailsPage` `13.43 kB`, `CreateJobDialog` `15.23 kB`, `JobsPage` `6.86 kB`, `DLQPage` `6.20 kB`, `LoginPage` `3.30 kB`, `RegisterPage` `4.75 kB`, `NotFoundPage` `1.77 kB` | Same Latin `.woff2` pair |
+| `UI-4` (route lazy-loading + warm-paper landing polish) | `417.16 kB` (`136.20 kB` gzip) | `52.35 kB` (`10.21 kB` gzip) | `LandingPage` `20.59 kB`, `DashboardPage` `25.66 kB`, `JobDetailsPage` `13.43 kB`, `CreateJobDialog` `15.23 kB`, `JobsPage` `6.86 kB`, `DLQPage` `6.20 kB`, `LoginPage` `3.30 kB`, `RegisterPage` `4.75 kB`, `NotFoundPage` `1.77 kB` | `Inter` (`48.36 kB`, preloaded) + `JetBrains Mono` (`40.40 kB`) + `Newsreader` (`58.08 kB`) |
 
 Main-chunk delta vs. pre-UI baseline after UI-4 route splitting: **`+52.49 kB` raw (`+26.56 kB` gzip)** including React Router lazy runtime + `motion` `LazyMotion`.
 
@@ -551,11 +552,11 @@ Targets: Accessibility `>= 95`, Best Practices `>= 95`, Performance `>= 90` on l
 
 | Route | Theme | Performance | Accessibility | Best Practices | LCP | CLS |
 |---|---|---:|---:|---:|---:|---:|
-| `/` (`landing`) | Light | 100 | 100 | 96 | `0.9 s` | `0` |
-| `/` (`landing`) | Dark | 100 | 100 | 96 | `0.9 s` | `0` |
+| `/` (`landing`) | Light | 100 | 100 | 96 | `0.9 s` | `0.002` |
+| `/` (`landing`) | Dark | 100 | 100 | 96 | `0.9 s` | `0.002` |
 | `/login` | Light | 100 | 100 | 96 | `0.9 s` | `0` |
 | `/login` | Dark | 100 | 100 | 96 | `0.9 s` | `0` |
-| `/dashboard` | Light | 99 | 100 | 100 | `0.9 s` | `0` |
-| `/dashboard` | Dark | 99 | 100 | 100 | `0.9 s` | `0.046` |
+| `/dashboard` | Light | 100 | 100 | 100 | `0.9 s` | `0.046` |
+| `/dashboard` | Dark | 100 | 100 | 100 | `0.9 s` | `0.042` |
 
 Note on `Best Practices = 96` on unauthenticated `/` and `/login`: `AuthProvider` probes `GET /api/auth/me` on boot and receives an expected HTTP `401`, which Chrome records in `errors-in-console`; once authenticated on `/dashboard`, Best Practices reaches `100`.
