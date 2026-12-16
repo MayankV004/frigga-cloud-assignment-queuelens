@@ -111,7 +111,7 @@ flowchart TD
 
 **Purpose:** Authenticate existing users.
 
-**Layout:** `AuthLayout` inherits the warm-paper `.ql-landing-paper` palette and `Newsreader Variable` serif headings — 50/50 split on `>= 1024 px` (grid-washed left brand column with stacked 3-line display headline + transparent right form canvas with `Back to home` pill, `ThemeToggle compact`, `Sign in | Create account` pill switcher, `variant="underline"` transparent bottom-bordered icon inputs, and `rounded-full` primary CTA) and centered borderless form under `1024 px`.
+**Layout:** `AuthLayout` stays mounted across `/login` and `/register` so its sliding `Sign in | Create account` pill thumb (`transform: translateX`) and directional `m.div` form transition animate smoothly while honoring `useReducedMotion()`. Inherits `.ql-landing-paper` and `Newsreader Variable` serif headings in a 50/50 split on `>= 1024 px` (grid-washed left brand column with stacked 3-line display headline + transparent right form canvas with `Back to home` pill, gliding `ThemeToggle compact`, `variant="underline"` icon inputs, and `rounded-full` primary CTA) and centered borderless form under `1024 px`.
 
 **Components:** `AuthLayout`, `FormField`, `Input`, `Button`, `InlineAlert`, `QueueLensMark`.
 
@@ -541,9 +541,9 @@ All **35 semantic token pairs** (`140` checks across console Light/Dark and warm
 |---|---|---|---|---|
 | Baseline (`main` pre-UI) | `364.67 kB` (`109.64 kB` gzip) | `25.36 kB` (`5.69 kB` gzip) | Single bundle | System font only |
 | `UI-1`–`UI-3` (before route splitting) | `521.95 kB` (`161.13 kB` gzip) | `46.88 kB` (`9.14 kB` gzip) | `LandingPage`: `15.46 kB` (`4.40 kB` gzip) | `Inter` (`48.36 kB`, preloaded) + `JetBrains Mono` (`40.40 kB`) |
-| `UI-4` (route lazy-loading + warm-paper landing/auth polish) | `417.10 kB` (`136.16 kB` gzip) | `51.53 kB` (`10.05 kB` gzip) | `LandingPage` `13.34 kB`, `DashboardPage` `25.62 kB`, `JobDetailsPage` `13.40 kB`, `CreateJobDialog` `15.12 kB`, `JobsPage` `6.85 kB`, `DLQPage` `6.16 kB`, `LoginPage` `4.06 kB`, `RegisterPage` `6.02 kB`, `NotFoundPage` `1.96 kB` | `Inter` (`48.36 kB`, preloaded) + `JetBrains Mono` (`40.40 kB`) + `Newsreader` (`58.08 kB`) |
+| `UI-4` (route lazy-loading + warm-paper landing/auth polish) | `422.43 kB` (`137.41 kB` gzip) | `51.93 kB` (`10.13 kB` gzip) | `LandingPage` `13.30 kB`, `DashboardPage` `25.62 kB`, `JobDetailsPage` `13.39 kB`, `CreateJobDialog` `15.12 kB`, `JobsPage` `6.85 kB`, `DLQPage` `6.16 kB`, `LoginPage` `4.08 kB`, `RegisterPage` `6.05 kB`, `NotFoundPage` `1.89 kB` | `Inter` (`48.36 kB`, preloaded) + `JetBrains Mono` (`40.40 kB`) + `Newsreader` (`58.08 kB`) |
 
-Main-chunk delta vs. pre-UI baseline after UI-4 route splitting: **`+52.43 kB` raw (`+26.52 kB` gzip)** including React Router lazy runtime + `motion` `LazyMotion`.
+Main-chunk delta vs. pre-UI baseline after UI-4 route splitting: **`+57.76 kB` raw (`+27.77 kB` gzip)** including React Router lazy runtime + `motion` `LazyMotion`.
 
 ### 14.3 Lighthouse Scores (Production Express `client/dist`, Lighthouse `13.8.0`)
 

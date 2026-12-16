@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from '../components/layout/AppShell.jsx';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
+import { AuthLayout } from '../features/auth/AuthLayout.jsx';
 import { useCurrentUser } from '../hooks/useCurrentUser.js';
 
 const LandingPage = lazy(() => import('../features/landing/LandingPage.jsx'));
@@ -90,21 +91,15 @@ export function AppRoutes() {
         )}
 
         <Route
-          path="/login"
           element={
             <PublicOnlyRoute>
-              <LoginPage />
+              <AuthLayout />
             </PublicOnlyRoute>
           }
-        />
-        <Route
-          path="/register"
-          element={
-            <PublicOnlyRoute>
-              <RegisterPage />
-            </PublicOnlyRoute>
-          }
-        />
+        >
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
 
         <Route
           element={

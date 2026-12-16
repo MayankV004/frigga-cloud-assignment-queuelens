@@ -4,12 +4,18 @@
    - Theme switching applies 150ms color transition ONLY during user toggles
    ========================================================================== */
 
-:root[data-theme-switching='true'] *,
+:root[data-theme-switching='true'] *:not(.ql-toggle-thumb),
 :root[data-theme-switching='true'] *::before,
 :root[data-theme-switching='true'] *::after {
   transition-property: background-color, border-color, color, fill, stroke !important;
   transition-duration: var(--dur-theme) !important;
   transition-timing-function: var(--ease-out) !important;
+}
+
+.ql-toggle-thumb {
+  transition-property: transform, background-color, border-color;
+  transition-duration: var(--dur-base);
+  transition-timing-function: var(--ease-out);
 }
 
 /* Tactile button / tile press */

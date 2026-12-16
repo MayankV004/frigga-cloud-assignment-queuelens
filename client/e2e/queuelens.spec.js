@@ -459,6 +459,18 @@ test.describe('QueueLens E2E suite (production build + API + worker)', () => {
       page.getByRole('heading', { name: 'Sign in to QueueLens' })
     ).toBeVisible();
 
+    const authNav = page.getByRole('navigation', {
+      name: 'Authentication mode',
+    });
+    await authNav.getByRole('link', { name: 'Create account' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Create account' })
+    ).toBeVisible();
+    await authNav.getByRole('link', { name: 'Sign in' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Sign in to QueueLens' })
+    ).toBeVisible();
+
     await page.setViewportSize({ width: 360, height: 800 });
     for (const publicRoute of ['/', '/login', '/register', '/missing-page-404']) {
       await page.goto(publicRoute);

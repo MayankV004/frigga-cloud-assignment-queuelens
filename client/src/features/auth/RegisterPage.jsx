@@ -8,6 +8,7 @@ import { Input } from '../../components/ui/Input.jsx';
 import { useCurrentUser } from '../../hooks/useCurrentUser.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { AuthLayout } from './AuthLayout.jsx';
+import { useInsideAuthLayout } from './authLayoutContext.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -24,6 +25,7 @@ export function RegisterPage() {
   useDocumentTitle('Create account');
   const navigate = useNavigate();
   const { register } = useCurrentUser();
+  const insideLayout = useInsideAuthLayout();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -96,9 +98,8 @@ export function RegisterPage() {
     }
   };
 
-  return (
-    <AuthLayout mode="register">
-      <div className="space-y-6">
+  const content = (
+    <div className="space-y-6">
         <div className="space-y-1.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
             Get started
@@ -235,7 +236,7 @@ export function RegisterPage() {
                 onClick={() => setShowPassword((v) => !v)}
                 aria-pressed={showPassword}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-0 top-0 inline-flex h-11 w-10 items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                className="ql-press absolute right-0 top-0 inline-flex h-11 w-10 items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff aria-hidden="true" className="h-4 w-4" />
@@ -308,7 +309,8 @@ export function RegisterPage() {
             Sign in
           </Link>
         </p>
-      </div>
-    </AuthLayout>
+    </div>
   );
+
+  return insideLayout ? content : <AuthLayout mode="register">{content}</AuthLayout>;
 }

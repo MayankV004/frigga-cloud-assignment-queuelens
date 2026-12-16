@@ -9,6 +9,10 @@ const OPTIONS = [
 
 export function ThemeToggle({ compact = false, className = '' }) {
   const { mode, resolvedTheme, setMode } = useTheme();
+  const activeIndex = Math.max(
+    0,
+    OPTIONS.findIndex((opt) => opt.value === mode)
+  );
 
   const handleKeyDown = (event, index) => {
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') {
@@ -28,8 +32,15 @@ export function ThemeToggle({ compact = false, className = '' }) {
     <div
       role="radiogroup"
       aria-label={`Color theme (current: ${mode}, resolved: ${resolvedTheme})`}
-      className={`inline-flex items-center gap-0.5 rounded-full border border-[var(--border)] bg-[var(--bg)] p-[3px] ${className}`}
+      className={`relative inline-flex items-center gap-0.5 rounded-full border border-[var(--border)] bg-[var(--bg)] p-[3px] ${className}`}
     >
+      {compact && (
+        <span
+          aria-hidden="true"
+          className="ql-toggle-thumb pointer-events-none absolute left-[3px] top-[3px] h-7 w-7 rounded-full bg-[var(--surface)] ring-1 ring-[var(--border)] shadow-[var(--shadow-sm)]"
+          style={{ transform: `translateX(${activeIndex * 30}px)` }}
+        />
+      )}
       {OPTIONS.map((opt, idx) => {
         const Icon = opt.Icon;
         const selected = mode === opt.value;
@@ -46,11 +57,13 @@ export function ThemeToggle({ compact = false, className = '' }) {
             tabIndex={selected ? 0 : -1}
             onClick={() => setMode(opt.value)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`ql-press inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition-colors cursor-pointer ${
+            className={`ql-press relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition-colors cursor-pointer ${
               compact ? 'h-7 w-7' : 'h-7 px-2.5 text-xs'
             } ${
               selected
-                ? 'bg-[var(--surface)] text-[var(--accent)] ring-1 ring-[var(--border)] shadow-[var(--shadow-sm)]'
+                ? compact
+                  ? 'text-[var(--accent)]'
+                  : 'bg-[var(--surface)] text-[var(--accent)] ring-1 ring-[var(--border)] shadow-[var(--shadow-sm)]'
                 : 'text-[var(--text-subtle)] hover:text-[var(--text)]'
             }`}
           >
