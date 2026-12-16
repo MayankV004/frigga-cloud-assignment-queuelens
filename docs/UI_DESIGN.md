@@ -20,14 +20,16 @@
 flowchart TD
   Root[QueueLens]
   Root --> Public[Public routes]
-  Public --> Login[/login/]
-  Public --> Register[/register/]
+  Public --> Landing["/ (Landing — lazy-loaded)"]
+  Public --> Login["/login"]
+  Public --> Register["/register"]
+  Public --> NotFound["* (404 NotFoundPage)"]
   Root --> Protected[Authenticated routes]
-  Protected --> Dashboard[/dashboard/]
-  Protected --> Jobs[/jobs/]
+  Protected --> Dashboard["/dashboard"]
+  Protected --> Jobs["/jobs"]
   Jobs --> Create[Create Job dialog]
-  Jobs --> Detail[/jobs/:jobId/]
-  Protected --> DLQ[/dead-letters/]
+  Jobs --> Detail["/jobs/:jobId"]
+  Protected --> DLQ["/dead-letters"]
 ```
 
 `AccountMenu` is rendered inside `Topbar` for user info and sign-out; there is no separate `/account/` route or admin console in the MVP.
@@ -99,13 +101,19 @@ flowchart TD
 
 ## 5. Screen specifications
 
+### 5.0 Public landing page — `LandingPage` (`/`)
+
+**Purpose:** Explain QueueLens's real MongoDB-backed queue mechanics honestly before sign-in, while letting already-authenticated visitors jump straight to `/dashboard`.
+
+**Layout:** Lazy-loaded route; sticky navigation (`ThemeToggle compact`, `#features`, `#how-it-works`, `GitHub` link from `SITE_CONFIG`, `Sign in` / `Get started` or `Open dashboard` when authenticated); Hero (`"Background jobs you can actually see."` + `LifecycleSimulation` clearly badged `Simulation`); 4-step `How it works`; 8-card `Capabilities` grid mapping strictly to implemented features; inline SVG/CSS architecture flow (`React Client -> Express API -> MongoDB rs0 <- Node Worker`); final CTA; minimal `<footer>`.
+
 ### 5.1 Login page — `LoginPage`
 
 **Purpose:** Authenticate existing users.
 
-**Layout:** Centered card, QueueLens logo/name, email/password fields, submit button, link to Register.
+**Layout:** `AuthLayout` — centered card under `1024 px`; split layout `>= 1024 px` (form left, brand copy + `LifecycleSimulation` right), `ThemeToggle compact` and link back to `/` in the header.
 
-**Components:** `AuthCard`, `FormField`, `PasswordInput`, `Button`, `InlineAlert`.
+**Components:** `AuthLayout`, `FormField`, `Input`, `Button`, `InlineAlert`, `LifecycleSimulation`.
 
 **States:**
 
@@ -143,7 +151,7 @@ flowchart TD
 
 **Purpose:** Create an individual account.
 
-**Layout:** Same auth card as Login; fields Name, Email, Password, Confirm Password.
+**Layout:** Same `AuthLayout` split shell as Login (`<1024 px` centered, `>=1024 px` split with `LifecycleSimulation`); fields Name, Email, Password, Confirm Password, show/hide toggle, and `aria-live` error alert.
 
 **States:** Empty, validation error, submitting, email-already-exists, success redirect.
 
@@ -443,6 +451,8 @@ Self-hosted Latin-subset variable fonts bundled by Vite (`font-display: swap`; z
 | `EmptyState` / `ErrorState` / `InlineAlert` | `title`, `description`/`message`, `action`/`onRetry` | Tokenized empty SVG card, persistent retryable error alert, and inline alerts. |
 | `Skeleton` / `ToastProvider` | `variant` (`card`, `row`, `table`, `panel`) | Tokenized shimmer placeholders and `aria-live="polite"` notifications. |
 | `AnimatedNumber` / `RelativeTime` / `RefetchIndicator` | `value`, `active` | Tweens only on actual count change, `<time title={absolute}>`, non-blocking poll pill. |
+| `LifecycleSimulation` | `compact?` | Client-side 3-frame queue demo (`Simulation` pill); pauses off-screen/hidden-tab and freezes on reduced motion. |
+| `LandingPage` / `AuthLayout` / `NotFoundPage` | Route / `subtitle` | Lazy-loaded `/` overview, responsive split auth shell, and styled `404` catch-all. |
 | `UiKitchenSinkPage` (`/__ui`) | Dev-only (`import.meta.env.DEV`) | Showcases all UI primitives across themes; omitted from production bundles. |
 
 ## 8. Responsive breakpoints

@@ -8,7 +8,10 @@ import { DashboardPage } from '../features/dashboard/DashboardPage.jsx';
 import { DLQPage } from '../features/jobs/DLQPage.jsx';
 import { JobDetailsPage } from '../features/jobs/JobDetailsPage.jsx';
 import { JobsPage } from '../features/jobs/JobsPage.jsx';
+import { NotFoundPage } from '../features/not-found/NotFoundPage.jsx';
 import { useCurrentUser } from '../hooks/useCurrentUser.js';
+
+const LandingPage = lazy(() => import('../features/landing/LandingPage.jsx'));
 
 const UiKitchenSinkPage = import.meta.env.DEV
   ? lazy(() => import('../features/dev/UiKitchenSinkPage.jsx'))
@@ -49,6 +52,21 @@ function PublicOnlyRoute({ children }) {
 export function AppRoutes() {
   return (
     <Routes>
+      <Route
+        path="/"
+        element={
+          <Suspense
+            fallback={
+              <div className="min-h-screen bg-[var(--bg)] p-6">
+                <Skeleton variant="panel" />
+              </div>
+            }
+          >
+            <LandingPage />
+          </Suspense>
+        }
+      />
+
       {UiKitchenSinkPage && (
         <Route
           path="/__ui"
@@ -96,7 +114,7 @@ export function AppRoutes() {
         <Route path="/dead-letters" element={<DLQPage />} />
       </Route>
 
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

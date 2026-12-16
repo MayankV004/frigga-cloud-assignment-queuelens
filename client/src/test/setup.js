@@ -19,6 +19,13 @@ beforeAll(() => {
       };
     }
   }
+  if (typeof globalThis.IntersectionObserver === 'undefined') {
+    globalThis.IntersectionObserver = class IntersectionObserver {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+  }
 });
 
 afterEach(() => {

@@ -109,13 +109,6 @@
   --danger-hover: var(--raw-red-900);
   --danger-contrast: #ffffff;
 
-  /* Temporary aliases for UI-2/UI-3 pages until restyled */
-  --primary: var(--accent);
-  --primary-text: var(--accent-contrast);
-  --focus: var(--accent);
-  --success: var(--status-completed-fg);
-  --warning: var(--status-queued-fg);
-
   --status-queued-fg: var(--raw-amber-900);
   --status-queued-bg: var(--raw-amber-100);
   --status-queued-border: var(--raw-amber-700);

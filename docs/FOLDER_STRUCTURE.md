@@ -27,6 +27,8 @@ queuelens/
 │   │   │   │   ├── AppShell.jsx           # Authenticated shell
 │   │   │   │   ├── Sidebar.jsx            # Main navigation
 │   │   │   │   └── Topbar.jsx             # Page header/account menu
+│   │   │   ├── marketing/
+│   │   │   │   └── LifecycleSimulation.jsx # Client-side hero & auth simulation board
 │   │   │   ├── jobs/
 │   │   │   │   ├── AttemptsIndicator.jsx   # Attempt progress and retry generation display
 │   │   │   │   ├── JobStatusBadge.jsx     # queued/active/completed/dead label
@@ -46,6 +48,7 @@ queuelens/
 │   │   │   ├── auth/
 │   │   │   │   ├── authApi.js             # Auth fetch functions
 │   │   │   │   ├── authContext.js
+│   │   │   │   ├── AuthLayout.jsx         # Split >=1024px / centered <1024px auth wrapper
 │   │   │   │   ├── AuthProvider.jsx       # Current-user query/context
 │   │   │   │   ├── LoginPage.jsx
 │   │   │   │   ├── LoginPage.test.jsx
@@ -57,6 +60,11 @@ queuelens/
 │   │   │   │   └── StatCard.jsx
 │   │   │   ├── dev/
 │   │   │   │   └── UiKitchenSinkPage.jsx  # Dev-only /__ui primitive gallery (tree-shaken in prod)
+│   │   │   ├── landing/
+│   │   │   │   ├── LandingPage.jsx        # Lazy-loaded public / landing page
+│   │   │   │   └── LandingPage.test.jsx
+│   │   │   ├── not-found/
+│   │   │   │   └── NotFoundPage.jsx       # Styled 404 route fallback
 │   │   │   └── jobs/
 │   │   │       ├── jobsApi.js             # Job REST functions
 │   │   │       ├── JobsPage.jsx
@@ -80,6 +88,7 @@ queuelens/
 │   │   │   ├── jobStatus.js               # Single source of truth status map (color, icon, label)
 │   │   │   ├── motion.js                  # Shared spring and transition curves
 │   │   │   ├── queryKeys.js               # Stable TanStack Query keys
+│   │   │   ├── siteConfig.js              # Centralized product name, summary, & GitHub URL
 │   │   │   └── themeContext.js            # Storage/DOM helpers and React theme context
 │   │   ├── styles/
 │   │   │   ├── fonts.css                  # Self-hosted Latin Inter & JetBrains Mono @font-face

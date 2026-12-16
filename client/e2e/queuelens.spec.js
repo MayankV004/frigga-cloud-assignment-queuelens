@@ -310,7 +310,7 @@ test.describe('QueueLens E2E suite (production build + API + worker)', () => {
     const { email } = await registerFreshUser(page, 'mobile');
     createdEmails.push(email);
 
-    for (const route of ['/', '/jobs', '/dlq']) {
+    for (const route of ['/', '/jobs', '/dead-letters']) {
       await page.goto(route);
       await expect(page.locator('main')).toBeVisible();
       const metrics = await page.evaluate(() => ({
