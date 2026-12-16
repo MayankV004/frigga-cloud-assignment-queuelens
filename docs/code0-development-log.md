@@ -42,14 +42,14 @@
 
 ## Activity 3 — Worker and atomic job claiming
 
-- **Date:** TBD
-- **Code0 mode/capability used:** TBD
-- **Prompt/task actually submitted:** TBD
-- **What Code0/agent returned:** TBD
-- **What I independently checked:** TBD
-- **Tests/commands run and actual result:** TBD
-- **Final outcome:** TBD
-- **Evidence:** `docs/assets/TBD`
+- **Date:** 2026-12-16
+- **Code0 mode/capability used:** Antigravity P2 implementation session (VS Code Code0 extension still pending)
+- **Prompt/task actually submitted:** Implement P2 (`P2-T01`–`P2-T06`): handler/job schemas, job/event/dashboard REST APIs, allowlisted simulated handlers, atomic worker claiming, processor completion path, and vertical-slice tests.
+- **What Code0/agent returned:** Implemented `handlerSchemas.js` (`assertWithinPayloadLimit` before Zod field checks for `413`), `jobSchemas.js` (4-value `sort` allowlist + `INVALID_ID` middleware), `eventService.js`, `jobService.js`, `dashboardService.js`, `jobController.js`, `dashboardController.js`, `jobRoutes.js`, `dashboardRoutes.js`, `registry.js` + 3 handlers, `claimNextJob.js` (sequential per-tick claims + `session.withTransaction()` + `updatePipeline` `$ifNull` `startedAt` + `.select('+lockToken')`), `jobProcessor.js`, `workerLoop.js`, and P2 unit/integration tests.
+- **What I independently checked:** Ran `npm run lint`, `npm test`, `npm run test:integration`, `npm run build`, and a live two-process test (`server.js` + `npm run dev:worker`) creating a `GENERATE_REPORT` job and verifying `JOB_CREATED` -> `JOB_CLAIMED` -> `JOB_COMPLETED` transitions.
+- **Tests/commands run and actual result:** `npm run lint` PASS; `npm test` PASS (11 server unit + 1 client unit); `npm run test:integration` PASS (26 integration tests); `npm run build` PASS.
+- **Final outcome:** P2 vertical slice complete and verified across separate API and worker processes.
+- **Evidence:** `server/src/workers/claimNextJob.js`, `server/src/workers/jobProcessor.js`, `server/tests/integration/workerClaim.test.js`
 
 ## Activity 4 — Retry, DLQ, and lease recovery
 

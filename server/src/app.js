@@ -13,7 +13,9 @@ import { createRateLimiters } from './middleware/rateLimiters.js';
 import { requestId } from './middleware/requestId.js';
 import { createRequireSameOrigin } from './middleware/requireSameOrigin.js';
 import { createAuthRouter } from './routes/authRoutes.js';
+import { createDashboardRouter } from './routes/dashboardRoutes.js';
 import { createHealthRouter } from './routes/healthRoutes.js';
+import { createJobRouter } from './routes/jobRoutes.js';
 import { logger } from './utils/logger.js';
 
 const clientDistDir = path.resolve(import.meta.dirname, '../../../client/dist');
@@ -44,10 +46,15 @@ export function createApp({ env = getEnv(), isReady = isDatabaseReady } = {}) {
   app.use('/api', createRequireSameOrigin(env));
 
   const authenticate = createAuthenticate(env);
-  const { authLimiter } = createRateLimiters(env);
+  const { authLimiter, jobCreateLimiter } = createRateLimiters(env);
 
   app.use('/api/health', createHealthRouter({ isReady }));
   app.use('/api/auth', createAuthRouter({ env, authenticate, authLimiter }));
+  app.use(
+    '/api/jobs',
+    createJobRouter({ env, authenticate, jobCreateLimiter })
+  );
+  app.use('/api/dashboard', createDashboardRouter({ authenticate }));
   app.use('/api', notFound);
 
   if (env.NODE_ENV === 'production' && fs.existsSync(clientIndexPath)) {
