@@ -105,15 +105,15 @@ flowchart TD
 
 **Purpose:** Explain QueueLens's real MongoDB-backed queue mechanics honestly before sign-in, while letting already-authenticated visitors jump straight to `/dashboard`.
 
-**Layout:** Lazy-loaded route scoped to the `.ql-landing-paper` warm paper palette (`#FAF8F4` light / `#181715` warm dark charcoal) with a borderless floating header (`ThemeToggle compact`, `#how-it-works`, `#features`, `#topology`, `GitHub` link from `SITE_CONFIG`, `Sign in` / `Get started` or `Open dashboard` when authenticated); centered Newsreader serif Hero (`"Background jobs you can actually see."`) above a borderless tonal workbench (`Live simulation` / `POST /api/jobs`); borderless tonal `Execution mechanics` prose + `JobEvent` trace; open 2-column `Capabilities` ledger; tonal `System topology` strip; final centered CTA; minimal `<footer>`.
+**Layout:** Lazy-loaded route scoped to the `.ql-landing-paper` warm paper palette (`#FAF8F4` light / `#181715` warm dark charcoal) with a borderless floating header (`ThemeToggle compact`, `#how-it-works`, `#features`, `GitHub` link from `SITE_CONFIG`, `Sign in` / `Get started` or `Open dashboard` when authenticated); centered Newsreader serif Hero (`"Background jobs you can actually see."`) without simulation widgets or internal stack traces; borderless tonal `How it works` prose + `Lifecycle states at a glance`; open 2-column `Capabilities` grid; final centered CTA; minimal borderless `<footer>`.
 
 ### 5.1 Login page — `LoginPage`
 
 **Purpose:** Authenticate existing users.
 
-**Layout:** `AuthLayout` — centered card under `1024 px`; split layout `>= 1024 px` (form left, brand copy + `LifecycleSimulation` right), `ThemeToggle compact` and link back to `/` in the header.
+**Layout:** `AuthLayout` inherits the warm-paper `.ql-landing-paper` palette and `Newsreader Variable` serif headings — centered card under `1024 px`; borderless split layout `>= 1024 px` (form card left, warm-paper editorial overview + 3 lifecycle highlights right), `ThemeToggle compact` and link back to `/` in the header.
 
-**Components:** `AuthLayout`, `FormField`, `Input`, `Button`, `InlineAlert`, `LifecycleSimulation`.
+**Components:** `AuthLayout`, `FormField`, `Input`, `Button`, `InlineAlert`, `QueueLensMark`.
 
 **States:**
 
@@ -151,7 +151,7 @@ flowchart TD
 
 **Purpose:** Create an individual account.
 
-**Layout:** Same `AuthLayout` split shell as Login (`<1024 px` centered, `>=1024 px` split with `LifecycleSimulation`); fields Name, Email, Password, Confirm Password, show/hide toggle, and `aria-live` error alert.
+**Layout:** Same warm-paper `AuthLayout` split shell as Login (`<1024 px` centered, `>=1024 px` split with product highlights); fields Name, Email, Password, Confirm Password, show/hide toggle, and `aria-live` error alert.
 
 **States:** Empty, validation error, submitting, email-already-exists, success redirect.
 
@@ -453,8 +453,7 @@ Self-hosted Latin-subset variable fonts bundled by Vite (`font-display: swap`; z
 | `EmptyState` / `ErrorState` / `InlineAlert` | `title`, `description`/`message`, `action`/`onRetry` | Tokenized empty SVG card, persistent retryable error alert, and inline alerts. |
 | `Skeleton` / `ToastProvider` | `variant` (`card`, `row`, `table`, `panel`) | Tokenized shimmer placeholders and `aria-live="polite"` notifications. |
 | `AnimatedNumber` / `RelativeTime` / `RefetchIndicator` | `value`, `active` | Tweens only on actual count change, `<time title={absolute}>`, non-blocking poll pill. |
-| `LifecycleSimulation` | `compact?` | Client-side 3-frame queue demo (`Simulation` pill); pauses off-screen/hidden-tab and freezes on reduced motion. |
-| `LandingPage` / `AuthLayout` / `NotFoundPage` | Route | Lazy-loaded `/` overview with `Live simulation` / `POST /api/jobs` workbench, split auth console + tx preview, and `404` route. |
+| `LandingPage` / `AuthLayout` / `NotFoundPage` | Route | Lazy-loaded warm-paper `/` overview, split warm-paper auth shell, and styled `404` route. |
 | `UiKitchenSinkPage` (`/__ui`) | Dev-only (`import.meta.env.DEV`) | Showcases all UI primitives across themes; omitted from production bundles. |
 
 ## 8. Responsive breakpoints
@@ -542,9 +541,9 @@ All **35 semantic token pairs** (`140` checks across console Light/Dark and warm
 |---|---|---|---|---|
 | Baseline (`main` pre-UI) | `364.67 kB` (`109.64 kB` gzip) | `25.36 kB` (`5.69 kB` gzip) | Single bundle | System font only |
 | `UI-1`–`UI-3` (before route splitting) | `521.95 kB` (`161.13 kB` gzip) | `46.88 kB` (`9.14 kB` gzip) | `LandingPage`: `15.46 kB` (`4.40 kB` gzip) | `Inter` (`48.36 kB`, preloaded) + `JetBrains Mono` (`40.40 kB`) |
-| `UI-4` (route lazy-loading + warm-paper landing polish) | `417.16 kB` (`136.20 kB` gzip) | `52.35 kB` (`10.21 kB` gzip) | `LandingPage` `20.59 kB`, `DashboardPage` `25.66 kB`, `JobDetailsPage` `13.43 kB`, `CreateJobDialog` `15.23 kB`, `JobsPage` `6.86 kB`, `DLQPage` `6.20 kB`, `LoginPage` `3.30 kB`, `RegisterPage` `4.75 kB`, `NotFoundPage` `1.77 kB` | `Inter` (`48.36 kB`, preloaded) + `JetBrains Mono` (`40.40 kB`) + `Newsreader` (`58.08 kB`) |
+| `UI-4` (route lazy-loading + warm-paper landing/auth polish) | `417.05 kB` (`136.14 kB` gzip) | `51.20 kB` (`9.98 kB` gzip) | `LandingPage` `13.48 kB`, `DashboardPage` `25.62 kB`, `JobDetailsPage` `13.40 kB`, `CreateJobDialog` `15.22 kB`, `JobsPage` `6.82 kB`, `DLQPage` `6.16 kB`, `LoginPage` `3.32 kB`, `RegisterPage` `4.76 kB`, `NotFoundPage` `1.96 kB` | `Inter` (`48.36 kB`, preloaded) + `JetBrains Mono` (`40.40 kB`) + `Newsreader` (`58.08 kB`) |
 
-Main-chunk delta vs. pre-UI baseline after UI-4 route splitting: **`+52.49 kB` raw (`+26.56 kB` gzip)** including React Router lazy runtime + `motion` `LazyMotion`.
+Main-chunk delta vs. pre-UI baseline after UI-4 route splitting: **`+52.38 kB` raw (`+26.50 kB` gzip)** including React Router lazy runtime + `motion` `LazyMotion`.
 
 ### 14.3 Lighthouse Scores (Production Express `client/dist`, Lighthouse `13.8.0`)
 
@@ -556,7 +555,7 @@ Targets: Accessibility `>= 95`, Best Practices `>= 95`, Performance `>= 90` on l
 | `/` (`landing`) | Dark | 100 | 100 | 96 | `0.9 s` | `0.002` |
 | `/login` | Light | 100 | 100 | 96 | `0.9 s` | `0` |
 | `/login` | Dark | 100 | 100 | 96 | `0.9 s` | `0` |
-| `/dashboard` | Light | 100 | 100 | 100 | `0.9 s` | `0.046` |
-| `/dashboard` | Dark | 100 | 100 | 100 | `0.9 s` | `0.042` |
+| `/dashboard` | Light | 99 | 100 | 100 | `0.9 s` | `0` |
+| `/dashboard` | Dark | 99 | 100 | 100 | `0.9 s` | `0.046` |
 
 Note on `Best Practices = 96` on unauthenticated `/` and `/login`: `AuthProvider` probes `GET /api/auth/me` on boot and receives an expected HTTP `401`, which Chrome records in `errors-in-console`; once authenticated on `/dashboard`, Best Practices reaches `100`.

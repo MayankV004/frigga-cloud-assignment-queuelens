@@ -100,11 +100,11 @@ export function RegisterPage() {
     <AuthLayout>
       <div className="space-y-6">
         <div className="space-y-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
+          <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-[var(--text)]">
             Create account
           </h1>
           <p className="text-sm text-[var(--text-muted)]">
-            Create a local workspace account to enqueue and track jobs.
+            Create a workspace account to enqueue and track jobs.
           </p>
         </div>
 

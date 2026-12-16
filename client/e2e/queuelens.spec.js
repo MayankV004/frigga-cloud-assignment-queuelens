@@ -401,10 +401,12 @@ test.describe('QueueLens E2E suite (production build + API + worker)', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
 
-    await expect(page.getByText('step 3/3')).toBeVisible();
     await expect(
-      page.getByRole('button', { name: /Pause simulation/i })
-    ).toHaveCount(0);
+      page.getByRole('heading', {
+        name: 'Background jobs you can actually see.',
+      })
+    ).toBeVisible();
+    await expect(page.getByText('Simulation')).toHaveCount(0);
 
     const landingAnimations = await page.evaluate(
       () =>

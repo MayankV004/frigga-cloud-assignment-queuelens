@@ -32,7 +32,7 @@ describe('LandingPage & NotFoundPage', () => {
     vi.restoreAllMocks();
   });
 
-  it('shows Sign in / Get started and Simulation badge for unauthenticated visitors', async () => {
+  it('shows Sign in / Get started and omits simulation/tech-stack traces on landing', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: false,
       status: 401,
@@ -49,7 +49,8 @@ describe('LandingPage & NotFoundPage', () => {
         name: 'Background jobs you can actually see.',
       })
     ).toBeTruthy();
-    expect(screen.getByText('Simulation')).toBeTruthy();
+    expect(screen.queryByText('Simulation')).toBeNull();
+    expect(screen.queryByText(/MongoDB/i)).toBeNull();
     expect(screen.getAllByRole('link', { name: /Get started/i }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('link', { name: /Sign in/i }).length).toBeGreaterThan(0);
     expect(screen.getByText('Dead Letter Queue & manual retry')).toBeTruthy();

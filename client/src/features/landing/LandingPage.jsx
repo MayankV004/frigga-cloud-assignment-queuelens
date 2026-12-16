@@ -1,4 +1,3 @@
-import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { m, useReducedMotion } from 'motion/react';
 import {
@@ -12,7 +11,6 @@ import {
   RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
-import { LifecycleSimulation } from '../../components/marketing/LifecycleSimulation.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { QueueLensMark } from '../../components/ui/QueueLensMark.jsx';
 import { ThemeToggle } from '../../components/ui/ThemeToggle.jsx';
@@ -22,84 +20,76 @@ import { SITE_CONFIG } from '../../lib/siteConfig.js';
 
 const MotionDiv = m.div;
 
-const STATE_PIPELINE = [
-  { state: 'queued', event: 'JOB_CREATED', detail: 'Validated, priority 1-5, due runAt' },
-  { state: 'active', event: 'JOB_CLAIMED', detail: 'Replica-set tx + UUID lockToken' },
-  { state: 'retry', event: 'RETRY_SCHEDULED', detail: 'Capped exponential backoff delay' },
-  { state: 'completed', event: 'JOB_COMPLETED', detail: 'Result persisted, lock released' },
-  { state: 'dead', event: 'JOB_MOVED_TO_DLQ', detail: 'Max attempts hit, ready for Gen N+1' },
+const LIFECYCLE_STAGES = [
+  {
+    name: 'Queued',
+    summary: 'Waiting for priority ordering and scheduled execution window',
+  },
+  {
+    name: 'Active',
+    summary: 'Claimed exclusively by one worker with periodic lease renewal',
+  },
+  {
+    name: 'Retry scheduled',
+    summary: 'Transient failure paused with exponential backoff before next try',
+  },
+  {
+    name: 'Completed',
+    summary: 'Execution output recorded and worker lock released cleanly',
+  },
+  {
+    name: 'Dead Letter Queue',
+    summary: 'Attempts exhausted, failure preserved, ready for manual replay',
+  },
 ];
-
-const API_SAMPLE_PAYLOAD = `POST /api/jobs
-Idempotency-Key: report-q4-2026-12
-
-{
-  "name": "Quarterly Ops Digest",
-  "type": "GENERATE_REPORT",
-  "priority": 4,
-  "maxAttempts": 3,
-  "payload": { "reportName": "Q4 Ops", "failUntilAttempt": 1 }
-}`;
-
-const API_SAMPLE_RESPONSE = `201 Created
-{
-  "data": {
-    "job": {
-      "id": "6760c3a8f29e4c001a9b412e",
-      "status": "queued",
-      "generation": 0,
-      "attempts": 0
-    }
-  }
-}`;
 
 const FEATURES = [
   {
     title: 'Priority scheduling',
     description:
-      'Workers claim queued work ordered by priority (5 Critical to 1 Lowest), FIFO creation time, and due runAt.',
+      'Workers claim queued work ordered by priority from Critical to Lowest, creation order, and scheduled readiness.',
     Icon: Gauge,
   },
   {
-    title: 'Scheduled jobs (runAt)',
+    title: 'Scheduled execution',
     description:
-      'Defer execution to a future UTC timestamp so workers leave future-dated work queued until due.',
+      'Defer jobs to any future timestamp so delayed tasks remain safely queued until they are due to run.',
     Icon: Clock,
   },
   {
     title: 'Exponential backoff retries',
     description:
-      'Transient handler failures reschedule with deterministic capped exponential delay across 1-5 attempts.',
+      'Transient failures reschedule automatically with deterministic capped delays across configurable attempt limits.',
     Icon: RefreshCw,
   },
   {
-    title: 'Idempotency keys',
+    title: 'Idempotency protection',
     description:
-      'Per-user Idempotency-Key deduplication returns 200 on exact replays or 409 IDEMPOTENCY_CONFLICT on payload mismatch.',
+      'Optional idempotency keys deduplicate matching submissions cleanly and reject conflicting payload changes.',
     Icon: Fingerprint,
   },
   {
     title: 'Dead Letter Queue & manual retry',
     description:
-      'Exhausted jobs land in dead status with full event history and explicit confirmation before requeuing Generation N+1.',
+      'Exhausted jobs stay inspectable with full attempt history and explicit confirmation before launching a fresh generation.',
     Icon: AlertOctagon,
   },
   {
-    title: 'Lease recovery after crashes',
+    title: 'Crash lease recovery',
     description:
-      'Periodic worker heartbeats extend lockedUntil; a decoupled recovery pass reclaims expired active jobs.',
+      'Active workers renew leases while processing, and an automated recovery pass reclaims stalled jobs if a worker stops.',
     Icon: ShieldCheck,
   },
   {
-    title: 'Per-user isolation',
+    title: 'Workspace isolation',
     description:
-      'Every query filters by createdBy with HTTP-only JWT cookies, authVersion revocation, and same-origin enforcement.',
+      'Every queue, job detail view, and event timeline stays scoped strictly to your signed-in account.',
     Icon: Lock,
   },
   {
-    title: 'Prometheus metrics endpoint',
+    title: 'Queue telemetry',
     description:
-      'Worker process exposes bearer-protected /metrics with claim/handler histograms, retry/DLQ counters, and index-covered queue depth.',
+      'Track claim latency, processing duration, retries, lease recoveries, and queue depth across active workers.',
     Icon: Activity,
   },
 ];
@@ -126,24 +116,6 @@ export default function LandingPage() {
   useDocumentTitle('Background jobs you can actually see');
   const { user } = useCurrentUser();
   const isAuthed = Boolean(user);
-  const [heroTab, setHeroTab] = useState('simulation');
-  const tabPrefix = useId();
-  const simTabRef = useRef(null);
-  const contractTabRef = useRef(null);
-
-  const handleHeroTabKeyDown = (event) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
-      return;
-    }
-    event.preventDefault();
-    const next = heroTab === 'simulation' ? 'contract' : 'simulation';
-    setHeroTab(next);
-    if (next === 'simulation') {
-      simTabRef.current?.focus();
-    } else {
-      contractTabRef.current?.focus();
-    }
-  };
 
   return (
     <div className="ql-landing-paper min-h-[100dvh] flex flex-col bg-[var(--bg)] text-[var(--text)]">
@@ -173,19 +145,13 @@ export default function LandingPage() {
                 href="#how-it-works"
                 className="transition-colors hover:text-[var(--text)]"
               >
-                Mechanics
+                How it works
               </a>
               <a
                 href="#features"
                 className="transition-colors hover:text-[var(--text)]"
               >
                 Capabilities
-              </a>
-              <a
-                href="#topology"
-                className="transition-colors hover:text-[var(--text)]"
-              >
-                Topology
               </a>
               <a
                 href={SITE_CONFIG.githubUrl}
@@ -223,19 +189,15 @@ export default function LandingPage() {
 
       <main id="main-content" tabIndex={-1} className="flex-1">
         {/* Centered Editorial Hero */}
-        <section className="mx-auto max-w-3xl px-6 pt-12 pb-10 text-center sm:pt-20 sm:pb-12">
-          <p className="font-mono text-xs font-medium text-[var(--accent)]">
-            MongoDB rs0 / Express 5 / Node.js Worker
-          </p>
-          <h1 className="mt-4 font-serif text-4xl font-normal tracking-[-0.025em] leading-[1.08] text-[var(--text)] sm:text-[54px] lg:text-[60px]">
+        <section className="mx-auto max-w-3xl px-6 pt-16 pb-20 text-center sm:pt-24 sm:pb-28">
+          <h1 className="font-serif text-4xl font-normal tracking-[-0.025em] leading-[1.08] text-[var(--text)] sm:text-[56px] lg:text-[64px]">
             Background jobs you can actually see.
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[var(--text-muted)] sm:text-[17px]">
-            A MongoDB-backed job queue with atomic worker claims, exponential
-            backoff, crash lease recovery, and dead-letter replay.
+          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[var(--text-muted)] sm:text-[18px]">
+            {SITE_CONFIG.description}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             {isAuthed ? (
               <>
                 <Link to="/dashboard">
@@ -270,85 +232,6 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Borderless Centered Workbench */}
-        <section className="mx-auto max-w-4xl px-5 pb-20 sm:px-8 sm:pb-24">
-          <div className="mb-4 flex justify-center">
-            <div
-              role="tablist"
-              aria-label="Hero workbench mode"
-              onKeyDown={handleHeroTabKeyDown}
-              className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-raised)] p-1"
-            >
-              <button
-                ref={simTabRef}
-                id={`${tabPrefix}-tab-sim`}
-                type="button"
-                role="tab"
-                aria-selected={heroTab === 'simulation'}
-                aria-controls={`${tabPrefix}-panel-sim`}
-                tabIndex={heroTab === 'simulation' ? 0 : -1}
-                onClick={() => setHeroTab('simulation')}
-                className={`ql-press rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  heroTab === 'simulation'
-                    ? 'bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-sm)]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-                }`}
-              >
-                Live simulation
-              </button>
-              <button
-                ref={contractTabRef}
-                id={`${tabPrefix}-tab-contract`}
-                type="button"
-                role="tab"
-                aria-selected={heroTab === 'contract'}
-                aria-controls={`${tabPrefix}-panel-contract`}
-                tabIndex={heroTab === 'contract' ? 0 : -1}
-                onClick={() => setHeroTab('contract')}
-                className={`ql-press rounded-full px-3.5 py-1.5 font-mono text-xs font-medium transition-colors cursor-pointer ${
-                  heroTab === 'contract'
-                    ? 'bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-sm)]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-                }`}
-              >
-                POST /api/jobs
-              </button>
-            </div>
-          </div>
-
-          <div className="rounded-3xl bg-[var(--surface-raised)] p-3.5 sm:p-6">
-            {heroTab === 'simulation' ? (
-              <div
-                id={`${tabPrefix}-panel-sim`}
-                role="tabpanel"
-                aria-labelledby={`${tabPrefix}-tab-sim`}
-              >
-                <LifecycleSimulation borderless />
-              </div>
-            ) : (
-              <div
-                id={`${tabPrefix}-panel-contract`}
-                role="tabpanel"
-                aria-labelledby={`${tabPrefix}-tab-contract`}
-                className="overflow-hidden rounded-2xl bg-[#1a1917] text-[#f3f0ea]"
-              >
-                <div className="flex items-center justify-between bg-[#22201d] px-5 py-3 font-mono text-[11px] text-[#b8b3a8]">
-                  <span>Validated request &amp; idempotent response</span>
-                  <span className="text-[#34d399]">JSON / Zod</span>
-                </div>
-                <div className="grid grid-cols-1 gap-6 p-5 sm:grid-cols-2">
-                  <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-[#f3f0ea]">
-                    <code>{API_SAMPLE_PAYLOAD}</code>
-                  </pre>
-                  <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-[#a7f3d0]">
-                    <code>{API_SAMPLE_RESPONSE}</code>
-                  </pre>
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-
         {/* Borderless Warm Tonal Mechanics Spread */}
         <section
           id="how-it-works"
@@ -357,13 +240,13 @@ export default function LandingPage() {
           <div className="mx-auto max-w-5xl px-6 sm:px-8">
             <RevealBlock className="mx-auto max-w-2xl space-y-3 text-center">
               <p className="text-xs font-medium text-[var(--accent)]">
-                Execution mechanics
+                How it works
               </p>
               <h2 className="font-serif text-3xl font-normal tracking-[-0.02em] text-[var(--text)] sm:text-4xl">
-                Predictable at-least-once job execution
+                Predictable execution from enqueue to replay
               </h2>
               <p className="text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
-                Every state transition commits alongside an immutable JobEvent inside MongoDB transactions.
+                Every transition is recorded in a chronological event log so you never have to guess why a background job retried or stalled.
               </p>
             </RevealBlock>
 
@@ -374,25 +257,25 @@ export default function LandingPage() {
                     Validate and deduplicate on enqueue
                   </h3>
                   <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-                    Express validates job payloads with Zod, indexes priority 1-5 plus scheduled runAt timestamps, and hashes Idempotency-Key payloads to return 200 on replay or 409 IDEMPOTENCY_CONFLICT on mismatch.
+                    Incoming tasks are checked against strict schemas before entering the queue, ordered by priority and scheduled time, and protected against duplicate submissions with idempotency keys.
                   </p>
                 </RevealBlock>
 
                 <RevealBlock delay={0.07} className="space-y-2">
                   <h3 className="font-serif text-xl font-normal text-[var(--text)]">
-                    Capped exponential backoff retries
+                    Recover stalled work without manual intervention
                   </h3>
                   <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-                    Transient worker failures advance attempt counts and schedule future retries with deterministic capped backoff across 1-5 attempts instead of hammering downstreams.
+                    Only one worker can claim a due job at a time. Active workers extend their lease as they run, and expired leases are automatically reclaimed if a process stops unexpectedly.
                   </p>
                 </RevealBlock>
 
                 <RevealBlock delay={0.11} className="space-y-2">
                   <h3 className="font-serif text-xl font-normal text-[var(--text)]">
-                    Dead-letter inspection and Generation N+1 replay
+                    Inspect failures and replay safely
                   </h3>
                   <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-                    Exhausted jobs transition cleanly to dead with lastError intact. Operators inspect the full JobEvent timeline and confirm replay to reset transient failure flags and launch Generation N+1.
+                    Transient errors back off exponentially instead of flooding retries. Jobs that exhaust all attempts land in the Dead Letter Queue with their error preserved for explicit replay.
                   </p>
                 </RevealBlock>
               </div>
@@ -401,30 +284,25 @@ export default function LandingPage() {
                 <div className="rounded-2xl bg-[var(--surface)] p-6 shadow-[var(--shadow-sm)] sm:p-7">
                   <div className="space-y-1.5 pb-5">
                     <h3 className="font-serif text-xl font-normal text-[var(--text)]">
-                      Atomic claim &amp; crash lease recovery
+                      Lifecycle states at a glance
                     </h3>
                     <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-                      A decoupled Node worker claims one due job per replica-set transaction, writing a UUID lockToken while periodic heartbeats extend lockedUntil.
+                      Every job follows a transparent state path from initial submission through completion or dead-letter inspection.
                     </p>
                   </div>
 
                   <div className="space-y-2">
-                    {STATE_PIPELINE.map((row) => (
+                    {LIFECYCLE_STAGES.map((stage) => (
                       <div
-                        key={row.event}
-                        className="flex items-center justify-between gap-3 rounded-xl bg-[var(--bg)] px-4 py-3 text-xs"
+                        key={stage.name}
+                        className="rounded-xl bg-[var(--bg)] px-4 py-3"
                       >
-                        <div className="min-w-0">
-                          <span className="font-mono font-medium text-[var(--text)]">
-                            {row.event}
-                          </span>
-                          <p className="truncate text-[11px] text-[var(--text-muted)]">
-                            {row.detail}
-                          </p>
-                        </div>
-                        <span className="shrink-0 font-mono text-[11px] font-medium text-[var(--accent)]">
-                          {row.state}
-                        </span>
+                        <p className="text-xs font-semibold text-[var(--text)]">
+                          {stage.name}
+                        </p>
+                        <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                          {stage.summary}
+                        </p>
                       </div>
                     ))}
                   </div>
@@ -444,7 +322,7 @@ export default function LandingPage() {
               Built around inspectable queue mechanics
             </h2>
             <p className="text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
-              Every item maps directly to code running in the Express API, MongoDB replica set, and isolated worker process.
+              Everything you need to enqueue background work, monitor active execution, and resolve dead letters calmly.
             </p>
           </RevealBlock>
 
@@ -471,112 +349,13 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Borderless Process Topology */}
-        <section id="topology" className="mx-auto max-w-5xl px-5 pb-20 sm:px-8">
-          <RevealBlock className="rounded-3xl bg-[var(--surface-raised)] p-7 sm:p-11">
-            <div className="space-y-2 text-center sm:text-left">
-              <p className="text-xs font-medium text-[var(--accent)]">
-                System topology
-              </p>
-              <h2 className="font-serif text-2xl font-normal tracking-[-0.02em] text-[var(--text)] sm:text-3xl">
-                Decoupled API and worker processes over MongoDB rs0
-              </h2>
-            </div>
-
-            <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-7 md:items-center">
-              <div className="rounded-2xl bg-[var(--surface)] px-4 py-4 text-center shadow-[var(--shadow-sm)] md:col-span-2">
-                <p className="font-mono text-xs font-medium text-[var(--text)]">
-                  React Client
-                </p>
-                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                  TanStack Query polling &amp; cookie auth
-                </p>
-              </div>
-
-              <div className="flex justify-center text-[var(--text-subtle)]">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  className="h-4 w-4 rotate-90 md:rotate-0"
-                >
-                  <path
-                    d="M5 12h14m-4-4 4 4-4 4"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-
-              <div className="rounded-2xl bg-[var(--surface)] px-4 py-4 text-center shadow-[var(--shadow-sm)]">
-                <p className="font-mono text-xs font-medium text-[var(--text)]">
-                  Express API
-                </p>
-                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                  Zod, JWT &amp; /api/jobs
-                </p>
-              </div>
-
-              <div className="flex justify-center text-[var(--text-subtle)]">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  className="h-4 w-4 rotate-90 md:rotate-0"
-                >
-                  <path
-                    d="M5 12h14m-4-4 4 4-4 4"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-
-              <div className="rounded-2xl bg-[var(--surface)] px-4 py-4 text-center shadow-[var(--shadow-sm)] md:col-span-2">
-                <p className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text)]">
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-[var(--status-active-border)]"
-                  />
-                  <span>MongoDB rs0</span>
-                </p>
-                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                  users, jobs, jobevents
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-col items-center justify-end gap-3 md:flex-row">
-              <span className="font-mono text-[11px] text-[var(--text-subtle)]">
-                ↑ Atomic claim, heartbeat &amp; lease recovery
-              </span>
-              <div className="w-full rounded-2xl bg-[var(--surface)] px-5 py-3 text-center shadow-[var(--shadow-sm)] md:w-auto">
-                <p className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text)]">
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"
-                  />
-                  <span>Node.js Worker Process</span>
-                </p>
-                <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                  Allowlisted handlers, internal :9101 /metrics
-                </p>
-              </div>
-            </div>
-          </RevealBlock>
-        </section>
-
         {/* Final Centered CTA */}
         <section className="mx-auto max-w-2xl px-6 pb-20 pt-4 text-center">
           <h2 className="font-serif text-3xl font-normal tracking-[-0.02em] text-[var(--text)] sm:text-4xl">
             Inspect every attempt from queue to completion.
           </h2>
           <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[var(--text-muted)]">
-            Create an account locally or sign in to submit simulated jobs.
+            Create an account or sign in to submit jobs and follow their execution live.
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             {isAuthed ? (
@@ -601,13 +380,11 @@ export default function LandingPage() {
       </main>
 
       <footer className="mx-auto flex w-full max-w-5xl flex-col items-center justify-between gap-3 px-6 py-10 text-xs text-[var(--text-muted)] sm:flex-row sm:px-8">
-        <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="flex items-center gap-2">
           <QueueLensMark className="h-4 w-4 text-[var(--text)]" />
           <span className="font-semibold text-[var(--text)]">
             {SITE_CONFIG.name}
           </span>
-          <span aria-hidden="true">-</span>
-          <span className="font-mono">{SITE_CONFIG.stackSummary}</span>
         </div>
         <a
           href={SITE_CONFIG.githubUrl}

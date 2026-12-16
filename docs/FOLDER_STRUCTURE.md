@@ -31,8 +31,6 @@ queuelens/
 │   │   │   │   ├── AppShell.jsx           # Authenticated shell
 │   │   │   │   ├── Sidebar.jsx            # Main navigation
 │   │   │   │   └── Topbar.jsx             # Page header/account menu
-│   │   │   ├── marketing/
-│   │   │   │   └── LifecycleSimulation.jsx # Client-side hero & auth simulation board
 │   │   │   ├── jobs/
 │   │   │   │   ├── AttemptsIndicator.jsx   # Attempt progress and retry generation display
 │   │   │   │   ├── JobStatusBadge.jsx     # queued/active/completed/dead label
