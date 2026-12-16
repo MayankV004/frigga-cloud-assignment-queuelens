@@ -2,30 +2,60 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from '../components/layout/AppShell.jsx';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
-import { LoginPage } from '../features/auth/LoginPage.jsx';
-import { RegisterPage } from '../features/auth/RegisterPage.jsx';
-import { DashboardPage } from '../features/dashboard/DashboardPage.jsx';
-import { DLQPage } from '../features/jobs/DLQPage.jsx';
-import { JobDetailsPage } from '../features/jobs/JobDetailsPage.jsx';
-import { JobsPage } from '../features/jobs/JobsPage.jsx';
-import { NotFoundPage } from '../features/not-found/NotFoundPage.jsx';
 import { useCurrentUser } from '../hooks/useCurrentUser.js';
 
 const LandingPage = lazy(() => import('../features/landing/LandingPage.jsx'));
+const LoginPage = lazy(() =>
+  import('../features/auth/LoginPage.jsx').then((m) => ({
+    default: m.LoginPage,
+  }))
+);
+const RegisterPage = lazy(() =>
+  import('../features/auth/RegisterPage.jsx').then((m) => ({
+    default: m.RegisterPage,
+  }))
+);
+const DashboardPage = lazy(() =>
+  import('../features/dashboard/DashboardPage.jsx').then((m) => ({
+    default: m.DashboardPage,
+  }))
+);
+const JobsPage = lazy(() =>
+  import('../features/jobs/JobsPage.jsx').then((m) => ({
+    default: m.JobsPage,
+  }))
+);
+const JobDetailsPage = lazy(() =>
+  import('../features/jobs/JobDetailsPage.jsx').then((m) => ({
+    default: m.JobDetailsPage,
+  }))
+);
+const DLQPage = lazy(() =>
+  import('../features/jobs/DLQPage.jsx').then((m) => ({ default: m.DLQPage }))
+);
+const NotFoundPage = lazy(() =>
+  import('../features/not-found/NotFoundPage.jsx').then((m) => ({
+    default: m.NotFoundPage,
+  }))
+);
 
 const UiKitchenSinkPage = import.meta.env.DEV
   ? lazy(() => import('../features/dev/UiKitchenSinkPage.jsx'))
   : null;
 
+function RouteFallback() {
+  return (
+    <div className="min-h-screen bg-[var(--bg)] p-6">
+      <Skeleton variant="row" count={4} />
+    </div>
+  );
+}
+
 function ProtectedRoute({ children }) {
   const { user, isLoading } = useCurrentUser();
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-[var(--bg)] p-6">
-        <Skeleton variant="row" count={4} />
-      </div>
-    );
+    return <RouteFallback />;
   }
 
   if (!user) {
@@ -51,70 +81,46 @@ function PublicOnlyRoute({ children }) {
 
 export function AppRoutes() {
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <Suspense
-            fallback={
-              <div className="min-h-screen bg-[var(--bg)] p-6">
-                <Skeleton variant="panel" />
-              </div>
-            }
-          >
-            <LandingPage />
-          </Suspense>
-        }
-      />
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
 
-      {UiKitchenSinkPage && (
+        {UiKitchenSinkPage && (
+          <Route path="/__ui" element={<UiKitchenSinkPage />} />
+        )}
+
         <Route
-          path="/__ui"
+          path="/login"
           element={
-            <Suspense
-              fallback={
-                <div className="min-h-screen bg-[var(--bg)] p-6">
-                  <Skeleton variant="row" count={4} />
-                </div>
-              }
-            >
-              <UiKitchenSinkPage />
-            </Suspense>
+            <PublicOnlyRoute>
+              <LoginPage />
+            </PublicOnlyRoute>
           }
         />
-      )}
+        <Route
+          path="/register"
+          element={
+            <PublicOnlyRoute>
+              <RegisterPage />
+            </PublicOnlyRoute>
+          }
+        />
 
-      <Route
-        path="/login"
-        element={
-          <PublicOnlyRoute>
-            <LoginPage />
-          </PublicOnlyRoute>
-        }
-      />
-      <Route
-        path="/register"
-        element={
-          <PublicOnlyRoute>
-            <RegisterPage />
-          </PublicOnlyRoute>
-        }
-      />
+        <Route
+          element={
+            <ProtectedRoute>
+              <AppShell />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/jobs" element={<JobsPage />} />
+          <Route path="/jobs/:jobId" element={<JobDetailsPage />} />
+          <Route path="/dead-letters" element={<DLQPage />} />
+        </Route>
 
-      <Route
-        element={
-          <ProtectedRoute>
-            <AppShell />
-          </ProtectedRoute>
-        }
-      >
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/jobs" element={<JobsPage />} />
-        <Route path="/jobs/:jobId" element={<JobDetailsPage />} />
-        <Route path="/dead-letters" element={<DLQPage />} />
-      </Route>
-
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
   );
 }

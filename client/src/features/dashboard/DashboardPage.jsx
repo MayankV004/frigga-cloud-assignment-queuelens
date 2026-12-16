@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { m } from 'motion/react';
+import { m, useReducedMotion } from 'motion/react';
 import { ArrowRight, Plus } from 'lucide-react';
 import { JobTable } from '../../components/jobs/JobTable.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -42,6 +42,7 @@ const STAT_ITEM_VARIANTS = {
 export function DashboardPage() {
   useDocumentTitle('Dashboard');
   const navigate = useNavigate();
+  const shouldReduceMotion = useReducedMotion();
   const [createOpen, setCreateOpen] = useState(false);
 
   const statsQuery = useQuery({
@@ -99,7 +100,7 @@ export function DashboardPage() {
           <div className="space-y-3">
             <MotionDiv
               variants={STAT_GRID_VARIANTS}
-              initial="hidden"
+              initial={shouldReduceMotion ? false : 'hidden'}
               animate="visible"
               className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
             >

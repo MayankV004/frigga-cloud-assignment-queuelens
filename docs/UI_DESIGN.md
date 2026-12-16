@@ -486,7 +486,7 @@ Never make a page wider than the viewport because of a JSON payload or error mes
 
 ## 10. Theme switching & multi-mode rules
 
-- **Default mode (`system`):** `client/index.html` runs a small blocking inline script inside `<head>` before first paint to read `localStorage['ql-theme']` inside `try/catch`, fall back to `prefers-color-scheme`, and set `data-theme="light|dark"`, `data-theme-mode`, `style.colorScheme`, and `<meta name="color-scheme">` on `<html>` (zero FOUC).
+- **Default mode (`system`):** `client/index.html` loads a synchronous, non-deferred, same-origin script (`/theme-init.js` from `client/public/theme-init.js`) inside `<head>` before first paint—compatible with Helmet's strict `script-src 'self'` CSP—to read `localStorage['ql-theme']` inside `try/catch`, fall back to `prefers-color-scheme`, and set `data-theme="light|dark"`, `data-theme-mode`, `style.colorScheme`, and `<meta name="color-scheme">` on `<html>` (zero FOUC).
 - While `mode === 'system'`, `ThemeProvider` listens to `matchMedia('(prefers-color-scheme: dark)')` `change` events and cross-tab `storage` events.
 - User toggles apply `data-theme-switching="true"` for `150 ms` on background/border/color properties only (never on first paint or under `prefers-reduced-motion: reduce`).
 - Never use CSS `invert()`/filter hacks; style scrollbars (`scrollbar-color`), form controls (`color-scheme`), text `::selection`, and `:-webkit-autofill` explicitly for both themes.
@@ -520,3 +520,41 @@ Never make a page wider than the viewport because of a JSON payload or error mes
 1. Create the feature page component under `client/src/features/<area>/<PageName>.jsx`, call `useDocumentTitle('<Title>')`, and consume semantic tokens only.
 2. Register the `<Route>` in `client/src/app/routes.jsx` (wrapping authenticated views in `<ProtectedRoute><AppShell /></ProtectedRoute>`, or lazy-loading public heavy routes) and add its header title mapping to `ROUTE_TITLES` in `client/src/components/layout/AppShell.jsx`.
 3. Wrap shared primitives (`PageHeader`, `Panel`, `TableContainer`, `EmptyState`, `ErrorState`, `Skeleton`) rather than inventing new card/button styles.
+
+## 14. Audit, contrast, bundle & Lighthouse report (`UI-4`)
+
+### 14.1 WCAG Contrast Audit (`npm run audit:contrast -w client`)
+
+All **35 semantic token pairs** (`70` checks across Light and Dark modes) pass (`4.5:1` minimum for text pairs, `3.0:1` minimum for focus rings, input borders, and status borders). Key pairs:
+
+- Primary text (`--text` on `--surface`): `18.08:1` Light / `16.67:1` Dark
+- Muted text (`--text-muted` on `--surface`): `6.38:1` Light / `8.90:1` Dark
+- Accent button (`--accent-contrast` on `--accent`): `6.70:1` Light / `7.43:1` Dark
+- Focus ring (`--focus-ring` on `--surface`): `6.70:1` Light / `10.13:1` Dark
+- Strong border (`--border-strong` on `--surface`): `4.35:1` Light / `4.26:1` Dark
+- Status pairs (`--status-{queued,active,completed,dead}-fg` on `bg`): `>= 6.68:1` Light / `>= 8.88:1` Dark
+
+### 14.2 Bundle report (`npm run build -w client`)
+
+| Phase | Main JS chunk | CSS | Split Landing / Route Chunks | Self-hosted Fonts |
+|---|---|---|---|---|
+| Baseline (`main` pre-UI) | `364.67 kB` (`109.64 kB` gzip) | `25.36 kB` (`5.69 kB` gzip) | Single bundle | System font only |
+| `UI-1`–`UI-3` (before route splitting) | `521.95 kB` (`161.13 kB` gzip) | `46.88 kB` (`9.14 kB` gzip) | `LandingPage`: `15.46 kB` (`4.40 kB` gzip) | `Inter` (`48.36 kB`, preloaded) + `JetBrains Mono` (`40.40 kB`) |
+| `UI-4` (route lazy-loading across pages) | `417.26 kB` (`136.13 kB` gzip) | `47.02 kB` (`9.14 kB` gzip) | `LandingPage` `15.70 kB`, `DashboardPage` `25.74 kB`, `JobDetailsPage` `13.74 kB`, `CreateJobDialog` `14.74 kB`, `JobsPage` `6.96 kB`, `DLQPage` `6.12 kB`, `LoginPage` `3.16 kB`, `RegisterPage` `4.62 kB`, `NotFoundPage` `2.07 kB` | Same Latin `.woff2` pair |
+
+Main-chunk delta vs. pre-UI baseline after UI-4 route splitting: **`+52.59 kB` raw (`+26.49 kB` gzip)** including React Router lazy runtime + `motion` `LazyMotion`.
+
+### 14.3 Lighthouse Scores (Production Express `client/dist`, Lighthouse `13.8.0`)
+
+Targets: Accessibility `>= 95`, Best Practices `>= 95`, Performance `>= 90` on landing.
+
+| Route | Theme | Performance | Accessibility | Best Practices | LCP | CLS |
+|---|---|---:|---:|---:|---:|---:|
+| `/` (`landing`) | Light | 99 | 100 | 96 | `1.0 s` | `0` |
+| `/` (`landing`) | Dark | 100 | 100 | 96 | `0.9 s` | `0` |
+| `/login` | Light | 100 | 100 | 96 | `0.9 s` | `0` |
+| `/login` | Dark | 100 | 100 | 96 | `0.9 s` | `0` |
+| `/dashboard` | Light | 99 | 100 | 100 | `0.9 s` | `0.022` |
+| `/dashboard` | Dark | 99 | 100 | 100 | `0.9 s` | `0` |
+
+Note on `Best Practices = 96` on unauthenticated `/` and `/login`: `AuthProvider` probes `GET /api/auth/me` on boot and receives an expected HTTP `401`, which Chrome records in `errors-in-console`; once authenticated on `/dashboard`, Best Practices reaches `100`.

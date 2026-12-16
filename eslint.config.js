@@ -9,12 +9,13 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ['server/**/*.js', 'eslint.config.js', 'client/e2e/**/*.js', 'client/playwright.config.js'],
+    files: ['server/**/*.js', 'eslint.config.js', 'client/e2e/**/*.js', 'client/playwright.config.js', 'client/scripts/**/*.{js,mjs}'],
     languageOptions: {
       ecmaVersion: 2026,
       sourceType: 'module',
       globals: {
         ...globals.node,
+        ...globals.browser,
       },
     },
     rules: {
@@ -22,7 +23,17 @@ export default [
     },
   },
   {
-    files: ['client/**/*.{js,jsx}'],
+    files: ['client/public/theme-init.js'],
+    languageOptions: {
+      ecmaVersion: 2020,
+      sourceType: 'script',
+      globals: {
+        ...globals.browser,
+      },
+    },
+  },
+  {
+    files: ['client/src/**/*.{js,jsx}'],
     languageOptions: {
       ecmaVersion: 2026,
       sourceType: 'module',

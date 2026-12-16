@@ -1,4 +1,4 @@
-import { m } from 'motion/react';
+import { m, useReducedMotion } from 'motion/react';
 import { Panel } from '../ui/Panel.jsx';
 import { RelativeTime } from '../ui/RelativeTime.jsx';
 import { JobStatusBadge } from './JobStatusBadge.jsx';
@@ -8,12 +8,17 @@ import { PriorityBadge } from './PriorityBadge.jsx';
 const MotionArticle = m.article;
 
 export function JobCard({ job, onSelect }) {
+  const shouldReduceMotion = useReducedMotion();
   return (
     <MotionArticle
-      initial={{ opacity: 0, y: -4 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+      exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+      transition={
+        shouldReduceMotion
+          ? { duration: 0 }
+          : { duration: 0.16, ease: [0.22, 1, 0.36, 1] }
+      }
     >
       <Panel padding="sm" className="space-y-3">
         <div className="flex items-start justify-between gap-2.5">

@@ -16,7 +16,11 @@ queuelens/
 │   │   └── queuelens.spec.js              # Playwright E2E tests (Smoke-01/02, auth expiry, dialog, 360px)
 │   ├── playwright.config.js               # Playwright config spawning API + worker over client/dist
 │   ├── public/
-│   │   └── favicon.svg                    # Application favicon
+│   │   ├── favicon.svg                    # Application favicon
+│   │   └── theme-init.js                  # CSP-safe synchronous blocking pre-paint theme script
+│   ├── scripts/
+│   │   ├── captureScreenshots.mjs         # Automated Light/Dark x 360/1440 screenshot & overflow audit
+│   │   └── verifyContrast.mjs             # Automated WCAG AA contrast check across tokens.css
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── App.jsx                    # Root providers and app composition
@@ -199,7 +203,9 @@ queuelens/
 ├── docs/
 │   ├── README.md                            # Documentation index
 │   ├── code0-development-log.md              # Actual Code0 prompt/use/verification evidence
-│   ├── assets/                               # Real app screenshots and demo MP4 used by README
+│   ├── assets/                               # Historical P6 MVP screenshots and demo MP4
+│   ├── ui/
+│   │   └── screenshots/                      # UI-4 Light/Dark x 360px/1440px screenshots across all screens
 │   ├── explain/                              # Post-MVP architecture explain-back notes
 │   │   ├── L-004-retention-archiving.md
 │   │   ├── L-007-prometheus-metrics.md

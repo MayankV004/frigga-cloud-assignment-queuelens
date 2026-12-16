@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
-import { m } from 'motion/react';
+import { m, useReducedMotion } from 'motion/react';
 import { useCurrentUser } from '../../hooks/useCurrentUser.js';
 import { ROUTE_TRANSITION } from '../../lib/motion.js';
 import { Sidebar } from './Sidebar.jsx';
@@ -34,6 +34,7 @@ export function AppShell() {
   const { user, logout, isLoggingOut } = useCurrentUser();
   const location = useLocation();
   const navigate = useNavigate();
+  const shouldReduceMotion = useReducedMotion();
 
   const currentSection =
     ROUTE_TITLES.find((item) => location.pathname.startsWith(item.prefix))
@@ -89,9 +90,9 @@ export function AppShell() {
         >
           <MotionDiv
             key={location.pathname}
-            initial={{ opacity: 0, y: 6 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={ROUTE_TRANSITION}
+            transition={shouldReduceMotion ? { duration: 0 } : ROUTE_TRANSITION}
           >
             <Outlet />
           </MotionDiv>

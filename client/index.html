@@ -17,41 +17,7 @@
       content="MongoDB-backed job processing console with atomic worker claims, backoff retries, lease recovery, and dead-letter replay."
     />
     <meta property="og:type" content="website" />
-    <script>
-      (function () {
-        var mode = 'system';
-        try {
-          var saved = localStorage.getItem('ql-theme');
-          if (saved === 'light' || saved === 'dark' || saved === 'system') {
-            mode = saved;
-          }
-        } catch (e) {}
-        var prefersDark = false;
-        try {
-          prefersDark = Boolean(
-            window.matchMedia &&
-              window.matchMedia('(prefers-color-scheme: dark)').matches
-          );
-        } catch (e) {}
-        var resolved =
-          mode === 'light' || mode === 'dark'
-            ? mode
-            : prefersDark
-              ? 'dark'
-              : 'light';
-        var root = document.documentElement;
-        root.dataset.theme = resolved;
-        root.dataset.themeMode = mode;
-        root.style.colorScheme = resolved;
-        var meta = document.querySelector('meta[name="color-scheme"]');
-        if (meta) {
-          meta.setAttribute(
-            'content',
-            mode === 'system' ? 'light dark' : mode
-          );
-        }
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>QueueLens — Background jobs you can actually see</title>
   </head>

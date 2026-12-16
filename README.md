@@ -30,7 +30,7 @@ Separate Worker Process (server/src/workers/worker.js)
 - **At-least-once execution:** Workers claim jobs via a transaction-guarded atomic transition (`queued` → `active`) with a unique `lockToken` and `lockedUntil` lease. Stale lock tokens cannot commit completions, failures, or heartbeats.
 - **Per-user ownership & idempotency:** Every job and event query enforces `createdBy: req.user.id`. `Idempotency-Key` headers store a canonical `requestFingerprint` (excluding defaulted `runAt`), returning `200` on exact replay or `409 IDEMPOTENCY_CONFLICT` on parameter mismatch.
 - **Manual DLQ retry:** Empty-body `POST /api/jobs/:jobId/retry` increments `retryGeneration`, resets `attemptsMade` to `0`, resets `payload.failUntilAttempt` to `0` if present, clears transient error/lock/result fields, and preserves prior execution events.
-- **Public landing & UI overhaul (`UI-1`–`UI-3`):** Lazy-loaded `/` overview page with a client-side `Simulation` lifecycle board, split auth pages (`/login`, `/register`), styled `404` route, 3-state `System` / `Light` / `Dark` theme engine (non-flashing head script + `ThemeToggle`), self-hosted Latin variable fonts (`Inter Variable`, `JetBrains Mono Variable`), `LazyMotion` polling-safe motion, collapsible desktop icon rail / accessible mobile drawer, and dev-only `/__ui` primitive gallery. (Contrast/Lighthouse audit and multi-theme screenshot capture follow in UI-4.)
+- **Public landing & UI overhaul (`UI-1`–`UI-4`):** Lazy-loaded `/` overview page with a client-side `Simulation` lifecycle board, split auth pages (`/login`, `/register`), styled `404` route, 3-state `System` / `Light` / `Dark` theme engine (CSP-safe blocking `/theme-init.js` + `ThemeToggle`), self-hosted Latin variable fonts (`Inter Variable`, `JetBrains Mono Variable`), `LazyMotion` polling-safe motion, collapsible desktop icon rail / accessible mobile drawer, dev-only `/__ui` primitive gallery, WCAG contrast script (`npm run audit:contrast -w client`), Lighthouse audit (`>= 96` Best Practices, `100` Accessibility, `>= 99` Performance), and multi-theme screenshots.
 
 ---
 
@@ -116,17 +116,19 @@ NODE_ENV=production npm run worker -w server
 
 ## Verification & UI walkthrough
 
-Screenshots and a local live-demo recording captured against the production server + worker (`http://localhost:5000`) are stored in [`docs/assets/`](./docs/assets/):
+Multi-theme (`light` / `dark`) and multi-viewport (`360 px` / `1440 px`) screenshots captured against the redesigned production build (`docs/ui/screenshots/`) and the local live-demo recording (`docs/assets/`):
 
-- [`docs/assets/dashboard.png`](./docs/assets/dashboard.png) — Queue overview KPI cards and recent jobs
-- [`docs/assets/jobs.png`](./docs/assets/jobs.png) — Filtered jobs table and sort controls
-- [`docs/assets/create-job-dialog.png`](./docs/assets/create-job-dialog.png) — Native `<dialog>` job creation modal
-- [`docs/assets/job-details.png`](./docs/assets/job-details.png) — Completed job detail view, simulated output, and `JobEvent` timeline
-- [`docs/assets/dlq.png`](./docs/assets/dlq.png) — Dead Letter Queue inspection and manual retry trigger
-- [`docs/assets/mobile-dashboard.png`](./docs/assets/mobile-dashboard.png) — `360 px` responsive layout check
-- [`docs/assets/queuelens-local-demo.mp4`](./docs/assets/queuelens-local-demo.mp4) — End-to-end local walkthrough recording
+| Screen | Light (`1440 px`) | Dark (`1440 px`) | Mobile (`360 px`) |
+|---|---|---|---|
+| Public Landing (`/`) | [landing-light-1440](./docs/ui/screenshots/landing-light-1440.png) | [landing-dark-1440](./docs/ui/screenshots/landing-dark-1440.png) | [light](./docs/ui/screenshots/landing-light-360.png) · [dark](./docs/ui/screenshots/landing-dark-360.png) |
+| Sign In (`/login`) | [login-light-1440](./docs/ui/screenshots/login-light-1440.png) | [login-dark-1440](./docs/ui/screenshots/login-dark-1440.png) | [light](./docs/ui/screenshots/login-light-360.png) · [dark](./docs/ui/screenshots/login-dark-360.png) |
+| Dashboard (`/dashboard`) | [dashboard-light-1440](./docs/ui/screenshots/dashboard-light-1440.png) | [dashboard-dark-1440](./docs/ui/screenshots/dashboard-dark-1440.png) | [light](./docs/ui/screenshots/dashboard-light-360.png) · [dark](./docs/ui/screenshots/dashboard-dark-360.png) |
+| Jobs (`/jobs`) | [jobs-light-1440](./docs/ui/screenshots/jobs-light-1440.png) | [jobs-dark-1440](./docs/ui/screenshots/jobs-dark-1440.png) | [light](./docs/ui/screenshots/jobs-light-360.png) · [dark](./docs/ui/screenshots/jobs-dark-360.png) |
+| Job Details (`/jobs/:jobId`) | [job-details-light-1440](./docs/ui/screenshots/job-details-light-1440.png) | [job-details-dark-1440](./docs/ui/screenshots/job-details-dark-1440.png) | [light](./docs/ui/screenshots/job-details-light-360.png) · [dark](./docs/ui/screenshots/job-details-dark-360.png) |
+| Dead Letter Queue (`/dead-letters`) | [dlq-light-1440](./docs/ui/screenshots/dlq-light-1440.png) | [dlq-dark-1440](./docs/ui/screenshots/dlq-dark-1440.png) | [light](./docs/ui/screenshots/dlq-light-360.png) · [dark](./docs/ui/screenshots/dlq-dark-360.png) |
 
-Full test counts, security check outcomes, 1,000-job benchmark measurements, MongoDB `explain("executionStats")` results, and GitHub Actions CI verification on `main` (`lint`, unit, integration, build, and Playwright E2E) are documented in [`docs/TESTING_AND_QA.md`](./docs/TESTING_AND_QA.md).
+- End-to-end local walkthrough recording: [`docs/assets/queuelens-local-demo.mp4`](./docs/assets/queuelens-local-demo.mp4)
+- Contrast audit (`npm run audit:contrast -w client`), Lighthouse audit (`99–100` Performance, `100` Accessibility, `96–100` Best Practices), and bundle deltas are recorded in [`docs/UI_DESIGN.md`](./docs/UI_DESIGN.md) §14; backend/integration benchmarks and CI verification remain in [`docs/TESTING_AND_QA.md`](./docs/TESTING_AND_QA.md).
 
 ---
 

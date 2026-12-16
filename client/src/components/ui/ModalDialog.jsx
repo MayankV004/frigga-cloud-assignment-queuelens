@@ -47,12 +47,12 @@ export function ModalDialog({
       className={`ql-dialog m-auto w-[calc(100%-1.5rem)] ${maxWidthClass} rounded-[var(--radius-xl)] p-0`}
     >
       <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] px-5 py-3.5">
-        <h1
+        <h2
           id={titleId}
           className="text-base font-semibold tracking-tight text-[var(--text)]"
         >
           {title}
-        </h1>
+        </h2>
         <IconButton
           label="Close dialog"
           size="lg"

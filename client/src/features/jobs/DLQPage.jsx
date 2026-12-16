@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AnimatePresence, m } from 'motion/react';
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { AlertOctagon, RotateCcw } from 'lucide-react';
 import { JobStatusBadge } from '../../components/jobs/JobStatusBadge.jsx';
 import { JobTypeBadge } from '../../components/jobs/JobTypeBadge.jsx';
@@ -40,6 +40,7 @@ export function DLQPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { showToast } = useToast();
+  const shouldReduceMotion = useReducedMotion();
 
   const [selectedJob, setSelectedJob] = useState(null);
 
@@ -127,10 +128,14 @@ export function DLQPage() {
               {jobs.map((job) => (
                 <MotionArticle
                   key={job.id}
-                  initial={{ opacity: 0, y: -4 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0 }
+                      : { duration: 0.16, ease: [0.22, 1, 0.36, 1] }
+                  }
                 >
                   <Panel padding="sm" className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
@@ -196,10 +201,14 @@ export function DLQPage() {
                 {jobs.map((job) => (
                   <MotionTr
                     key={job.id}
-                    initial={{ opacity: 0, y: -4 }}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0 }
+                        : { duration: 0.16, ease: [0.22, 1, 0.36, 1] }
+                    }
                     className="h-12 transition-colors duration-[var(--dur-fast)] hover:bg-[var(--surface-hover)]/65"
                   >
                     <TableCell>

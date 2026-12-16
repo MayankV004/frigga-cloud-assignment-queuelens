@@ -368,4 +368,194 @@ test.describe('QueueLens E2E suite (production build + API + worker)', () => {
       page.getByRole('button', { name: 'Aged Retention Report' })
     ).toHaveCount(0);
   });
+
+  test('persists dark and light theme across reload with data-theme set before hydration', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('radio', { name: 'Dark', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+    // Prove index.html sets data-theme before any React bundle loads or hydrates.
+    await page.route('**/assets/*.js', (route) => route.abort());
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).toHaveAttribute('data-theme-mode', 'dark');
+    const preHydrationChildren = await page
+      .locator('#root')
+      .evaluate((el) => el.childElementCount);
+    expect(preHydrationChildren).toBe(0);
+
+    await page.unroute('**/assets/*.js');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+    await page.getByRole('radio', { name: 'Light', exact: true }).click();
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  });
+
+  test('disables running animations under reduced-motion emulation during core flow', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+
+    await expect(page.getByText('step 3/3')).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /Pause simulation/i })
+    ).toHaveCount(0);
+
+    const landingAnimations = await page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter((anim) => anim.playState === 'running').length
+    );
+    expect(landingAnimations).toBe(0);
+
+    const { email } = await registerFreshUser(page, 'reduced');
+    createdEmails.push(email);
+
+    await page.getByRole('button', { name: 'Create job' }).first().click();
+    const dialog = page.locator('dialog[open]');
+    await dialog.locator('#job-name').fill('Reduced Motion Report');
+    await dialog.locator('#job-type').selectOption('GENERATE_REPORT');
+    await dialog.locator('#payload-report-name').fill('Static Check');
+    await Promise.all([
+      page.waitForResponse(
+        (res) =>
+          res.url().includes('/api/jobs') && res.request().method() === 'POST'
+      ),
+      dialog.locator('button[type="submit"]').click(),
+    ]);
+    await expect(
+      page.getByRole('heading', { name: 'Reduced Motion Report' })
+    ).toBeVisible();
+
+    const detailAnimations = await page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter((anim) => anim.playState === 'running').length
+    );
+    expect(detailAnimations).toBe(0);
+  });
+
+  test('verifies landing CTAs for unauthenticated and authenticated users plus 360px overflow across every route', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: /Get started/i }).first().click();
+    await expect(
+      page.getByRole('heading', { name: 'Create account' })
+    ).toBeVisible();
+
+    await page.goto('/');
+    await page.getByRole('link', { name: /Sign in/i }).first().click();
+    await expect(
+      page.getByRole('heading', { name: 'Sign in to QueueLens' })
+    ).toBeVisible();
+
+    await page.setViewportSize({ width: 360, height: 800 });
+    for (const publicRoute of ['/', '/login', '/register', '/missing-page-404']) {
+      await page.goto(publicRoute);
+      await expect(page.locator('main')).toBeVisible();
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth
+      );
+      expect(overflow, `Expected no 360px overflow on ${publicRoute}`).toBe(
+        true
+      );
+    }
+
+    const { email } = await registerFreshUser(page, 'cta360');
+    createdEmails.push(email);
+
+    // Create one job so we can verify /jobs/:jobId at 360px as well.
+    await page.getByRole('button', { name: 'Create job' }).first().click();
+    const dialog = page.locator('dialog[open]');
+    await dialog.locator('#job-name').fill('Viewport Check Job');
+    await dialog.locator('#job-type').selectOption('GENERATE_REPORT');
+    await dialog.locator('#payload-report-name').fill('Mobile Check');
+    const [createRes] = await Promise.all([
+      page.waitForResponse(
+        (res) =>
+          res.url().includes('/api/jobs') && res.request().method() === 'POST'
+      ),
+      dialog.locator('button[type="submit"]').click(),
+    ]);
+    const created = await createRes.json();
+    const jobId = created.data.job.id;
+
+    for (const authedRoute of [
+      '/dashboard',
+      '/jobs',
+      `/jobs/${jobId}`,
+      '/dead-letters',
+    ]) {
+      await page.goto(authedRoute);
+      await expect(page.locator('main')).toBeVisible();
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth
+      );
+      expect(overflow, `Expected no 360px overflow on ${authedRoute}`).toBe(
+        true
+      );
+    }
+
+    // Authenticated user on / sees Open dashboard + Explore jobs CTAs.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.getByRole('link', { name: /Open dashboard/i }).first().click();
+    await expect(
+      page.getByRole('heading', { name: 'Queue overview' })
+    ).toBeVisible();
+
+    await page.goto('/');
+    await page.getByRole('link', { name: /Explore jobs/i }).first().click();
+    await expect(
+      page.getByRole('heading', { name: 'Jobs', exact: true })
+    ).toBeVisible();
+  });
+
+  test('supports keyboard-only navigation across ThemeToggle, AccountMenu, and mobile drawer', async ({
+    page,
+  }) => {
+    const { email } = await registerFreshUser(page, 'kbd');
+    createdEmails.push(email);
+
+    const lightRadio = page.getByRole('radio', { name: 'Light', exact: true });
+    const systemRadio = page.getByRole('radio', { name: /System/i });
+    await systemRadio.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(lightRadio).toBeFocused();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+    const accountBtn = page.getByRole('button', { name: /Account menu/i });
+    await accountBtn.focus();
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('menuitem', { name: 'Sign out' })
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(accountBtn).toBeFocused();
+    await expect(
+      page.getByRole('menuitem', { name: 'Sign out' })
+    ).toHaveCount(0);
+
+    await page.setViewportSize({ width: 360, height: 800 });
+    const menuBtn = page.getByRole('button', { name: 'Open navigation menu' });
+    await menuBtn.focus();
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('button', { name: 'Close navigation menu' })
+    ).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(menuBtn).toBeFocused();
+  });
 });

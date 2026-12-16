@@ -1,4 +1,4 @@
-import { AnimatePresence, m } from 'motion/react';
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { RelativeTime } from '../ui/RelativeTime.jsx';
 import { Skeleton } from '../ui/Skeleton.jsx';
 
@@ -16,6 +16,7 @@ const EVENT_ACCENTS = {
 };
 
 export function EventTimeline({ events = [], loading = false }) {
+  const shouldReduceMotion = useReducedMotion();
   if (loading) {
     return <Skeleton variant="row" count={4} />;
   }
@@ -34,10 +35,14 @@ export function EventTimeline({ events = [], loading = false }) {
         {events.map((event) => (
           <MotionLi
             key={event.id}
-            initial={{ opacity: 0, y: 6 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+            transition={
+              shouldReduceMotion
+                ? { duration: 0 }
+                : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
+            }
             className="relative"
           >
             <span

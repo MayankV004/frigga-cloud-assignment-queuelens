@@ -136,21 +136,11 @@ dialog.ql-dialog[open]::backdrop {
 
 /* Reduced motion master safeguard */
 @media (prefers-reduced-motion: reduce) {
-  .ql-press,
-  .ql-drawer,
-  dialog.ql-dialog,
-  dialog.ql-dialog::backdrop {
-    transition-duration: 0ms !important;
-    transform: none !important;
-  }
-
-  .ql-skeleton::after,
-  .ql-status-pulse {
+  *,
+  *::before,
+  *::after {
     animation: none !important;
-  }
-
-  .animate-spin,
-  .animate-pulse {
-    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -1,4 +1,4 @@
-import { AnimatePresence, m } from 'motion/react';
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { RelativeTime } from '../ui/RelativeTime.jsx';
 import {
   TableCell,
@@ -19,6 +19,7 @@ export function JobTable({
   caption = 'Background jobs',
   compact = false,
 }) {
+  const shouldReduceMotion = useReducedMotion();
   return (
     <>
       <div className="space-y-3 sm:hidden">
@@ -52,10 +53,14 @@ export function JobTable({
             {jobs.map((job) => (
               <MotionTr
                 key={job.id}
-                initial={{ opacity: 0, y: -4 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.16, ease: [0.22, 1, 0.36, 1] }
+                }
                 className="h-11 transition-colors duration-[var(--dur-fast)] hover:bg-[var(--surface-hover)]/65"
               >
                 <TableCell className="font-medium text-[var(--text)]">
