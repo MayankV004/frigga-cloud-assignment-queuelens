@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { JobFilters } from '../../components/jobs/JobFilters.jsx';
 import { JobTable } from '../../components/jobs/JobTable.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { ErrorState } from '../../components/ui/ErrorState.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
+import { Panel } from '../../components/ui/Panel.jsx';
+import { RefetchIndicator } from '../../components/ui/RefetchIndicator.jsx';
 import { Skeleton } from '../../components/ui/Skeleton.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { queryKeys } from '../../lib/queryKeys.js';
@@ -74,10 +76,15 @@ export function JobsPage() {
         title="Jobs"
         description="Track, filter, and inspect background work."
         actions={
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus aria-hidden="true" className="h-4 w-4" />
-            <span>Create job</span>
-          </Button>
+          <>
+            <RefetchIndicator
+              active={jobsQuery.isFetching && !jobsQuery.isLoading}
+            />
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus aria-hidden="true" className="h-4 w-4" />
+              <span>Create job</span>
+            </Button>
+          </>
         }
       />
 
@@ -88,7 +95,7 @@ export function JobsPage() {
       />
 
       {jobsQuery.isLoading ? (
-        <Skeleton variant="row" count={5} />
+        <Skeleton variant="table" count={6} />
       ) : jobsQuery.isError && jobs.length === 0 ? (
         <ErrorState
           title="Could not load jobs"
@@ -123,8 +130,11 @@ export function JobsPage() {
             onSelect={(jobId) => navigate(`/jobs/${jobId}`)}
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--text-muted)]">
-            <span>
+          <Panel
+            padding="sm"
+            className="flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--text-muted)]"
+          >
+            <span className="font-mono tabular-nums">
               Showing {(filters.page - 1) * PAGE_LIMIT + 1}–
               {Math.min(filters.page * PAGE_LIMIT, total)} of {total}
             </span>
@@ -135,9 +145,10 @@ export function JobsPage() {
                 disabled={filters.page <= 1}
                 onClick={() => updateFilters({ page: filters.page - 1 })}
               >
-                Prev
+                <ChevronLeft aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Prev</span>
               </Button>
-              <span className="px-2 text-xs">
+              <span className="px-2 font-mono tabular-nums">
                 Page {filters.page} of {totalPages}
               </span>
               <Button
@@ -146,10 +157,11 @@ export function JobsPage() {
                 disabled={filters.page >= totalPages}
                 onClick={() => updateFilters({ page: filters.page + 1 })}
               >
-                Next
+                <span>Next</span>
+                <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
               </Button>
             </div>
-          </div>
+          </Panel>
         </>
       )}
 

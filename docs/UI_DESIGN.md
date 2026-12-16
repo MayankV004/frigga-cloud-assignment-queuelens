@@ -180,7 +180,7 @@ flowchart TD
 
 **Data:** `GET /api/dashboard/stats` and `GET /api/jobs?limit=5&sort=createdAt_desc`.
 
-**Success rate display:** When `successRate` is a number, display `${successRate}%` (1 decimal place, e.g., `94.2%`) with subtitle `"Completed vs. dead jobs"`. When `successRate === null` (no completed or dead jobs yet), display `"—"` with helper text `"No completed or dead jobs yet"`—never render `0%`, `NaN%`, or `null%`.
+**Success rate display:** When `successRate` is a number, display `${successRate}%` (1 decimal place, e.g., `94.2%`), a proportional completed vs. dead progress bar, and `${completed} completed · ${dead} dead`. When `successRate === null` (no completed or dead jobs yet), display `"No finished jobs yet"` (em-dash-free) with helper text `"Waiting for completed or dead runs"`—never render `0%`, `NaN%`, or `null%`.
 
 **States:**
 
@@ -219,9 +219,9 @@ flowchart TD
 
 **Purpose:** Filter, paginate, and open the user's jobs.
 
-**Layout:** Page header + Create Job button; filter toolbar; desktop data table; mobile job cards; pagination controls.
+**Layout:** Page header + Create Job button + `RefetchIndicator`; filter toolbar (Status segmented control `All`/`Queued`/`Active`/`Completed`/`Dead` + styled native `<Select>` for Type, Priority, Sort); sticky-header desktop data table (`~44 px` rows, relative timestamps with absolute time in `title`); stacked `< 640 px` `JobCard` list; pagination footer panel.
 
-**Components:** `JobFilters`, `JobTable`, `JobCard`, `JobStatusBadge`, `JobTypeBadge`, `PriorityBadge`, `Pagination`, `CreateJobDialog`.
+**Components:** `JobFilters`, `JobTable`, `JobCard`, `JobStatusBadge`, `JobTypeBadge`, `PriorityBadge`, `RelativeTime`, `RefetchIndicator`, `CreateJobDialog`.
 
 **Columns:** Name, Type, Status, Priority, Attempts (`attemptsMade/maxAttempts`), Created, Run At. On narrow widths, omit less important columns from the visible card but keep them on the details screen.
 
@@ -289,7 +289,7 @@ flowchart TD
 
 **Purpose:** Explain one job's current state and lifecycle.
 
-**Layout:** Breadcrumb; title and status badge; metadata summary; payload/result/error tabs or panels; event timeline; available actions. Retry button appears only for `dead` jobs.
+**Layout:** Breadcrumb; title and status badge; monospace ID badge with Copy action; `RefetchIndicator`; 4-column summary panel (`AttemptsIndicator`, relative/absolute Created/Started/Completed); payload/result/error tabs with Copy JSON buttons; vertical `EventTimeline` (`<AnimatePresence initial={false}>`); Retry button for `dead` jobs.
 
 **Components:** `JobSummary`, `JobStatusBadge`, `AttemptsIndicator`, `PayloadViewer`, `ResultViewer`, `ErrorPanel`, `EventTimeline`, `RetryConfirmationDialog`.
 
@@ -330,7 +330,7 @@ flowchart TD
 
 **Data:** `GET /api/jobs?status=dead`.
 
-**Layout:** Header with explanatory text; dead-job count; table/cards; link to details. Do not add a separate collection.
+**Layout:** Header with dead-job count pill + `RefetchIndicator`; danger-tinted policy strip (`Panel tone="danger"`); sticky-header desktop table matching `JobsPage` (`Inspect` + `Retry` buttons) with stacked cards `< 640 px`; link to details. Do not add a separate collection.
 
 **Components:** `DeadJobTable`, `JobStatusBadge`, `ErrorSummary`, `RetryButton`, `RetryConfirmationDialog`.
 
@@ -442,6 +442,7 @@ Self-hosted Latin-subset variable fonts bundled by Vite (`font-display: swap`; z
 | `ModalDialog` / `ConfirmDialog` | `open`, `onClose`, `title`, `busy?` | Native `<dialog>` (`showModal()`/`close()`) with animated entry and Escape protection. |
 | `EmptyState` / `ErrorState` / `InlineAlert` | `title`, `description`/`message`, `action`/`onRetry` | Tokenized empty SVG card, persistent retryable error alert, and inline alerts. |
 | `Skeleton` / `ToastProvider` | `variant` (`card`, `row`, `table`, `panel`) | Tokenized shimmer placeholders and `aria-live="polite"` notifications. |
+| `AnimatedNumber` / `RelativeTime` / `RefetchIndicator` | `value`, `active` | Tweens only on actual count change, `<time title={absolute}>`, non-blocking poll pill. |
 | `UiKitchenSinkPage` (`/__ui`) | Dev-only (`import.meta.env.DEV`) | Showcases all UI primitives across themes; omitted from production bundles. |
 
 ## 8. Responsive breakpoints

@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
+import { m } from 'motion/react';
 import { ArrowRight, Plus } from 'lucide-react';
 import { JobTable } from '../../components/jobs/JobTable.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { ErrorState } from '../../components/ui/ErrorState.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
+import { Panel } from '../../components/ui/Panel.jsx';
+import { RefetchIndicator } from '../../components/ui/RefetchIndicator.jsx';
 import { Skeleton } from '../../components/ui/Skeleton.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
-import { formatSuccessRate } from '../../lib/formatters.js';
 import { queryKeys } from '../../lib/queryKeys.js';
 import { CreateJobDialog } from '../jobs/CreateJobDialog.jsx';
 import { fetchJobs } from '../jobs/jobsApi.js';
@@ -17,6 +19,25 @@ import { fetchDashboardStats } from './dashboardApi.js';
 import { StatCard } from './StatCard.jsx';
 
 const RECENT_FILTERS = { limit: 5, page: 1, sort: 'createdAt_desc' };
+const MotionDiv = m.div;
+
+const STAT_GRID_VARIANTS = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.04,
+    },
+  },
+};
+
+const STAT_ITEM_VARIANTS = {
+  hidden: { opacity: 0, y: 6 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.18, ease: [0.22, 1, 0.36, 1] },
+  },
+};
 
 export function DashboardPage() {
   useDocumentTitle('Dashboard');
@@ -37,6 +58,15 @@ export function DashboardPage() {
 
   const stats = statsQuery.data;
   const recentJobs = recentJobsQuery.data?.jobs ?? [];
+  const isRefreshing =
+    (statsQuery.isFetching && !statsQuery.isLoading) ||
+    (recentJobsQuery.isFetching && !recentJobsQuery.isLoading);
+
+  const finishedCount = (stats?.completed ?? 0) + (stats?.dead ?? 0);
+  const completedShare =
+    finishedCount > 0 ? ((stats?.completed ?? 0) / finishedCount) * 100 : 0;
+  const deadShare =
+    finishedCount > 0 ? ((stats?.dead ?? 0) / finishedCount) * 100 : 0;
 
   return (
     <div className="space-y-6">
@@ -44,10 +74,13 @@ export function DashboardPage() {
         title="Queue overview"
         description="Live per-user counts and recent background job activity."
         actions={
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus aria-hidden="true" className="h-4 w-4" />
-            <span>Create job</span>
-          </Button>
+          <>
+            <RefetchIndicator active={isRefreshing} />
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus aria-hidden="true" className="h-4 w-4" />
+              <span>Create job</span>
+            </Button>
+          </>
         }
       />
 
@@ -64,58 +97,99 @@ export function DashboardPage() {
       ) : (
         stats && (
           <div className="space-y-3">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <StatCard
-                label="Queued"
-                value={stats.queued}
-                status="queued"
-                href="/jobs?status=queued"
-              />
-              <StatCard
-                label="Active"
-                value={stats.active}
-                status="active"
-                href="/jobs?status=active"
-              />
-              <StatCard
-                label="Completed"
-                value={stats.completed}
-                status="completed"
-                href="/jobs?status=completed"
-              />
-              <StatCard
-                label="Dead"
-                value={stats.dead}
-                status="dead"
-                href="/jobs?status=dead"
-              />
-            </div>
+            <MotionDiv
+              variants={STAT_GRID_VARIANTS}
+              initial="hidden"
+              animate="visible"
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              <MotionDiv variants={STAT_ITEM_VARIANTS}>
+                <StatCard
+                  label="Queued"
+                  value={stats.queued}
+                  status="queued"
+                  href="/jobs?status=queued"
+                />
+              </MotionDiv>
+              <MotionDiv variants={STAT_ITEM_VARIANTS}>
+                <StatCard
+                  label="Active"
+                  value={stats.active}
+                  status="active"
+                  href="/jobs?status=active"
+                />
+              </MotionDiv>
+              <MotionDiv variants={STAT_ITEM_VARIANTS}>
+                <StatCard
+                  label="Completed"
+                  value={stats.completed}
+                  status="completed"
+                  href="/jobs?status=completed"
+                />
+              </MotionDiv>
+              <MotionDiv variants={STAT_ITEM_VARIANTS}>
+                <StatCard
+                  label="Dead"
+                  value={stats.dead}
+                  status="dead"
+                  href="/jobs?status=dead"
+                />
+              </MotionDiv>
+            </MotionDiv>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm">
-              <div className="flex items-center gap-2">
-                <span className="text-[var(--text-muted)]">Success rate:</span>
-                <span className="font-semibold text-[var(--text)]">
-                  {formatSuccessRate(stats.successRate)}
+            <Panel padding="sm" className="space-y-2.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div className="flex items-baseline gap-2.5">
+                  <span className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    Success rate
+                  </span>
+                  {stats.successRate === null ? (
+                    <span className="text-sm font-medium text-[var(--text-muted)]">
+                      No finished jobs yet
+                    </span>
+                  ) : (
+                    <span className="font-mono text-base font-semibold tabular-nums text-[var(--text)]">
+                      {stats.successRate}%
+                    </span>
+                  )}
+                </div>
+                <span className="font-mono text-xs tabular-nums text-[var(--text-subtle)]">
+                  {stats.successRate === null
+                    ? 'Waiting for completed or dead runs'
+                    : `${stats.completed} completed · ${stats.dead} dead`}
                 </span>
               </div>
-              <span className="text-xs text-[var(--text-muted)]">
-                {stats.successRate === null
-                  ? 'No completed or dead jobs yet'
-                  : 'Completed vs. dead jobs'}
-              </span>
-            </div>
+
+              <div
+                aria-hidden="true"
+                className="flex h-2 w-full overflow-hidden rounded-full border border-[var(--border)] bg-[var(--surface-raised)]"
+              >
+                {finishedCount > 0 && (
+                  <>
+                    <div
+                      className="h-full bg-[var(--status-completed-border)] transition-[width] duration-[var(--dur-base)] ease-[var(--ease-out)]"
+                      style={{ width: `${completedShare}%` }}
+                    />
+                    <div
+                      className="h-full bg-[var(--status-dead-border)] transition-[width] duration-[var(--dur-base)] ease-[var(--ease-out)]"
+                      style={{ width: `${deadShare}%` }}
+                    />
+                  </>
+                )}
+              </div>
+            </Panel>
           </div>
         )
       )}
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-[var(--text)]">
+          <h2 className="text-base font-semibold tracking-tight text-[var(--text)]">
             Recent jobs
           </h2>
           <Link
             to="/jobs"
-            className="inline-flex items-center gap-1 text-sm font-medium text-[var(--focus)] hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline"
           >
             <span>View all</span>
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -123,7 +197,7 @@ export function DashboardPage() {
         </div>
 
         {recentJobsQuery.isLoading ? (
-          <Skeleton variant="row" count={3} />
+          <Skeleton variant="table" count={5} />
         ) : recentJobsQuery.isError && recentJobs.length === 0 ? (
           <ErrorState
             title="Could not load recent jobs"

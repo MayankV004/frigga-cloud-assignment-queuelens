@@ -25,7 +25,7 @@ describe('DashboardPage', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders empty state and displays "—" when successRate is null', async () => {
+  it('renders empty state and displays em-dash-free placeholder when successRate is null', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
       if (String(url).includes('/dashboard/stats')) {
         return {
@@ -57,8 +57,9 @@ describe('DashboardPage', () => {
 
     renderDashboard();
 
-    expect(await screen.findByText('—')).toBeTruthy();
-    expect(screen.getByText('No completed or dead jobs yet')).toBeTruthy();
+    expect(await screen.findByText('No finished jobs yet')).toBeTruthy();
+    expect(screen.getByText('Waiting for completed or dead runs')).toBeTruthy();
+    expect(screen.queryByText('—')).toBeNull();
     expect(
       await screen.findByText(
         'No jobs yet — create a job to see its lifecycle.'

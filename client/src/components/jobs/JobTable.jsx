@@ -1,15 +1,17 @@
-import { formatDateTime } from '../../lib/formatters.js';
+import { AnimatePresence, m } from 'motion/react';
+import { RelativeTime } from '../ui/RelativeTime.jsx';
 import {
+  TableCell,
   TableContainer,
   TableHeader,
   TableHeaderCell,
-  TableRow,
-  TableCell,
 } from '../ui/Table.jsx';
 import { JobCard } from './JobCard.jsx';
 import { JobStatusBadge } from './JobStatusBadge.jsx';
 import { JobTypeBadge } from './JobTypeBadge.jsx';
 import { PriorityBadge } from './PriorityBadge.jsx';
+
+const MotionTr = m.tr;
 
 export function JobTable({
   jobs,
@@ -20,9 +22,11 @@ export function JobTable({
   return (
     <>
       <div className="space-y-3 sm:hidden">
-        {jobs.map((job) => (
-          <JobCard key={job.id} job={job} onSelect={onSelect} />
-        ))}
+        <AnimatePresence initial={false}>
+          {jobs.map((job) => (
+            <JobCard key={job.id} job={job} onSelect={onSelect} />
+          ))}
+        </AnimatePresence>
       </div>
 
       <TableContainer caption={caption} className="hidden sm:block">
@@ -44,41 +48,50 @@ export function JobTable({
           </tr>
         </TableHeader>
         <tbody className="divide-y divide-[var(--border)]">
-          {jobs.map((job) => (
-            <TableRow key={job.id}>
-              <TableCell className="font-medium text-[var(--text)]">
-                <button
-                  type="button"
-                  onClick={() => onSelect(job.id)}
-                  className="text-left hover:text-[var(--accent)] hover:underline cursor-pointer"
-                >
-                  {job.name}
-                </button>
-              </TableCell>
-              <TableCell>
-                <JobTypeBadge type={job.type} />
-              </TableCell>
-              <TableCell>
-                <JobStatusBadge status={job.status} />
-              </TableCell>
-              {!compact && (
+          <AnimatePresence initial={false}>
+            {jobs.map((job) => (
+              <MotionTr
+                key={job.id}
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                className="h-11 transition-colors duration-[var(--dur-fast)] hover:bg-[var(--surface-hover)]/65"
+              >
+                <TableCell className="font-medium text-[var(--text)]">
+                  <button
+                    type="button"
+                    onClick={() => onSelect(job.id)}
+                    className="text-left hover:text-[var(--accent)] hover:underline cursor-pointer"
+                  >
+                    {job.name}
+                  </button>
+                </TableCell>
                 <TableCell>
-                  <PriorityBadge priority={job.priority} />
+                  <JobTypeBadge type={job.type} />
                 </TableCell>
-              )}
-              <TableCell className="font-mono text-xs tabular-nums text-[var(--text)]">
-                {job.attemptsMade}/{job.maxAttempts}
-              </TableCell>
-              <TableCell className="hidden lg:table-cell text-xs tabular-nums text-[var(--text-muted)]">
-                {formatDateTime(job.createdAt)}
-              </TableCell>
-              {!compact && (
-                <TableCell className="hidden xl:table-cell text-xs tabular-nums text-[var(--text-muted)]">
-                  {formatDateTime(job.runAt)}
+                <TableCell>
+                  <JobStatusBadge status={job.status} />
                 </TableCell>
-              )}
-            </TableRow>
-          ))}
+                {!compact && (
+                  <TableCell>
+                    <PriorityBadge priority={job.priority} />
+                  </TableCell>
+                )}
+                <TableCell className="font-mono text-xs tabular-nums text-[var(--text)]">
+                  {job.attemptsMade}/{job.maxAttempts}
+                </TableCell>
+                <TableCell className="hidden lg:table-cell text-xs text-[var(--text-muted)]">
+                  <RelativeTime value={job.createdAt} />
+                </TableCell>
+                {!compact && (
+                  <TableCell className="hidden xl:table-cell text-xs text-[var(--text-muted)]">
+                    <RelativeTime value={job.runAt} />
+                  </TableCell>
+                )}
+              </MotionTr>
+            ))}
+          </AnimatePresence>
         </tbody>
       </TableContainer>
     </>

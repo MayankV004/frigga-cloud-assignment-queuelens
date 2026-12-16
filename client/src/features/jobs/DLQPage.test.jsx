@@ -72,9 +72,9 @@ describe('DLQPage', () => {
       </QueryClientProvider>
     );
 
-    expect(await screen.findByText('Broken report')).toBeTruthy();
+    expect(await screen.findAllByText('Broken report')).toBeTruthy();
 
-    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    await user.click(screen.getAllByRole('button', { name: 'Retry' })[0]);
     expect(await screen.findByText('Retry this dead job?')).toBeTruthy();
 
     await user.click(screen.getByRole('button', { name: 'Retry job' }));

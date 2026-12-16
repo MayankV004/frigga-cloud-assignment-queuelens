@@ -1,15 +1,18 @@
-import { formatDateTime } from '../../lib/formatters.js';
+import { AnimatePresence, m } from 'motion/react';
+import { RelativeTime } from '../ui/RelativeTime.jsx';
 import { Skeleton } from '../ui/Skeleton.jsx';
 
+const MotionLi = m.li;
+
 const EVENT_ACCENTS = {
-  JOB_CREATED: 'bg-[#a7b4ca]',
-  JOB_CLAIMED: 'bg-[#60a5fa]',
-  JOB_COMPLETED: 'bg-[#34d399]',
-  JOB_FAILED: 'bg-[#fb7185]',
-  RETRY_SCHEDULED: 'bg-[#fbbf24]',
-  JOB_MOVED_TO_DLQ: 'bg-[#fb7185]',
-  LEASE_EXPIRED: 'bg-[#fbbf24]',
-  MANUAL_RETRY: 'bg-[#8faeff]',
+  JOB_CREATED: 'bg-[var(--text-muted)]',
+  JOB_CLAIMED: 'bg-[var(--status-active-border)]',
+  JOB_COMPLETED: 'bg-[var(--status-completed-border)]',
+  JOB_FAILED: 'bg-[var(--status-dead-border)]',
+  RETRY_SCHEDULED: 'bg-[var(--status-queued-border)]',
+  JOB_MOVED_TO_DLQ: 'bg-[var(--status-dead-border)]',
+  LEASE_EXPIRED: 'bg-[var(--status-queued-border)]',
+  MANUAL_RETRY: 'bg-[var(--accent)]',
 };
 
 export function EventTimeline({ events = [], loading = false }) {
@@ -26,33 +29,43 @@ export function EventTimeline({ events = [], loading = false }) {
   }
 
   return (
-    <ol className="relative space-y-4 border-l border-[var(--border)] pl-5">
-      {events.map((event) => (
-        <li key={event.id} className="relative">
-          <span
-            aria-hidden="true"
-            className={`absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full ${
-              EVENT_ACCENTS[event.eventType] || 'bg-[var(--text-muted)]'
-            }`}
-          />
-          <div className="rounded-[10px] border border-[var(--border)] bg-[var(--bg)] p-3 space-y-1">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs font-semibold text-[var(--text)]">
-                {event.eventType}
-              </span>
-              <span className="text-xs text-[var(--text-muted)]">
-                {formatDateTime(event.createdAt)}
-              </span>
+    <ol className="relative space-y-3 border-l border-[var(--border)] pl-5">
+      <AnimatePresence initial={false}>
+        {events.map((event) => (
+          <MotionLi
+            key={event.id}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="relative"
+          >
+            <span
+              aria-hidden="true"
+              className={`absolute -left-[25px] top-3.5 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--surface)] ${
+                EVENT_ACCENTS[event.eventType] || 'bg-[var(--text-muted)]'
+              }`}
+            />
+            <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg)] p-3 space-y-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-xs font-semibold text-[var(--text)]">
+                  {event.eventType}
+                </span>
+                <RelativeTime
+                  value={event.createdAt}
+                  className="text-xs text-[var(--text-subtle)]"
+                />
+              </div>
+              <p className="text-sm text-[var(--text)] break-words">
+                {event.message}
+              </p>
+              <p className="font-mono text-xs tabular-nums text-[var(--text-subtle)]">
+                Attempt {event.attempt} · Generation {event.generation}
+              </p>
             </div>
-            <p className="text-sm text-[var(--text)] break-words">
-              {event.message}
-            </p>
-            <p className="text-xs text-[var(--text-muted)]">
-              Attempt {event.attempt} · Generation {event.generation}
-            </p>
-          </div>
-        </li>
-      ))}
+          </MotionLi>
+        ))}
+      </AnimatePresence>
     </ol>
   );
 }

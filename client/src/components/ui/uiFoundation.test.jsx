@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JobStatusBadge } from '../jobs/JobStatusBadge.jsx';
 import { Sidebar } from '../layout/Sidebar.jsx';
 import { Topbar } from '../layout/Topbar.jsx';
+import { AnimatedNumber } from './AnimatedNumber.jsx';
+import { RelativeTime } from './RelativeTime.jsx';
 import { ThemeProvider } from './ThemeProvider.jsx';
 import { ThemeToggle } from './ThemeToggle.jsx';
 
@@ -123,5 +125,27 @@ describe('UI-1 Foundation primitives', () => {
     expect(screen.getByText('Simulated worker mode')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
     expect(onToggleCollapse).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders RelativeTime with absolute title and AnimatedNumber without extra changes on equal values', () => {
+    const { rerender } = render(
+      <div>
+        <RelativeTime value="2026-12-16T09:00:00.000Z" />
+        <AnimatedNumber value={7} />
+      </div>
+    );
+
+    const timeEl = document.querySelector('time');
+    expect(timeEl?.getAttribute('dateTime')).toBe('2026-12-16T09:00:00.000Z');
+    expect(timeEl?.getAttribute('title')).toBeTruthy();
+    expect(screen.getByText('7')).toBeTruthy();
+
+    rerender(
+      <div>
+        <RelativeTime value="2026-12-16T09:00:00.000Z" />
+        <AnimatedNumber value={7} />
+      </div>
+    );
+    expect(screen.getByText('7')).toBeTruthy();
   });
 });

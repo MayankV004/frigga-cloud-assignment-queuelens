@@ -4,7 +4,10 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Button } from '../../components/ui/Button.jsx';
 import { FormField } from '../../components/ui/FormField.jsx';
 import { InlineAlert } from '../../components/ui/InlineAlert.jsx';
+import { Input, Textarea } from '../../components/ui/Input.jsx';
 import { ModalDialog } from '../../components/ui/ModalDialog.jsx';
+import { Panel } from '../../components/ui/Panel.jsx';
+import { Select } from '../../components/ui/Select.jsx';
 import { useToast } from '../../hooks/useToast.js';
 import { localDateTimeToUtcIso } from '../../lib/formatters.js';
 import { queryKeys } from '../../lib/queryKeys.js';
@@ -31,8 +34,12 @@ const INITIAL_STATE = {
   failUntilAttempt: '0',
 };
 
-const INPUT_CLASS =
-  'w-full min-h-10 rounded-[6px] border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)]';
+function describeField(id, { error, hint } = {}) {
+  const parts = [];
+  if (error) parts.push(`${id}-error`);
+  else if (hint) parts.push(`${id}-hint`);
+  return parts.length > 0 ? parts.join(' ') : undefined;
+}
 
 export function CreateJobDialog({ open, onClose, onCreated }) {
   const titleId = useId();
@@ -217,49 +224,54 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
           error={fieldErrors.name}
           required
         >
-          <input
+          <Input
             id="job-name"
             name="name"
             type="text"
             autoFocus
             required
             value={form.name}
-            aria-invalid={Boolean(fieldErrors.name)}
+            invalid={Boolean(fieldErrors.name)}
+            aria-describedby={describeField('job-name', {
+              error: fieldErrors.name,
+            })}
             onChange={(e) => updateField('name', e.target.value)}
-            className={INPUT_CLASS}
           />
         </FormField>
 
         <FormField label="Job type" htmlFor="job-type" required>
-          <select
+          <Select
             id="job-type"
             name="type"
+            mono
             value={form.type}
             onChange={(e) => updateField('type', e.target.value)}
-            className={INPUT_CLASS}
           >
             <option value="SEND_EMAIL">SEND_EMAIL</option>
             <option value="GENERATE_REPORT">GENERATE_REPORT</option>
             <option value="RESIZE_IMAGE">RESIZE_IMAGE</option>
-          </select>
+          </Select>
         </FormField>
 
         {form.type === 'SEND_EMAIL' && (
-          <div className="space-y-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface-raised)]/40 p-3.5">
+          <Panel tone="raised" padding="sm" className="space-y-3">
             <FormField
               label="Recipient email"
               htmlFor="payload-to"
               error={fieldErrors.to}
               required
             >
-              <input
+              <Input
                 id="payload-to"
                 name="to"
                 type="email"
+                mono
                 value={form.to}
-                aria-invalid={Boolean(fieldErrors.to)}
+                invalid={Boolean(fieldErrors.to)}
+                aria-describedby={describeField('payload-to', {
+                  error: fieldErrors.to,
+                })}
                 onChange={(e) => updateField('to', e.target.value)}
-                className={INPUT_CLASS}
               />
             </FormField>
 
@@ -269,14 +281,16 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
               error={fieldErrors.subject}
               required
             >
-              <input
+              <Input
                 id="payload-subject"
                 name="subject"
                 type="text"
                 value={form.subject}
-                aria-invalid={Boolean(fieldErrors.subject)}
+                invalid={Boolean(fieldErrors.subject)}
+                aria-describedby={describeField('payload-subject', {
+                  error: fieldErrors.subject,
+                })}
                 onChange={(e) => updateField('subject', e.target.value)}
-                className={INPUT_CLASS}
               />
             </FormField>
 
@@ -286,56 +300,65 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
               error={fieldErrors.bodyPreview}
               required
             >
-              <textarea
+              <Textarea
                 id="payload-body-preview"
                 name="bodyPreview"
+                mono
                 rows={3}
                 value={form.bodyPreview}
-                aria-invalid={Boolean(fieldErrors.bodyPreview)}
+                invalid={Boolean(fieldErrors.bodyPreview)}
+                aria-describedby={describeField('payload-body-preview', {
+                  error: fieldErrors.bodyPreview,
+                })}
                 onChange={(e) => updateField('bodyPreview', e.target.value)}
-                className="w-full rounded-[6px] border border-[var(--border)] bg-[var(--bg)] p-3 text-sm text-[var(--text)]"
               />
             </FormField>
-          </div>
+          </Panel>
         )}
 
         {form.type === 'GENERATE_REPORT' && (
-          <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-raised)]/40 p-3.5">
+          <Panel tone="raised" padding="sm">
             <FormField
               label="Report name"
               htmlFor="payload-report-name"
               error={fieldErrors.reportName}
               required
             >
-              <input
+              <Input
                 id="payload-report-name"
                 name="reportName"
                 type="text"
+                mono
                 value={form.reportName}
-                aria-invalid={Boolean(fieldErrors.reportName)}
+                invalid={Boolean(fieldErrors.reportName)}
+                aria-describedby={describeField('payload-report-name', {
+                  error: fieldErrors.reportName,
+                })}
                 onChange={(e) => updateField('reportName', e.target.value)}
-                className={INPUT_CLASS}
               />
             </FormField>
-          </div>
+          </Panel>
         )}
 
         {form.type === 'RESIZE_IMAGE' && (
-          <div className="space-y-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface-raised)]/40 p-3.5">
+          <Panel tone="raised" padding="sm" className="space-y-3">
             <FormField
               label="File name"
               htmlFor="payload-file-name"
               error={fieldErrors.fileName}
               required
             >
-              <input
+              <Input
                 id="payload-file-name"
                 name="fileName"
                 type="text"
+                mono
                 value={form.fileName}
-                aria-invalid={Boolean(fieldErrors.fileName)}
+                invalid={Boolean(fieldErrors.fileName)}
+                aria-describedby={describeField('payload-file-name', {
+                  error: fieldErrors.fileName,
+                })}
                 onChange={(e) => updateField('fileName', e.target.value)}
-                className={INPUT_CLASS}
               />
             </FormField>
 
@@ -346,16 +369,19 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
                 error={fieldErrors.width}
                 required
               >
-                <input
+                <Input
                   id="payload-width"
                   name="width"
                   type="number"
+                  mono
                   min={1}
                   max={4000}
                   value={form.width}
-                  aria-invalid={Boolean(fieldErrors.width)}
+                  invalid={Boolean(fieldErrors.width)}
+                  aria-describedby={describeField('payload-width', {
+                    error: fieldErrors.width,
+                  })}
                   onChange={(e) => updateField('width', e.target.value)}
-                  className={INPUT_CLASS}
                 />
               </FormField>
 
@@ -365,37 +391,39 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
                 error={fieldErrors.height}
                 required
               >
-                <input
+                <Input
                   id="payload-height"
                   name="height"
                   type="number"
+                  mono
                   min={1}
                   max={4000}
                   value={form.height}
-                  aria-invalid={Boolean(fieldErrors.height)}
+                  invalid={Boolean(fieldErrors.height)}
+                  aria-describedby={describeField('payload-height', {
+                    error: fieldErrors.height,
+                  })}
                   onChange={(e) => updateField('height', e.target.value)}
-                  className={INPUT_CLASS}
                 />
               </FormField>
             </div>
-          </div>
+          </Panel>
         )}
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <FormField label="Priority" htmlFor="job-priority">
-            <select
+            <Select
               id="job-priority"
               name="priority"
               value={form.priority}
               onChange={(e) => updateField('priority', e.target.value)}
-              className={INPUT_CLASS}
             >
               <option value="5">5 · Critical</option>
               <option value="4">4 · High</option>
               <option value="3">3 · Normal</option>
               <option value="2">2 · Low</option>
               <option value="1">1 · Lowest</option>
-            </select>
+            </Select>
           </FormField>
 
           <FormField
@@ -403,16 +431,19 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
             htmlFor="job-max-attempts"
             error={fieldErrors.maxAttempts}
           >
-            <input
+            <Input
               id="job-max-attempts"
               name="maxAttempts"
               type="number"
+              mono
               min={1}
               max={5}
               value={form.maxAttempts}
-              aria-invalid={Boolean(fieldErrors.maxAttempts)}
+              invalid={Boolean(fieldErrors.maxAttempts)}
+              aria-describedby={describeField('job-max-attempts', {
+                error: fieldErrors.maxAttempts,
+              })}
               onChange={(e) => updateField('maxAttempts', e.target.value)}
-              className={INPUT_CLASS}
             />
           </FormField>
 
@@ -421,16 +452,19 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
             htmlFor="job-backoff"
             error={fieldErrors.backoffMs}
           >
-            <input
+            <Input
               id="job-backoff"
               name="backoffMs"
               type="number"
+              mono
               min={100}
               max={60000}
               value={form.backoffMs}
-              aria-invalid={Boolean(fieldErrors.backoffMs)}
+              invalid={Boolean(fieldErrors.backoffMs)}
+              aria-describedby={describeField('job-backoff', {
+                error: fieldErrors.backoffMs,
+              })}
               onChange={(e) => updateField('backoffMs', e.target.value)}
-              className={INPUT_CLASS}
             />
           </FormField>
         </div>
@@ -441,14 +475,18 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
           hint="Leave blank to run immediately; converted to UTC ISO on submit."
           error={fieldErrors.runAtLocal}
         >
-          <input
+          <Input
             id="job-run-at"
             name="runAt"
             type="datetime-local"
+            mono
             value={form.runAtLocal}
-            aria-invalid={Boolean(fieldErrors.runAtLocal)}
+            invalid={Boolean(fieldErrors.runAtLocal)}
+            aria-describedby={describeField('job-run-at', {
+              error: fieldErrors.runAtLocal,
+              hint: 'Leave blank to run immediately; converted to UTC ISO on submit.',
+            })}
             onChange={(e) => updateField('runAtLocal', e.target.value)}
-            className={INPUT_CLASS}
           />
         </FormField>
 
@@ -457,30 +495,30 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
             type="button"
             aria-expanded={showAdvanced}
             onClick={() => setShowAdvanced((v) => !v)}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--focus)] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
           >
             {showAdvanced ? (
-              <ChevronDown aria-hidden="true" className="h-4 w-4" />
+              <ChevronDown aria-hidden="true" className="h-3.5 w-3.5" />
             ) : (
-              <ChevronRight aria-hidden="true" className="h-4 w-4" />
+              <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
             )}
             <span>Advanced demo options</span>
           </button>
 
           {showAdvanced && (
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 rounded-[10px] border border-[var(--border)] bg-[var(--bg)] p-3.5">
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-raised)] p-3.5">
               <FormField
                 label="Idempotency key"
                 htmlFor="job-idempotency-key"
               >
-                <input
+                <Input
                   id="job-idempotency-key"
                   name="idempotencyKey"
                   type="text"
+                  mono
                   maxLength={128}
                   value={form.idempotencyKey}
                   onChange={(e) => updateField('idempotencyKey', e.target.value)}
-                  className={INPUT_CLASS}
                 />
               </FormField>
 
@@ -489,15 +527,19 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
                 htmlFor="job-duration-ms"
                 error={fieldErrors.durationMs}
               >
-                <input
+                <Input
                   id="job-duration-ms"
                   name="durationMs"
                   type="number"
+                  mono
                   min={0}
                   max={10000}
                   value={form.durationMs}
+                  invalid={Boolean(fieldErrors.durationMs)}
+                  aria-describedby={describeField('job-duration-ms', {
+                    error: fieldErrors.durationMs,
+                  })}
                   onChange={(e) => updateField('durationMs', e.target.value)}
-                  className={INPUT_CLASS}
                 />
               </FormField>
 
@@ -507,22 +549,27 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
                 hint="Deterministic test failure (0–5)"
                 error={fieldErrors.failUntilAttempt}
               >
-                <input
+                <Input
                   id="job-fail-until"
                   name="failUntilAttempt"
                   type="number"
+                  mono
                   min={0}
                   max={5}
                   value={form.failUntilAttempt}
+                  invalid={Boolean(fieldErrors.failUntilAttempt)}
+                  aria-describedby={describeField('job-fail-until', {
+                    error: fieldErrors.failUntilAttempt,
+                    hint: 'Deterministic test failure (0–5)',
+                  })}
                   onChange={(e) => updateField('failUntilAttempt', e.target.value)}
-                  className={INPUT_CLASS}
                 />
               </FormField>
             </div>
           )}
         </div>
 
-        <div className="flex flex-wrap justify-end gap-3 pt-2">
+        <div className="flex flex-wrap justify-end gap-2.5 pt-2">
           <Button
             variant="secondary"
             onClick={handleClose}

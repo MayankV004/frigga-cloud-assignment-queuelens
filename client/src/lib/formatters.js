@@ -10,6 +10,10 @@ const dateTimeFormatter = new Intl.DateTimeFormat('en-US', {
   second: '2-digit',
 });
 
+const relativeFormatter = new Intl.RelativeTimeFormat('en', {
+  numeric: 'auto',
+});
+
 export const JOB_TYPE_LABELS = Object.freeze({
   SEND_EMAIL: 'SEND_EMAIL',
   GENERATE_REPORT: 'GENERATE_REPORT',
@@ -33,6 +37,39 @@ export function formatDateTime(value) {
     return '—';
   }
   return dateTimeFormatter.format(date);
+}
+
+export function formatRelativeTime(value, nowMs = Date.now()) {
+  if (!value) {
+    return '—';
+  }
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return '—';
+  }
+
+  const diffSec = Math.round((date.getTime() - nowMs) / 1000);
+  const absSec = Math.abs(diffSec);
+
+  if (absSec < 10) {
+    return diffSec <= 0 ? 'just now' : 'in a few seconds';
+  }
+  if (absSec < 60) {
+    return relativeFormatter.format(diffSec, 'second');
+  }
+  const diffMin = Math.round(diffSec / 60);
+  if (Math.abs(diffMin) < 60) {
+    return relativeFormatter.format(diffMin, 'minute');
+  }
+  const diffHour = Math.round(diffMin / 60);
+  if (Math.abs(diffHour) < 24) {
+    return relativeFormatter.format(diffHour, 'hour');
+  }
+  const diffDay = Math.round(diffHour / 24);
+  if (Math.abs(diffDay) < 30) {
+    return relativeFormatter.format(diffDay, 'day');
+  }
+  return formatDateTime(date);
 }
 
 export function formatPriority(priority) {

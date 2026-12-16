@@ -41,7 +41,7 @@ queuelens/
 │   │   │   │   ├── EventTimeline.test.jsx
 │   │   │   │   ├── JobFilters.test.jsx
 │   │   │   │   └── JobStatusBadge.test.jsx
-│   │   │   └── ui/                        # Tokenized native primitives (Button, IconButton, Input, Select, Panel, Table, ThemeProvider, ThemeToggle, ModalDialog, etc.)
+│   │   │   └── ui/                        # Tokenized native primitives (Button, IconButton, Input, Select, Panel, Table, AnimatedNumber, RelativeTime, RefetchIndicator, ThemeProvider, ThemeToggle, ModalDialog, etc.)
 │   │   ├── features/
 │   │   │   ├── auth/
 │   │   │   │   ├── authApi.js             # Auth fetch functions

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Copy, RefreshCw, RotateCcw } from 'lucide-react';
+import { Check, Copy, RefreshCw, RotateCcw } from 'lucide-react';
 import { AttemptsIndicator } from '../../components/jobs/AttemptsIndicator.jsx';
 import { EventTimeline } from '../../components/jobs/EventTimeline.jsx';
 import { JobStatusBadge } from '../../components/jobs/JobStatusBadge.jsx';
@@ -12,10 +12,12 @@ import { ResultViewer } from '../../components/jobs/ResultViewer.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { ErrorState } from '../../components/ui/ErrorState.jsx';
 import { InlineAlert } from '../../components/ui/InlineAlert.jsx';
+import { Panel } from '../../components/ui/Panel.jsx';
+import { RefetchIndicator } from '../../components/ui/RefetchIndicator.jsx';
+import { RelativeTime } from '../../components/ui/RelativeTime.jsx';
 import { Skeleton } from '../../components/ui/Skeleton.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { useToast } from '../../hooks/useToast.js';
-import { formatDateTime } from '../../lib/formatters.js';
 import { queryKeys } from '../../lib/queryKeys.js';
 import {
   fetchJobById,
@@ -31,6 +33,7 @@ export function JobDetailsPage() {
 
   const [activeTab, setActiveTab] = useState('overview');
   const [retryOpen, setRetryOpen] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
 
   const jobQuery = useQuery({
     queryKey: queryKeys.jobs.detail(jobId),
@@ -87,7 +90,9 @@ export function JobDetailsPage() {
   const handleCopyId = async () => {
     try {
       await navigator.clipboard.writeText(jobId);
+      setCopiedId(true);
       showToast({ type: 'info', message: 'Job ID copied.' });
+      window.setTimeout(() => setCopiedId(false), 1800);
     } catch {
       showToast({ type: 'error', message: 'Could not copy Job ID.' });
     }
@@ -96,7 +101,8 @@ export function JobDetailsPage() {
   if (jobQuery.isLoading) {
     return (
       <div className="space-y-4">
-        <Skeleton variant="row" count={4} />
+        <Skeleton variant="panel" />
+        <Skeleton variant="table" count={4} />
       </div>
     );
   }
@@ -106,7 +112,7 @@ export function JobDetailsPage() {
       <div className="space-y-4">
         <Link
           to="/jobs"
-          className="inline-block text-sm text-[var(--focus)] hover:underline"
+          className="inline-block text-sm font-medium text-[var(--accent)] hover:underline"
         >
           ← Back to Jobs
         </Link>
@@ -128,42 +134,62 @@ export function JobDetailsPage() {
   }
 
   const events = eventsQuery.data?.events ?? [];
+  const isRefreshing =
+    (jobQuery.isFetching && !jobQuery.isLoading) ||
+    (eventsQuery.isFetching && !eventsQuery.isLoading);
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-2 min-w-0">
-          <nav aria-label="Breadcrumb" className="text-xs text-[var(--text-muted)]">
-            <Link to="/jobs" className="hover:underline text-[var(--focus)]">
+      <div className="flex flex-col gap-4 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 space-y-2.5">
+          <nav
+            aria-label="Breadcrumb"
+            className="text-xs text-[var(--text-subtle)]"
+          >
+            <Link
+              to="/jobs"
+              className="font-medium text-[var(--accent)] hover:underline"
+            >
               Jobs
             </Link>{' '}
-            / <span>Job details</span>
+            <span aria-hidden="true">/</span> <span>Job details</span>
           </nav>
 
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text)] break-words">
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text)] break-words">
               {job.name}
             </h1>
             <JobStatusBadge status={job.status} />
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-            <span className="font-mono">Job ID: {job.id}</span>
+            <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-raised)] px-2 py-0.5 font-mono text-[var(--text)]">
+              <span className="text-[var(--text-subtle)]">ID:</span>
+              <span className="break-all">{job.id}</span>
+            </span>
             <button
               type="button"
               onClick={handleCopyId}
               aria-label="Copy job ID"
-              className="inline-flex items-center gap-1 rounded px-2 py-1 text-[var(--focus)] hover:bg-[var(--surface-raised)] cursor-pointer"
+              className="ql-press inline-flex min-h-8 items-center gap-1 rounded-[var(--radius-sm)] px-2 py-1 text-xs font-medium text-[var(--accent)] hover:bg-[var(--surface-hover)] cursor-pointer"
             >
-              <Copy aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>Copy</span>
+              {copiedId ? (
+                <Check
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 text-[var(--status-completed-fg)]"
+                />
+              ) : (
+                <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+              )}
+              <span>{copiedId ? 'Copied' : 'Copy'}</span>
             </button>
             <JobTypeBadge type={job.type} />
             <PriorityBadge priority={job.priority} />
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <RefetchIndicator active={isRefreshing} />
           <Button
             variant="secondary"
             size="sm"
@@ -172,7 +198,7 @@ export function JobDetailsPage() {
               void eventsQuery.refetch();
             }}
           >
-            <RefreshCw aria-hidden="true" className="h-4 w-4" />
+            <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
             <span>Refresh</span>
           </Button>
 
@@ -180,9 +206,10 @@ export function JobDetailsPage() {
             <Button
               variant="primary"
               size="sm"
+              loading={retryMutation.isPending}
               onClick={() => setRetryOpen(true)}
             >
-              <RotateCcw aria-hidden="true" className="h-4 w-4" />
+              <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Retry job</span>
             </Button>
           )}
@@ -196,7 +223,11 @@ export function JobDetailsPage() {
         </InlineAlert>
       )}
 
-      <section className="grid grid-cols-1 gap-4 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <Panel
+        as="section"
+        padding="sm"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
         <div className="sm:col-span-2 lg:col-span-1">
           <AttemptsIndicator
             attemptsMade={job.attemptsMade}
@@ -205,30 +236,30 @@ export function JobDetailsPage() {
           />
         </div>
         <div>
-          <p className="text-xs text-[var(--text-muted)]">Created</p>
+          <p className="text-xs text-[var(--text-subtle)]">Created</p>
           <p className="mt-1 text-sm text-[var(--text)]">
-            {formatDateTime(job.createdAt)}
+            <RelativeTime value={job.createdAt} />
           </p>
         </div>
         <div>
-          <p className="text-xs text-[var(--text-muted)]">Started</p>
+          <p className="text-xs text-[var(--text-subtle)]">Started</p>
           <p className="mt-1 text-sm text-[var(--text)]">
-            {formatDateTime(job.startedAt)}
+            <RelativeTime value={job.startedAt} />
           </p>
         </div>
         <div>
-          <p className="text-xs text-[var(--text-muted)]">Completed</p>
+          <p className="text-xs text-[var(--text-subtle)]">Completed</p>
           <p className="mt-1 text-sm text-[var(--text)]">
-            {formatDateTime(job.completedAt)}
+            <RelativeTime value={job.completedAt} />
           </p>
         </div>
-      </section>
+      </Panel>
 
-      <section className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-4">
+      <Panel as="section" padding="sm" className="space-y-4">
         <div
           role="tablist"
           aria-label="Job data views"
-          className="flex flex-wrap gap-2 border-b border-[var(--border)] pb-3"
+          className="flex flex-wrap gap-1 border-b border-[var(--border)] pb-3"
         >
           {[
             { id: 'overview', label: 'Overview' },
@@ -243,10 +274,10 @@ export function JobDetailsPage() {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setActiveTab(tab.id)}
-                className={`rounded-[6px] px-3 py-1.5 text-sm font-medium cursor-pointer ${
+                className={`ql-press min-h-9 rounded-[var(--radius-sm)] border px-3 py-1.5 text-xs font-medium cursor-pointer ${
                   selected
-                    ? 'bg-[var(--primary)] text-white'
-                    : 'text-[var(--text-muted)] hover:bg-[var(--surface-raised)] hover:text-[var(--text)]'
+                    ? 'border-[var(--border-strong)] bg-[var(--surface-raised)] text-[var(--text)] shadow-[var(--shadow-sm)]'
+                    : 'border-transparent text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
                 }`}
               >
                 {tab.label}
@@ -259,23 +290,25 @@ export function JobDetailsPage() {
           <div className="space-y-4">
             <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-sm">
               <div>
-                <dt className="text-xs text-[var(--text-muted)]">Run at</dt>
-                <dd className="text-[var(--text)]">
-                  {formatDateTime(job.runAt)}
+                <dt className="text-xs text-[var(--text-subtle)]">Run at</dt>
+                <dd className="mt-0.5 text-[var(--text)]">
+                  <RelativeTime value={job.runAt} />
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[var(--text-muted)]">
+                <dt className="text-xs text-[var(--text-subtle)]">
                   Backoff base
                 </dt>
-                <dd className="text-[var(--text)]">{job.backoffMs} ms</dd>
+                <dd className="mt-0.5 font-mono text-xs tabular-nums text-[var(--text)]">
+                  {job.backoffMs} ms
+                </dd>
               </div>
               <div>
-                <dt className="text-xs text-[var(--text-muted)]">
+                <dt className="text-xs text-[var(--text-subtle)]">
                   Idempotency key
                 </dt>
-                <dd className="font-mono text-xs text-[var(--text)] break-all">
-                  {job.idempotencyKey || '—'}
+                <dd className="mt-0.5 font-mono text-xs text-[var(--text)] break-all">
+                  {job.idempotencyKey || 'None'}
                 </dd>
               </div>
             </dl>
@@ -288,14 +321,19 @@ export function JobDetailsPage() {
         {activeTab === 'result' && (
           <ResultViewer result={job.result} error={job.lastError} />
         )}
-      </section>
+      </Panel>
 
-      <section className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-4">
-        <h2 className="text-lg font-semibold text-[var(--text)]">
-          Execution history
-        </h2>
+      <Panel as="section" padding="sm" className="space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-semibold tracking-tight text-[var(--text)]">
+            Execution history
+          </h2>
+          <span className="font-mono text-xs tabular-nums text-[var(--text-subtle)]">
+            {events.length} {events.length === 1 ? 'event' : 'events'}
+          </span>
+        </div>
         <EventTimeline events={events} loading={eventsQuery.isLoading} />
-      </section>
+      </Panel>
 
       <RetryConfirmationDialog
         open={retryOpen}
