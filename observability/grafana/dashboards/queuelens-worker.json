@@ -1,0 +1,259 @@
+{
+  "id": null,
+  "uid": "queuelens-worker",
+  "title": "QueueLens — Worker & Queue Telemetry",
+  "tags": ["queuelens", "worker", "mongodb"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "editable": true,
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Queued Jobs",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "queuelens-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "queuelens_queue_depth{status=\"queued\"}",
+          "legendFormat": "queued"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "yellow" },
+          "unit": "none"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Active Jobs",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "queuelens-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "queuelens_queue_depth{status=\"active\"}",
+          "legendFormat": "active"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "blue" },
+          "unit": "none"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Completed Jobs",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "queuelens-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "queuelens_queue_depth{status=\"completed\"}",
+          "legendFormat": "completed"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "green" },
+          "unit": "none"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Dead Letter Queue (Dead)",
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "queuelens-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "queuelens_queue_depth{status=\"dead\"}",
+          "legendFormat": "dead"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "red" },
+          "unit": "none"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Queue Depth Over Time",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "queuelens-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "queuelens_queue_depth",
+          "legendFormat": "{{status}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Job Execution Rate by Outcome (jobs/s)",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "queuelens-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (rate(queuelens_job_handler_duration_seconds_count[1m]))",
+          "legendFormat": "{{outcome}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Retries Scheduled (5m increase by type)",
+      "gridPos": { "x": 0, "y": 12, "w": 8, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "queuelens-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (type) (increase(queuelens_job_retries_total[5m]))",
+          "legendFormat": "{{type}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "DLQ Transitions (5m increase)",
+      "gridPos": { "x": 8, "y": 12, "w": 8, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "queuelens-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (type, outcome) (increase(queuelens_job_dlq_total[5m]))",
+          "legendFormat": "{{type}} ({{outcome}})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Expired Lease Recoveries (5m increase)",
+      "gridPos": { "x": 16, "y": 12, "w": 8, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "queuelens-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (increase(queuelens_lease_recoveries_total[5m]))",
+          "legendFormat": "{{outcome}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Handler Duration p50 / p95 by Type (s)",
+      "gridPos": { "x": 0, "y": 19, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "queuelens-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, type) (rate(queuelens_job_handler_duration_seconds_bucket[5m])))",
+          "legendFormat": "p95 {{type}}"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.50, sum by (le, type) (rate(queuelens_job_handler_duration_seconds_bucket[5m])))",
+          "legendFormat": "p50 {{type}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Claim Latency p50 / p95 by Worker Bucket (s)",
+      "gridPos": { "x": 12, "y": 19, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "queuelens-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, worker_id) (rate(queuelens_job_claim_duration_seconds_bucket[5m])))",
+          "legendFormat": "p95 {{worker_id}}"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.50, sum by (le, worker_id) (rate(queuelens_job_claim_duration_seconds_bucket[5m])))",
+          "legendFormat": "p50 {{worker_id}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Worker Claim Poll Rate by Outcome",
+      "gridPos": { "x": 0, "y": 27, "w": 24, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "queuelens-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome, worker_id) (rate(queuelens_job_claim_duration_seconds_count[1m]))",
+          "legendFormat": "{{worker_id}} · {{outcome}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        }
+      }
+    }
+  ]
+}

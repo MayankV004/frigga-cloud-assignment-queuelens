@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { Counter, Registry } from 'prom-client';
 import { describe, expect, it } from 'vitest';
 import { parseEnv } from '../../src/config/env.js';
@@ -69,5 +71,32 @@ describe('workerMetrics label compliance and env config', () => {
     });
     expect(valid.METRICS_ENABLED).toBe(true);
     expect(valid.METRICS_PORT).toBe(9101);
+  });
+
+  it('provisions Grafana dashboard using only valid registered QueueLens metric names', () => {
+    const dashboardPath = path.resolve(
+      import.meta.dirname,
+      '../../../observability/grafana/dashboards/queuelens-worker.json'
+    );
+    const dashboard = JSON.parse(fs.readFileSync(dashboardPath, 'utf8'));
+    const metrics = createWorkerMetrics({ workerId: 'dash-check' });
+    const registeredNames = new Set(
+      metrics.registry.getMetricsAsArray().map((m) => m.name)
+    );
+
+    expect(dashboard.uid).toBe('queuelens-worker');
+    expect(dashboard.panels.length).toBeGreaterThanOrEqual(6);
+
+    for (const panel of dashboard.panels) {
+      expect(panel.datasource?.uid).toBe('queuelens-prometheus');
+      for (const target of panel.targets || []) {
+        const refs = target.expr.match(/queuelens_[a-z0-9_]+/g) || [];
+        expect(refs.length).toBeGreaterThan(0);
+        for (const ref of refs) {
+          const baseName = ref.replace(/_(bucket|count|sum)$/, '');
+          expect(registeredNames.has(baseName)).toBe(true);
+        }
+      }
+    }
   });
 });

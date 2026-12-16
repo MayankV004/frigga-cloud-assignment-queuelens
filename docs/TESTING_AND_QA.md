@@ -285,7 +285,7 @@ Security checks:
 |---|---|---|---|
 | Dependency audit | `npm audit --omit=dev` | PASS | `found 0 vulnerabilities` |
 | Lint | `npm run lint` | PASS | 0 ESLint errors, 0 warnings across server and client |
-| Server unit tests | `npm test -w server` | PASS | 8 files, 26 tests passed (`metrics`, `models`, `handlerSchemas`, `retention`, `env`, `backoff`, `jobState`, `requestFingerprint`) |
+| Server unit tests | `npm test -w server` | PASS | 8 files, 27 tests passed (`metrics`, `models`, `handlerSchemas`, `retention`, `env`, `backoff`, `jobState`, `requestFingerprint`) |
 | Client UI tests | `npm test -w client` | PASS | 11 files, 16 tests passed (`App`, `LoginPage`, `DashboardPage`, `JobsPage`, `CreateJobDialog`, `JobDetailsPage`, `DLQPage`, `JobFilters`, `JobStatusBadge`, `EventTimeline`, `formatters`) |
 | Server integration tests | `RATE_LIMIT_ENABLED=false MONGODB_TEST_URI='mongodb://127.0.0.1:27017/queuelens_test?replicaSet=rs0' npm run test:integration` | PASS | 8 files, 43 tests passed (`auth`, `jobsApi`, `retryAndDlq`, `leaseRecovery`, `workerClaim`, `retention`, `metrics`, `health`) |
 | Production build | `npm run build` | PASS | Built `client/dist/index.html` (0.50 kB), CSS (25.36 kB), JS (364.67 kB) |

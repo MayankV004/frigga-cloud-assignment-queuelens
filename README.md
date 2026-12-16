@@ -187,6 +187,24 @@ Because the worker runs in its own OS process separate from the Express API, wor
 curl -H "Authorization: Bearer $METRICS_AUTH_TOKEN" http://127.0.0.1:9101/metrics
 ```
 
+### Grafana dashboard (live visualization)
+
+QueueLens includes an optional Docker Compose `observability` profile ([`docker-compose.yml`](./docker-compose.yml) + [`observability/`](./observability/)) that runs Prometheus (`:9090`) and Grafana (`:3001`) with a pre-provisioned **`QueueLens — Worker & Queue Telemetry`** dashboard (`5s` auto-refresh):
+
+1. In `.env`, ensure metrics are enabled and reachable from Docker Prometheus:
+   ```dotenv
+   METRICS_ENABLED=true
+   METRICS_HOST=0.0.0.0
+   METRICS_PORT=9101
+   METRICS_AUTH_TOKEN=replace-with-local-metrics-token
+   ```
+2. Start the worker on host (`npm run dev:worker`) and boot Prometheus + Grafana:
+   ```bash
+   docker compose --profile observability up -d
+   ```
+3. Open **http://localhost:3001** (default credentials `admin` / `admin`, configurable via `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD`) → **Dashboards → QueueLens → QueueLens — Worker & Queue Telemetry**.
+4. Stop the observability containers anytime with `docker compose --profile observability stop prometheus grafana` (or `down` without `-v`).
+
 ---
 
 ## Engineering documentation & changelog
@@ -213,7 +231,7 @@ Backlog items from [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md
 - **`L-003`:** Queue cancellation and pause/resume controls.
 - **`L-005`:** Organisation and team role-based access control.
 - **`L-006`:** Per-type concurrency caps, priority aging, and multi-tenant fairness.
-- **`L-007` (deferred portion):** OpenTelemetry distributed tracing and Grafana dashboards (Prometheus worker metrics endpoint is implemented).
+- **`L-007` (deferred portion):** OpenTelemetry distributed tracing (Prometheus worker `/metrics` endpoint and provisioned Grafana dashboard are implemented).
 - **`L-008`:** Redis / BullMQ comparison adapter.
 - **`L-009`:** Public SDK and outbound webhook callbacks.
 - **`L-010`:** Recharts time-series dashboard visualizations beyond status `StatCard`s.

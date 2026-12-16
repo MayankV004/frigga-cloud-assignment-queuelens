@@ -12,7 +12,7 @@ Six instruments are exposed:
 - `queuelens_lease_recoveries_total` (Counter: `outcome`, `worker_id`)
 - `queuelens_queue_depth` (Gauge: `status`), evaluated on scrape via MongoDB `db.command({ count: 'jobs', query: { status } })` (`COUNT_SCAN` on `status_1_priority_-1_createdAt_1_runAt_1`, `totalDocsExamined: 0`).
 
-All worker IDs are mapped deterministically via FNV-1a into 8 fixed buckets (`bucket-0`..`bucket-7`), and `assertMetricLabelCompliance` forbids high-cardinality IDs (`jobId`, `userId`, `lockToken`). Counters increment only after MongoDB transitions commit so `WriteConflict` transaction retries never double-count.
+All worker IDs are mapped deterministically via FNV-1a into 8 fixed buckets (`bucket-0`..`bucket-7`), and `assertMetricLabelCompliance` forbids high-cardinality IDs (`jobId`, `userId`, `lockToken`). Counters increment only after MongoDB transitions commit so `WriteConflict` transaction retries never double-count. An optional `docker compose --profile observability up -d` stack (`observability/`) provisions Prometheus (`:9090`) and Grafana (`:3001`, 12-panel `QueueLens — Worker & Queue Telemetry` dashboard) scraping `/metrics` with the bearer token from `.env`.
 
 ## 2. Why This Design Over Alternatives
 

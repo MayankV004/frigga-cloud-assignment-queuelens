@@ -194,8 +194,19 @@ queuelens/
 │   ├── TESTING_AND_QA.md
 │   ├── IMPLEMENTATION_PLAN.md
 │   └── CODING_AGENT_PROMPT.md
+├── observability/                            # Optional Prometheus + Grafana Compose observability stack
+│   ├── prometheus/
+│   │   └── prometheus.yml                    # Scrapes worker /metrics with bearer credentials file
+│   └── grafana/
+│       ├── provisioning/
+│       │   ├── datasources/
+│       │   │   └── prometheus.yml            # Auto-provisions Prometheus datasource
+│       │   └── dashboards/
+│       │       └── dashboards.yml            # Auto-loads dashboards from /var/lib/grafana/dashboards
+│       └── dashboards/
+│           └── queuelens-worker.json         # QueueLens — Worker & Queue Telemetry dashboard
 ├── CHANGELOG.md                              # Versioned changes across P0–P7c
-├── docker-compose.yml                       # Single-node MongoDB rs0 replica set for local dev
+├── docker-compose.yml                       # Single-node MongoDB rs0 + optional observability profile
 ├── .env.example                             # Names/descriptions only; no secrets
 ├── .gitignore
 ├── .nvmrc                                   # 26 (or exact selected Node 26 patch)
@@ -292,7 +303,7 @@ RETENTION_BATCH_SIZE=100
 RETENTION_BATCH_PAUSE_MS=50
 RETENTION_INTERVAL_MS=3600000
 
-# Worker Prometheus metrics ([DEFAULT ASSUMED] isolated loopback port + bearer token)
+# Worker Prometheus metrics ([DEFAULT ASSUMED] bearer-protected port; use 0.0.0.0 if scraping from Docker Prometheus)
 METRICS_ENABLED=true
 METRICS_HOST=127.0.0.1
 METRICS_PORT=9101
