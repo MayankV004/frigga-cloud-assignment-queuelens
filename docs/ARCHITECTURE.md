@@ -643,8 +643,9 @@ GitHub Actions on pull request and push to `main`:
 3. Boot `mongo:8` service container with `--replSet rs0` and initialize `rs.initiate(...)`.
 4. Run backend unit and integration tests (`RATE_LIMIT_ENABLED=false npm run test:integration -w server`).
 5. Run frontend unit tests.
-6. Build React app.
-7. Upload test output as workflow artifacts if useful.
+6. Build React app (`client/dist`).
+7. Install Playwright Chromium and execute browser E2E suite (`npm run test:e2e`) against the built production app, Express API, separate worker, and Docker `rs0` MongoDB (`RATE_LIMIT_ENABLED=false`, isolated `queuelens_e2e` database `[DEFAULT ASSUMED]`, `E2E_PORT=5055` `[DEFAULT ASSUMED]`).
+8. Upload Playwright traces, screenshots, and videos on workflow failure (`if: failure()`).
 
 ## 17. Architecture Decision Records (ADRs)
 

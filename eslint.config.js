@@ -9,7 +9,7 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ['server/**/*.js', 'eslint.config.js'],
+    files: ['server/**/*.js', 'eslint.config.js', 'client/e2e/**/*.js', 'client/playwright.config.js'],
     languageOptions: {
       ecmaVersion: 2026,
       sourceType: 'module',
