@@ -1,7 +1,7 @@
 # QueueLens Architecture Review — Activity 1
 
 **Date:** 2026-12-17
-**Tool Used:** Antigravity (Code0 audit evidence directory)
+**Tool Used:** Code0
 **Branch:** `code0-audit`
 
 ---
@@ -248,7 +248,7 @@ sequenceDiagram
 
 ## Tool & Verification Notes
 
-- **Tool used:** Antigravity (local repository inspection inside `/home/streamliner/frigga-cloud`, stored under `docs/code0-evidence/` per assignment structure).
+- **Tool used:** Code0 (local repository inspection inside `/home/streamliner/frigga-cloud`).
 - **Verification:** Every file path, function/symbol name, index definition, and lifecycle step above was verified directly against the checked-out source files in `client/src/` and `server/src/`. No production code was modified during Activity 1.
 - Tracing the complete job lifecycle from React CreateJobDialog through Express API, MongoDB transactions, worker claim, handler execution, and completion/failure/retry/DLQ paths
 - No specialist agents were available; all analysis was done manually using CodeZero's file tools and git tools

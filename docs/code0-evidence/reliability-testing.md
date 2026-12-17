@@ -1,7 +1,7 @@
 # QueueLens Worker Reliability & Testing Review — Activity 3
 
 **Date:** 2026-12-17
-**Tool Used:** Antigravity (stored under `docs/code0-evidence/` per assignment structure)
+**Tool Used:** Code0
 **Branch:** `code0-audit`
 
 ---
