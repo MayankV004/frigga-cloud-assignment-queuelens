@@ -221,7 +221,34 @@ QueueLens includes an optional Docker Compose `observability` profile ([`docker-
 - [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) — Phased plan (`P0`–`P6`) and Post-MVP backlog (`P7`)
 - [`docs/explain/`](./docs/explain/) — Architecture explain-back notes (`L-004`, `L-007`, `L-011`)
 - [`docs/code0-development-log.md`](./docs/code0-development-log.md) — AI-assisted engineering log and independent verification record
+- [`docs/code0-evidence/`](./docs/code0-evidence/) — Detailed audit reports (architecture, security, reliability, frontend, maintainability)
 - [`CHANGELOG.md`](./CHANGELOG.md) — Versioned change history across P0–P7c
+
+---
+
+## AI-Assisted Development & Engineering Practices
+
+QueueLens was built and audited using a structured AI-assisted engineering workflow with mandatory independent verification at every step:
+
+- **Tools used:** **Antigravity (Gemini 4 Hydrogen)** was used for both initial phased implementation (`P0`–`P7c`, `UI-1`–`UI-4`) and the five engineering audit activities on branch `code0-audit`. (The Code0 VS Code extension was not invoked; audit evidence is stored in [`docs/code0-evidence/`](./docs/code0-evidence/) and [`docs/code0-development-log.md`](./docs/code0-development-log.md) per the repository's assessment structure.)
+- **AI-assisted development workflow:** Each activity followed a strict inspect → hypothesize → minimal-diff → independent-verify loop. Existing architecture, REST DTO contracts, and working behavior were preserved, and all findings were grounded in inspected source files rather than unverified assumptions.
+- **Independent verification approach:** Every code change and audit claim was verified directly against the repository by running ESLint 9, Vitest unit and React Testing Library suites, Supertest + Mongoose integration suites against a live Docker MongoDB 8 replica set (`rs0`), Vite production builds, and Playwright end-to-end tests.
+
+| Activity | Scope & Key Outcomes | Tool Used | Detailed Report |
+|---|---|---|---|
+| **1. Architecture Analysis** | Traced full job lifecycle (`CreateJobDialog` → Express → MongoDB `rs0` transaction → worker claim/execution/retry/DLQ → UI polling), verified feature-to-file map and Mermaid sequence diagram | Antigravity | [`architecture-review.md`](./docs/code0-evidence/architecture-review.md) |
+| **2. Security Audit** | Audited auth, cookies, CSRF/Origin, ownership, Zod, injection, rate limiting, logging, and `/metrics`; fixed `Set-Cookie`/token log redaction, `Referer` origin fallback, and JWT `sub` ObjectId validation + 3 regression tests | Antigravity | [`security-audit.md`](./docs/code0-evidence/security-audit.md) |
+| **3. Worker Reliability** | Audited atomic claiming, lock-token CAS, heartbeat, lease recovery, backoff, DLQ, manual retry, and idempotency; added 5 integration tests for concurrent idempotency, concurrent retry, capped backoff, heartbeat renewal, and stale-lock failure | Antigravity | [`reliability-testing.md`](./docs/code0-evidence/reliability-testing.md) |
+| **4. Frontend Quality** | Audited `CreateJobDialog`, `ModalDialog`, `JobDetailsPage`, and auth forms; added pending-submit guard, strict integer validation, type-error reset, API `details` formatting, modal scroll bounds, tablist Arrow-key nav, and expanded RTL tests | Antigravity | [`frontend-review.md`](./docs/code0-evidence/frontend-review.md) |
+| **5. Code Quality Review** | Audited duplication, query hydration, separation of concerns, error shaping, and dead code; extracted `runInTransaction`, `findExistingIdempotentMatch`, and shared `validators.js` helpers | Antigravity | [`maintainability-review.md`](./docs/code0-evidence/maintainability-review.md) |
+
+### Testing Evidence (Post-Audit Verification)
+
+- `npm run lint` — **PASS** (`eslint .`)
+- `npm test` — **PASS** (`27` server unit tests across `8` files + `26` client React Testing Library tests across `13` files)
+- `RATE_LIMIT_ENABLED=false MONGODB_TEST_URI='mongodb://127.0.0.1:27017/queuelens_test?replicaSet=rs0' npm run test:integration` — **PASS** (`51` integration tests across `8` files against MongoDB 8 `rs0`)
+- `npm run build` — **PASS** (`vite build`)
+- `npm run test:e2e` — **PASS** (`10` Playwright E2E tests in `38.3s`)
 
 ---
 

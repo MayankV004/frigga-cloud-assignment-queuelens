@@ -3,7 +3,7 @@ import { AppError } from '../utils/AppError.js';
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 /**
- * Verify Origin header matches APP_ORIGIN when present on state-changing requests.
+ * Verify Origin (or Referer when Origin is absent) matches APP_ORIGIN on state-changing requests.
  * @param {{ APP_ORIGIN: string }} env
  */
 export function createRequireSameOrigin(env) {
@@ -13,8 +13,22 @@ export function createRequireSameOrigin(env) {
     }
 
     const origin = req.get('origin');
-    if (origin && origin !== env.APP_ORIGIN) {
-      return next(new AppError(403, 'FORBIDDEN', 'Untrusted request origin.'));
+    if (origin) {
+      if (origin !== env.APP_ORIGIN) {
+        return next(new AppError(403, 'FORBIDDEN', 'Untrusted request origin.'));
+      }
+      return next();
+    }
+
+    const referer = req.get('referer');
+    if (referer) {
+      try {
+        if (new URL(referer).origin !== env.APP_ORIGIN) {
+          return next(new AppError(403, 'FORBIDDEN', 'Untrusted request origin.'));
+        }
+      } catch {
+        return next(new AppError(403, 'FORBIDDEN', 'Untrusted request origin.'));
+      }
     }
 
     return next();

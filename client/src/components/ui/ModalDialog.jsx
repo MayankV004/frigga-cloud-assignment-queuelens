@@ -44,7 +44,7 @@ export function ModalDialog({
       ref={dialogRef}
       aria-labelledby={titleId}
       onCancel={handleCancel}
-      className={`ql-dialog m-auto w-[calc(100%-1.5rem)] ${maxWidthClass} rounded-[var(--radius-xl)] p-0`}
+      className={`ql-dialog m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] overflow-y-auto ${maxWidthClass} rounded-[var(--radius-xl)] p-0`}
     >
       <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] px-5 py-3.5">
         <h2

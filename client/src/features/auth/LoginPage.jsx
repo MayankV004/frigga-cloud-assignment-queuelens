@@ -7,10 +7,9 @@ import { InlineAlert } from '../../components/ui/InlineAlert.jsx';
 import { Input } from '../../components/ui/Input.jsx';
 import { useCurrentUser } from '../../hooks/useCurrentUser.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
+import { isValidEmail } from '../../lib/validators.js';
 import { AuthLayout } from './AuthLayout.jsx';
 import { useInsideAuthLayout } from './authLayoutContext.js';
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function LoginPage() {
   useDocumentTitle('Sign in');
@@ -31,7 +30,7 @@ export function LoginPage() {
   const validateForm = () => {
     const errors = {};
     const trimmedEmail = email.trim();
-    if (!trimmedEmail || !EMAIL_RE.test(trimmedEmail)) {
+    if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
       errors.email = 'Enter a valid email address.';
     }
     if (!password) {

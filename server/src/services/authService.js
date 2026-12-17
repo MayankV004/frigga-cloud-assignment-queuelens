@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { SignJWT, jwtVerify } from 'jose';
+import mongoose from 'mongoose';
 import { User, toUserDto } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 
@@ -111,11 +112,17 @@ export async function verifySessionToken(token, env) {
     throw new AppError(401, 'UNAUTHENTICATED', 'Authentication required.');
   }
 
-  if (typeof payload.sub !== 'string' || !Number.isInteger(payload.authVersion)) {
+  if (
+    typeof payload.sub !== 'string' ||
+    !mongoose.Types.ObjectId.isValid(payload.sub) ||
+    !Number.isInteger(payload.authVersion)
+  ) {
     throw new AppError(401, 'UNAUTHENTICATED', 'Authentication required.');
   }
 
-  const user = await User.findById(payload.sub);
+  const user = await User.findById(payload.sub)
+    .select('name email authVersion createdAt')
+    .lean();
   if (!user || user.authVersion !== payload.authVersion) {
     throw new AppError(401, 'UNAUTHENTICATED', 'Authentication required.');
   }

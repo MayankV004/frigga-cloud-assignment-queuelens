@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, RefreshCw, RotateCcw } from 'lucide-react';
@@ -25,8 +25,15 @@ import {
 } from './jobsApi.js';
 import { RetryConfirmationDialog } from './RetryConfirmationDialog.jsx';
 
+const DETAIL_TABS = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'payload', label: 'Payload' },
+  { id: 'result', label: 'Result / Error' },
+];
+
 export function JobDetailsPage() {
   const { jobId } = useParams();
+  const tabsId = useId();
   const qc = useQueryClient();
   const { showToast } = useToast();
 
@@ -257,19 +264,32 @@ export function JobDetailsPage() {
           role="tablist"
           aria-label="Job data views"
           className="flex flex-wrap gap-4 border-b border-[var(--border)]"
+          onKeyDown={(event) => {
+            if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') {
+              return;
+            }
+            event.preventDefault();
+            const currentIdx = DETAIL_TABS.findIndex((t) => t.id === activeTab);
+            const delta = event.key === 'ArrowRight' ? 1 : -1;
+            const nextTab =
+              DETAIL_TABS[
+                (currentIdx + delta + DETAIL_TABS.length) % DETAIL_TABS.length
+              ];
+            setActiveTab(nextTab.id);
+            document.getElementById(`${tabsId}-tab-${nextTab.id}`)?.focus();
+          }}
         >
-          {[
-            { id: 'overview', label: 'Overview' },
-            { id: 'payload', label: 'Payload' },
-            { id: 'result', label: 'Result / Error' },
-          ].map((tab) => {
+          {DETAIL_TABS.map((tab) => {
             const selected = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
+                id={`${tabsId}-tab-${tab.id}`}
                 type="button"
                 role="tab"
+                tabIndex={selected ? 0 : -1}
                 aria-selected={selected}
+                aria-controls={`${tabsId}-panel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
                 className={`ql-press -mb-px min-h-9 border-b-2 pb-2 text-[13px] font-medium cursor-pointer ${
                   selected
@@ -284,7 +304,12 @@ export function JobDetailsPage() {
         </div>
 
         {activeTab === 'overview' && (
-          <div className="space-y-5">
+          <div
+            id={`${tabsId}-panel-overview`}
+            role="tabpanel"
+            aria-labelledby={`${tabsId}-tab-overview`}
+            className="space-y-5"
+          >
             <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3 text-sm">
               <div>
                 <dt className="text-xs text-[var(--text-subtle)]">Run at</dt>
@@ -313,10 +338,24 @@ export function JobDetailsPage() {
           </div>
         )}
 
-        {activeTab === 'payload' && <PayloadViewer payload={job.payload} />}
+        {activeTab === 'payload' && (
+          <div
+            id={`${tabsId}-panel-payload`}
+            role="tabpanel"
+            aria-labelledby={`${tabsId}-tab-payload`}
+          >
+            <PayloadViewer payload={job.payload} />
+          </div>
+        )}
 
         {activeTab === 'result' && (
-          <ResultViewer result={job.result} error={job.lastError} />
+          <div
+            id={`${tabsId}-panel-result`}
+            role="tabpanel"
+            aria-labelledby={`${tabsId}-tab-result`}
+          >
+            <ResultViewer result={job.result} error={job.lastError} />
+          </div>
         )}
       </section>
 

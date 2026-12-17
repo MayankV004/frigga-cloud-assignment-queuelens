@@ -11,9 +11,46 @@ import { Select } from '../../components/ui/Select.jsx';
 import { useToast } from '../../hooks/useToast.js';
 import { localDateTimeToUtcIso } from '../../lib/formatters.js';
 import { queryKeys } from '../../lib/queryKeys.js';
+import { isValidEmail, parseStrictInteger } from '../../lib/validators.js';
 import { createJob } from './jobsApi.js';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const FIELD_ID_MAP = {
+  name: 'job-name',
+  to: 'payload-to',
+  subject: 'payload-subject',
+  bodyPreview: 'payload-body-preview',
+  reportName: 'payload-report-name',
+  fileName: 'payload-file-name',
+  width: 'payload-width',
+  height: 'payload-height',
+  maxAttempts: 'job-max-attempts',
+  backoffMs: 'job-backoff',
+  runAtLocal: 'job-run-at',
+  durationMs: 'job-duration-ms',
+  failUntilAttempt: 'job-fail-until',
+};
+
+const TYPE_PAYLOAD_ERROR_KEYS = [
+  'to',
+  'subject',
+  'bodyPreview',
+  'reportName',
+  'fileName',
+  'width',
+  'height',
+];
+
+function formatApiErrorMessage(err) {
+  const baseMessage = err?.message || 'Could not create job. Try again.';
+  if (!Array.isArray(err?.details) || err.details.length === 0) {
+    return baseMessage;
+  }
+  const detailText = err.details
+    .map((item) => item?.message)
+    .filter(Boolean)
+    .join(' ');
+  return detailText ? `${baseMessage} ${detailText}` : baseMessage;
+}
 
 const INITIAL_STATE = {
   name: '',
@@ -43,6 +80,7 @@ function describeField(id, { error, hint } = {}) {
 
 export function CreateJobDialog({ open, onClose, onCreated }) {
   const titleId = useId();
+  const advancedPanelId = useId();
   const qc = useQueryClient();
   const { showToast } = useToast();
 
@@ -67,12 +105,22 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
       onCreated?.(job);
     },
     onError: (err) => {
-      setServerError(err?.message || 'Could not create job. Try again.');
+      setServerError(formatApiErrorMessage(err));
     },
   });
 
   const updateField = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
+    if (key === 'type') {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        for (const payloadKey of TYPE_PAYLOAD_ERROR_KEYS) {
+          delete next[payloadKey];
+        }
+        return next;
+      });
+      return;
+    }
     if (fieldErrors[key]) {
       setFieldErrors((prev) => ({ ...prev, [key]: undefined }));
     }
@@ -90,7 +138,7 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
       const to = form.to.trim();
       const subject = form.subject.trim();
       const bodyPreview = form.bodyPreview.trim();
-      if (!EMAIL_RE.test(to)) errors.to = 'Enter a valid recipient email.';
+      if (!isValidEmail(to)) errors.to = 'Enter a valid recipient email.';
       if (!subject || subject.length > 120) {
         errors.subject = 'Subject must be 1–120 characters.';
       }
@@ -106,46 +154,51 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
       payload = { reportName };
     } else if (form.type === 'RESIZE_IMAGE') {
       const fileName = form.fileName.trim();
-      const width = Number(form.width);
-      const height = Number(form.height);
+      const width = parseStrictInteger(form.width, { min: 1, max: 4000 });
+      const height = parseStrictInteger(form.height, { min: 1, max: 4000 });
       if (!fileName || fileName.length > 120) {
         errors.fileName = 'File name must be 1–120 characters.';
       }
-      if (!Number.isInteger(width) || width < 1 || width > 4000) {
+      if (width === null) {
         errors.width = 'Width must be an integer 1–4000.';
       }
-      if (!Number.isInteger(height) || height < 1 || height > 4000) {
+      if (height === null) {
         errors.height = 'Height must be an integer 1–4000.';
       }
       payload = { fileName, width, height };
     }
 
-    const durationMs = Number(form.durationMs);
-    if (!Number.isInteger(durationMs) || durationMs < 0 || durationMs > 10000) {
+    const durationMs = parseStrictInteger(form.durationMs, {
+      min: 0,
+      max: 10000,
+    });
+    if (durationMs === null) {
       errors.durationMs = 'Duration must be an integer 0–10000 ms.';
     } else {
       payload.durationMs = durationMs;
     }
 
-    const failUntilAttempt = Number(form.failUntilAttempt);
-    if (
-      !Number.isInteger(failUntilAttempt) ||
-      failUntilAttempt < 0 ||
-      failUntilAttempt > 5
-    ) {
+    const failUntilAttempt = parseStrictInteger(form.failUntilAttempt, {
+      min: 0,
+      max: 5,
+    });
+    if (failUntilAttempt === null) {
       errors.failUntilAttempt = 'Fail-until attempt must be an integer 0–5.';
     } else if (failUntilAttempt > 0) {
       payload.failUntilAttempt = failUntilAttempt;
     }
 
-    const priority = Number(form.priority);
-    const maxAttempts = Number(form.maxAttempts);
-    const backoffMs = Number(form.backoffMs);
+    const priority = parseStrictInteger(form.priority, { min: 1, max: 5 }) ?? 3;
+    const maxAttempts = parseStrictInteger(form.maxAttempts, { min: 1, max: 5 });
+    const backoffMs = parseStrictInteger(form.backoffMs, {
+      min: 100,
+      max: 60000,
+    });
 
-    if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 5) {
+    if (maxAttempts === null) {
       errors.maxAttempts = 'Max attempts must be an integer 1–5.';
     }
-    if (!Number.isInteger(backoffMs) || backoffMs < 100 || backoffMs > 60000) {
+    if (backoffMs === null) {
       errors.backoffMs = 'Base retry delay must be 100–60000 ms.';
     }
 
@@ -158,11 +211,15 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
 
     const serializedSize = new Blob([JSON.stringify(payload)]).size;
     if (serializedSize > 16384) {
-      errors.name = 'Payload exceeds the 16 KiB limit.';
+      return {
+        errors,
+        formError: 'Payload exceeds the 16 KiB limit.',
+        body: null,
+      };
     }
 
     if (Object.keys(errors).length > 0) {
-      return { errors, body: null };
+      return { errors, formError: '', body: null };
     }
 
     const trimmedKey = form.idempotencyKey.trim();
@@ -177,16 +234,36 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
       ...(trimmedKey ? { idempotencyKey: trimmedKey } : {}),
     };
 
-    return { errors: null, body };
+    return { errors: null, formError: '', body };
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    if (mutation.isPending) {
+      return;
+    }
     setServerError('');
 
-    const { errors, body } = buildAndValidateRequest();
-    if (errors) {
-      setFieldErrors(errors);
+    const { errors, formError, body } = buildAndValidateRequest();
+    if (errors || formError) {
+      const nextErrors = errors || {};
+      setFieldErrors(nextErrors);
+      if (formError) {
+        setServerError(formError);
+      }
+      const firstErrorKey = Object.keys(nextErrors).find(
+        (key) => nextErrors[key] && FIELD_ID_MAP[key]
+      );
+      if (firstErrorKey) {
+        if (
+          (firstErrorKey === 'durationMs' ||
+            firstErrorKey === 'failUntilAttempt') &&
+          !showAdvanced
+        ) {
+          setShowAdvanced(true);
+        }
+        document.getElementById(FIELD_ID_MAP[firstErrorKey])?.focus();
+      }
       return;
     }
 
@@ -494,6 +571,7 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
           <button
             type="button"
             aria-expanded={showAdvanced}
+            aria-controls={advancedPanelId}
             onClick={() => setShowAdvanced((v) => !v)}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
           >
@@ -506,7 +584,10 @@ export function CreateJobDialog({ open, onClose, onCreated }) {
           </button>
 
           {showAdvanced && (
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-raised)] p-3.5">
+            <div
+              id={advancedPanelId}
+              className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-raised)] p-3.5"
+            >
               <FormField
                 label="Idempotency key"
                 htmlFor="job-idempotency-key"
