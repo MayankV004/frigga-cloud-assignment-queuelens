@@ -249,4 +249,40 @@ describe('Lease recovery, heartbeat, lock-loss abort, and shutdown integration',
     const finished = await Job.findOne({ name: 'Graceful shutdown job' }).lean();
     expect(finished.status).toBe('completed');
   });
+
+  it('renews active lease via heartbeat so LeaseRecovery does not expire long-running job', async () => {
+    const user = await createSeedUser();
+    const job = await Job.create({
+      createdBy: user._id,
+      name: 'Heartbeat renewal job',
+      type: 'GENERATE_REPORT',
+      payload: { reportName: 'Heartbeat', durationMs: 260 },
+    });
+
+    const claimed = await claimNextJob({
+      workerId: 'worker-hb',
+      leaseMs: 140,
+    });
+    const initialLockedUntil = claimed.lockedUntil.getTime();
+
+    const processingPromise = processClaimedJob(claimed, {
+      workerId: 'worker-hb',
+      leaseMs: 140,
+      heartbeatMs: 40,
+      handlerTimeoutMs: 5000,
+    });
+
+    // Wait past initial leaseMs while heartbeat keeps renewing lockedUntil
+    await new Promise((resolve) => setTimeout(resolve, 170));
+    const midRecovery = await recoverExpiredLeases();
+    expect(midRecovery.recovered).toBe(0);
+
+    const midDoc = await Job.findById(job._id).lean();
+    expect(midDoc.status).toBe('active');
+    expect(midDoc.lockedUntil.getTime()).toBeGreaterThan(initialLockedUntil);
+
+    const outcome = await processingPromise;
+    expect(outcome.status).toBe('completed');
+    expect(await JobEvent.countDocuments({ jobId: job._id, eventType: 'LEASE_EXPIRED' })).toBe(0);
+  });
 });

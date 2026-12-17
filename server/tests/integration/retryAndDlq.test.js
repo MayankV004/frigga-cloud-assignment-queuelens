@@ -379,4 +379,156 @@ describe('Retry, DLQ, idempotency, timeout, and manual retry integration', () =>
     expect(winningPlan).toContain('IXSCAN');
     expect(winningPlan).toContain('status_1_priority_-1_createdAt_1_runAt_1');
   });
+
+  it('handles concurrent idempotency requests atomically (201+200 replay and 201+409 conflict)', async () => {
+    const { cookie } = await registerAndGetCookie(app, 'concurrent-idem@example.test');
+
+    const matchingBody = {
+      name: 'Concurrent identical job',
+      type: 'GENERATE_REPORT',
+      payload: { reportName: 'Concurrent' },
+      priority: 3,
+      idempotencyKey: 'concurrent-idem-same',
+    };
+
+    const [resA, resB] = await Promise.all([
+      request(app).post('/api/jobs').set('Cookie', [cookie]).send(matchingBody),
+      request(app).post('/api/jobs').set('Cookie', [cookie]).send(matchingBody),
+    ]);
+
+    const statuses = [resA.status, resB.status].sort((a, b) => a - b);
+    expect(statuses).toEqual([200, 201]);
+    expect(resA.body.data.job.id).toBe(resB.body.data.job.id);
+    expect(
+      await Job.countDocuments({ idempotencyKey: 'concurrent-idem-same' })
+    ).toBe(1);
+    expect(
+      await JobEvent.countDocuments({
+        jobId: resA.body.data.job.id,
+        eventType: 'JOB_CREATED',
+      })
+    ).toBe(1);
+
+    const conflictKey = 'concurrent-idem-conflict';
+    const [resC1, resC2] = await Promise.all([
+      request(app)
+        .post('/api/jobs')
+        .set('Cookie', [cookie])
+        .send({
+          name: 'Concurrent conflict job',
+          type: 'GENERATE_REPORT',
+          payload: { reportName: 'C1' },
+          priority: 2,
+          idempotencyKey: conflictKey,
+        }),
+      request(app)
+        .post('/api/jobs')
+        .set('Cookie', [cookie])
+        .send({
+          name: 'Concurrent conflict job',
+          type: 'GENERATE_REPORT',
+          payload: { reportName: 'C1' },
+          priority: 5,
+          idempotencyKey: conflictKey,
+        }),
+    ]);
+
+    const conflictStatuses = [resC1.status, resC2.status].sort((a, b) => a - b);
+    expect(conflictStatuses).toEqual([201, 409]);
+    const conflictRes = resC1.status === 409 ? resC1 : resC2;
+    expect(conflictRes.body.error.code).toBe('IDEMPOTENCY_CONFLICT');
+    expect(await Job.countDocuments({ idempotencyKey: conflictKey })).toBe(1);
+  });
+
+  it('allows only one concurrent manual retry on a dead job (200 + 409)', async () => {
+    const { cookie, user } = await registerAndGetCookie(
+      app,
+      'concurrent-retry@example.test'
+    );
+
+    const deadJob = await Job.create({
+      createdBy: user.id,
+      name: 'Dead concurrent retry',
+      type: 'GENERATE_REPORT',
+      payload: { reportName: 'ConcurrentRetry', failUntilAttempt: 3 },
+      status: 'dead',
+      attemptsMade: 3,
+      maxAttempts: 3,
+      deadAt: new Date(),
+    });
+
+    const [r1, r2] = await Promise.all([
+      request(app).post(`/api/jobs/${deadJob._id}/retry`).set('Cookie', [cookie]),
+      request(app).post(`/api/jobs/${deadJob._id}/retry`).set('Cookie', [cookie]),
+    ]);
+
+    const statuses = [r1.status, r2.status].sort((a, b) => a - b);
+    expect(statuses).toEqual([200, 409]);
+
+    const okRes = r1.status === 200 ? r1 : r2;
+    const errRes = r1.status === 409 ? r1 : r2;
+    expect(okRes.body.data.job.status).toBe('queued');
+    expect(okRes.body.data.job.retryGeneration).toBe(1);
+    expect(okRes.body.data.job.payload.failUntilAttempt).toBe(0);
+    expect(errRes.body.error.code).toBe('JOB_NOT_RETRYABLE');
+    expect(
+      await JobEvent.countDocuments({
+        jobId: deadJob._id,
+        eventType: 'MANUAL_RETRY',
+      })
+    ).toBe(1);
+  });
+
+  it('applies capped multi-attempt exponential backoff across consecutive retries', async () => {
+    const { cookie } = await registerAndGetCookie(app, 'backoff-multi@example.test');
+    const t0 = new Date('2026-12-16T06:00:00.000Z');
+
+    await request(app)
+      .post('/api/jobs')
+      .set('Cookie', [cookie])
+      .send({
+        name: 'Multi-attempt capped backoff',
+        type: 'GENERATE_REPORT',
+        payload: { reportName: 'Backoff', durationMs: 0, failUntilAttempt: 2 },
+        maxAttempts: 3,
+        backoffMs: 1000,
+        runAt: t0.toISOString(),
+      });
+
+    // Attempt 1 fails -> delay = min(1000 * 2^0, 1500) = 1000ms
+    const c1 = await claimNextJob({ workerId: 'w-bo', leaseMs: 15000, now: t0 });
+    const o1 = await processClaimedJob(c1, {
+      workerId: 'w-bo',
+      maxBackoffMs: 1500,
+      nowFn: () => t0,
+    });
+    expect(o1.status).toBe('retry_scheduled');
+    expect(o1.job.runAt.toISOString()).toBe(
+      new Date(t0.getTime() + 1000).toISOString()
+    );
+
+    // Attempt 2 fails -> raw 1000 * 2^1 = 2000ms, capped at 1500ms
+    const t1 = new Date(t0.getTime() + 1000);
+    const c2 = await claimNextJob({ workerId: 'w-bo', leaseMs: 15000, now: t1 });
+    const o2 = await processClaimedJob(c2, {
+      workerId: 'w-bo',
+      maxBackoffMs: 1500,
+      nowFn: () => t1,
+    });
+    expect(o2.status).toBe('retry_scheduled');
+    expect(o2.job.runAt.toISOString()).toBe(
+      new Date(t1.getTime() + 1500).toISOString()
+    );
+
+    // Attempt 3 succeeds
+    const t2 = new Date(t1.getTime() + 1500);
+    const c3 = await claimNextJob({ workerId: 'w-bo', leaseMs: 15000, now: t2 });
+    const o3 = await processClaimedJob(c3, {
+      workerId: 'w-bo',
+      maxBackoffMs: 1500,
+      nowFn: () => t2,
+    });
+    expect(o3.status).toBe('completed');
+    expect(o3.job.attemptsMade).toBe(3);
+  });
 });

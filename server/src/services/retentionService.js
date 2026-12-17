@@ -1,6 +1,6 @@
-import mongoose from 'mongoose';
 import { Job } from '../models/Job.js';
 import { JobEvent } from '../models/JobEvent.js';
+import { runInTransaction } from '../utils/transaction.js';
 
 const MS_PER_HOUR = 3_600_000;
 const MS_PER_DAY = 86_400_000;
@@ -51,15 +51,8 @@ async function deleteTerminalBatch({ query, batchSize }) {
   }
 
   const candidateIds = candidates.map((doc) => doc._id);
-  const session = await mongoose.startSession();
-  let deletedJobs = 0;
-  let deletedEvents = 0;
-
-  try {
-    await session.withTransaction(async () => {
-      deletedJobs = 0;
-      deletedEvents = 0;
-
+  const { deletedJobs, deletedEvents } = await runInTransaction(
+    async (session) => {
       const confirmed = await Job.find({
         _id: { $in: candidateIds },
         $and: [query, { status: { $in: ['completed', 'dead'] } }],
@@ -69,7 +62,7 @@ async function deleteTerminalBatch({ query, batchSize }) {
         .lean();
 
       if (confirmed.length === 0) {
-        return;
+        return { deletedJobs: 0, deletedEvents: 0 };
       }
 
       const terminalIds = confirmed.map((doc) => doc._id);
@@ -82,12 +75,12 @@ async function deleteTerminalBatch({ query, batchSize }) {
         { session }
       );
 
-      deletedEvents = eventsResult.deletedCount ?? 0;
-      deletedJobs = jobsResult.deletedCount ?? 0;
-    });
-  } finally {
-    await session.endSession();
-  }
+      return {
+        deletedEvents: eventsResult.deletedCount ?? 0,
+        deletedJobs: jobsResult.deletedCount ?? 0,
+      };
+    }
+  );
 
   return {
     deletedJobs,

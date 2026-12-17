@@ -87,6 +87,86 @@
 - **Final outcome:** `L-011`, `L-004`, and `L-007` merged to `main` (`4d93601`) with all docs, `README.md`, and `CHANGELOG.md` synchronized.
 - **Evidence:** `client/e2e/queuelens.spec.js`, `server/src/services/retentionService.js`, `server/src/metrics/`, `docs/explain/`, `CHANGELOG.md`
 
+## Activity 7 — Engineering Audit: Architecture Analysis (2026-12-17)
+
+1. **Objective:** Trace the complete QueueLens job lifecycle (`CreateJobDialog` → API → Express routes → validation → controller → service → MongoDB transaction → `JobEvent` → background worker → atomic claim → handler execution → completion/failure → retry/DLQ → frontend updates) without modifying production code unnecessarily.
+2. **Actual AI tool used:** Antigravity (Gemini 4 Hydrogen), recorded under `docs/code0-evidence/` per assignment evidence convention. (Note: Code0 VS Code extension was not used in this session.)
+3. **Prompt submitted:** Perform Activity 1 (Architecture Analysis) on `code0-audit`, producing an architecture review, feature-to-file mapping, Mermaid sequence diagram, and architectural observations.
+4. **AI analysis and recommendations:** Verified and updated the existing draft in `docs/code0-evidence/architecture-review.md` (corrected date to `2026-12-17`, added `app.js` middleware layer `helmet`/`requestId`/`express.json`/`cookieParser`/`requireSameOrigin`, added `User` model details, corrected `rateLimiters.js` description from user-based to IP-based, documented `LeaseRecovery` and `RetentionService` timers, and fixed duplicate numbering).
+5. **Files inspected:** `client/src/features/jobs/CreateJobDialog.jsx`, `client/src/features/jobs/jobsApi.js`, `client/src/lib/apiClient.js`, `client/src/features/jobs/JobsPage.jsx`, `client/src/features/jobs/JobDetailsPage.jsx`, `client/src/features/jobs/DLQPage.jsx`, `client/src/features/dashboard/DashboardPage.jsx`, `server/src/app.js`, `server/src/routes/jobRoutes.js`, `server/src/controllers/jobController.js`, `server/src/services/jobService.js`, `server/src/services/eventService.js`, `server/src/models/*.js`, `server/src/workers/*.js`, `server/src/jobs/*.js`, `docs/code0-evidence/architecture-review.md`.
+6. **Files modified:** `docs/code0-evidence/architecture-review.md` (no production code modified).
+7. **Independent verification:** Cross-checked every file path, function/symbol name, index definition, and polling interval against checked-out source files.
+8. **Tests executed:** Baseline suite (`npm run lint`, `npm test`, `npm run build`, `npm run test:integration` against Docker `mongo:8` `rs0`).
+9. **Actual results:** `npm run lint` PASS; `npm test` PASS (`27` server unit + `24` client UI); `npm run test:integration` PASS (`43` integration tests); `npm run build` PASS.
+10. **Final engineering decisions:** Preserved existing architecture and API contracts; documented technical debt accurately without speculative production edits.
+
+---
+
+## Activity 8 — Engineering Audit: Security Audit (2026-12-17)
+
+1. **Objective:** Audit JWT authentication, HttpOnly cookies, CSRF/Origin validation, ownership checks, MongoDB injection prevention, Zod validation, rate limiting, password hashing, sensitive logging, and metrics endpoint authentication; implement justified fixes and regression tests.
+2. **Actual AI tool used:** Antigravity (Gemini 4 Hydrogen).
+3. **Prompt submitted:** Perform Activity 2 (Security Audit) with severity classifications, exact file references, verified improvements, and regression tests.
+4. **AI analysis and recommendations:**
+   - **Medium (`SEC-01`):** `server/src/utils/logger.js` lacked `res.headers["set-cookie"]`, `*.lockToken`, `*.METRICS_AUTH_TOKEN`, and `*.MONGODB_URI` in `redact.paths` while `pinoHttp` logs response headers in non-test environments.
+   - **Medium (`SEC-02`):** `jobCreateLimiter` in `server/src/middleware/rateLimiters.js` keys by IP rather than `req.user.id` and relies on `TRUST_PROXY` (`0` default) behind reverse proxies.
+   - **Low (`SEC-03`):** `server/src/middleware/requireSameOrigin.js` checked `Origin` on unsafe methods but ignored `Referer` when `Origin` was absent.
+   - **Low (`SEC-04`):** `verifySessionToken` in `server/src/services/authService.js` called `User.findById(payload.sub)` without `mongoose.Types.ObjectId.isValid(payload.sub)` guard or `.lean()`.
+   - **Low/Info (`SEC-05`, `SEC-06`):** `COOKIE_SECURE=false` default for local HTTP testing and `72`-char password limit matching `bcryptjs`.
+5. **Files inspected:** `server/src/app.js`, `server/src/config/env.js`, `server/src/services/authService.js`, `server/src/controllers/authController.js`, `server/src/middleware/authenticate.js`, `server/src/middleware/requireSameOrigin.js`, `server/src/middleware/rateLimiters.js`, `server/src/middleware/validate.js`, `server/src/middleware/errorHandler.js`, `server/src/schemas/*.js`, `server/src/utils/logger.js`, `server/src/metrics/metricsServer.js`, `server/src/routes/*.js`.
+6. **Files modified:** `server/src/middleware/requireSameOrigin.js`, `server/src/utils/logger.js`, `server/src/services/authService.js`, `server/tests/integration/auth.test.js`, `docs/code0-evidence/security-audit.md`.
+7. **Independent verification:** Added 3 integration regression tests in `server/tests/integration/auth.test.js` proving `Referer` rejection (`403`), non-ObjectId `sub` handling (`401`), Helmet security headers, and `401` protection across all job/dashboard/logout routes.
+8. **Tests executed:** `npm run lint`, `npm test`, `RATE_LIMIT_ENABLED=false MONGODB_TEST_URI='mongodb://127.0.0.1:27017/queuelens_test?replicaSet=rs0' npm run test:integration`.
+9. **Actual results:** `npm run lint` PASS; `npm test` PASS (`27` server unit + `24` client UI); `npm run test:integration` PASS (`46` integration tests, including `13` in `auth.test.js`).
+10. **Final engineering decisions:** Applied `SEC-01`, `SEC-03`, and `SEC-04` fixes; kept `jobCreateLimiter` IP-keyed and `COOKIE_SECURE=false` default to preserve proxy/local-HTTP compatibility while documenting deployment hardening (`COOKIE_SECURE=true`, `TRUST_PROXY=1`).
+
+---
+
+## Activity 9 — Engineering Audit: Worker Reliability & Testing (2026-12-17)
+
+1. **Objective:** Audit concurrent job claiming, atomic MongoDB updates, lock-token CAS, heartbeats, crash/lease recovery, exponential backoff, retry exhaustion, DLQ transitions, manual retry, and concurrent idempotency; add missing tests using Vitest and `rs0` MongoDB.
+2. **Actual AI tool used:** Antigravity (Gemini 4 Hydrogen).
+3. **Prompt submitted:** Perform Activity 3 (Worker Reliability), identify missing tests, implement them against `rs0`, and run `npm test`, `npm run test:integration`, and `npm run lint`.
+4. **AI analysis and recommendations:** Identified 5 missing integration scenarios not yet covered by existing `IT-WRK-*` / `IT-REL-*` tests: concurrent idempotency races (`201+200` and `201+409`), concurrent manual retry races (`200+409`), multi-attempt capped exponential backoff, successful heartbeat lease renewal preventing premature `LeaseRecovery`, and stale `lockToken` rejection on handler failure.
+5. **Files inspected:** `server/src/workers/*.js`, `server/src/services/jobService.js`, `server/src/utils/backoff.js`, `server/tests/integration/workerClaim.test.js`, `server/tests/integration/retryAndDlq.test.js`, `server/tests/integration/leaseRecovery.test.js`.
+6. **Files modified:** `server/tests/integration/retryAndDlq.test.js`, `server/tests/integration/leaseRecovery.test.js`, `server/tests/integration/workerClaim.test.js`, `docs/code0-evidence/reliability-testing.md`.
+7. **Independent verification:** Executed all 5 newly added integration tests directly against Docker `mongo:8` `rs0` replica set.
+8. **Tests executed:** `npm run lint`, `npm test`, `RATE_LIMIT_ENABLED=false MONGODB_TEST_URI='mongodb://127.0.0.1:27017/queuelens_test?replicaSet=rs0' npm run test:integration`.
+9. **Actual results:** `npm run lint` PASS; `npm test` PASS (`27` server unit + `24` client UI); `npm run test:integration` PASS (`51` integration tests across `8` files).
+10. **Final engineering decisions:** Confirmed atomic claim, unique partial index idempotency under concurrency, lock-token CAS on both completion and failure, and heartbeat lease extension behave reliably without production code changes.
+
+---
+
+## Activity 10 — Engineering Audit: Frontend Quality Review (2026-12-17)
+
+1. **Objective:** Review `CreateJobDialog` and associated React components for validation, loading states, duplicate submissions, API errors, accessibility, keyboard navigation, responsiveness, and state management; implement justified fixes and RTL tests.
+2. **Actual AI tool used:** Antigravity (Gemini 4 Hydrogen).
+3. **Prompt submitted:** Perform Activity 4 (Frontend Quality), implement justified improvements and React Testing Library tests, and run `npm test` and `npm run build`.
+4. **AI analysis and recommendations:** Found (1) missing synchronous `mutation.isPending` guard in `CreateJobDialog.handleSubmit`, (2) `Number("") === 0` silent coercion on `durationMs` and `failUntilAttempt`, (3) stale type-specific `fieldErrors` persisting across job-type switches, (4) `err.details` omitted from `serverError` on `400 VALIDATION_ERROR`, (5) 16 KiB payload error attached to `errors.name`, (6) missing focus-first-invalid-field and `aria-controls` on Advanced options, (7) missing `max-h-[90dvh] overflow-y-auto` on `ModalDialog` `<dialog>`, and (8) missing `role="tabpanel"` / `aria-controls` / Arrow-key navigation on `JobDetailsPage` tabs.
+5. **Files inspected:** `client/src/features/jobs/CreateJobDialog.jsx`, `client/src/features/jobs/CreateJobDialog.test.jsx`, `client/src/features/jobs/JobDetailsPage.jsx`, `client/src/features/jobs/JobDetailsPage.test.jsx`, `client/src/components/ui/ModalDialog.jsx`, `client/src/features/auth/LoginPage.jsx`, `client/src/features/auth/RegisterPage.jsx`, `client/src/lib/formatters.js`, `client/src/styles/index.css`.
+6. **Files modified:** `client/src/lib/validators.js`, `client/src/components/ui/ModalDialog.jsx`, `client/src/features/jobs/CreateJobDialog.jsx`, `client/src/features/auth/LoginPage.jsx`, `client/src/features/auth/RegisterPage.jsx`, `client/src/features/jobs/JobDetailsPage.jsx`, `client/src/features/jobs/CreateJobDialog.test.jsx`, `client/src/features/jobs/JobDetailsPage.test.jsx`, `docs/code0-evidence/frontend-review.md`.
+7. **Independent verification:** Executed expanded RTL suite and production Vite bundle build.
+8. **Tests executed:** `npm run lint`, `npm test`, `npm run build`.
+9. **Actual results:** `npm run lint` PASS; `npm test` PASS (`27` server unit + `26` client RTL tests across `13` files); `npm run build` PASS (`vite build` in `349ms`).
+10. **Final engineering decisions:** Preserved native `<dialog>` and `<select>` architecture while fixing numeric validation, duplicate-submit protection, API error detail visibility, modal viewport scrolling, and tablist keyboard navigation.
+
+---
+
+## Activity 11 — Engineering Audit: Code Quality & Maintainability Refactoring (2026-12-17)
+
+1. **Objective:** Audit frontend and backend for duplicated logic, unnecessary queries, separation of concerns, error handling, abstractions, naming, performance, and dead code; apply small, justified refactorings preserving all API contracts.
+2. **Actual AI tool used:** Antigravity (Gemini 4 Hydrogen).
+3. **Prompt submitted:** Perform Activity 5 (Code Quality Review), apply small justified refactorings preserving API contracts, and run the full verification suite.
+4. **AI analysis and recommendations:** Identified 7 duplicated `mongoose.startSession()` / `withTransaction()` / `endSession()` blocks across backend services and workers, duplicated idempotency lookup in `jobService.createJob`, duplicated `EMAIL_RE` across 3 frontend forms (extracted in Activity 10), and non-lean `User.findById` hydration in `verifySessionToken` (fixed in Activity 8).
+5. **Files inspected:** `server/src/services/jobService.js`, `server/src/services/retentionService.js`, `server/src/workers/claimNextJob.js`, `server/src/workers/jobProcessor.js`, `server/src/workers/leaseRecovery.js`, `server/src/services/authService.js`, `client/src/App.jsx`, `client/src/app/App.jsx`.
+6. **Files modified:** `server/src/utils/transaction.js`, `server/src/services/jobService.js`, `server/src/workers/claimNextJob.js`, `server/src/workers/jobProcessor.js`, `server/src/workers/leaseRecovery.js`, `server/src/services/retentionService.js`, `docs/code0-evidence/maintainability-review.md`.
+7. **Independent verification:** Ran full lint, unit, RTL, integration, and Vite production build suite after all refactoring edits.
+8. **Tests executed:** `npm run lint`, `npm test`, `npm run build`, `RATE_LIMIT_ENABLED=false MONGODB_TEST_URI='mongodb://127.0.0.1:27017/queuelens_test?replicaSet=rs0' npm run test:integration`, `npm run test:e2e`.
+9. **Actual results:** `npm run lint` PASS; `npm test` PASS (`27` server unit + `26` client RTL); `npm run build` PASS (`362ms`); `npm run test:integration` PASS (`51` tests across `8` files); `npm run test:e2e` PASS (`10` Playwright E2E tests in `38.3s`).
+10. **Final engineering decisions:** Extracted `runInTransaction` and `findExistingIdempotentMatch` while keeping intentional multi-query ownership/state checks and existing API contracts untouched.
+
+---
+
 ## Submission summary
 
 QueueLens was designed, built, and verified across six structured phases (`P0`–`P6`):

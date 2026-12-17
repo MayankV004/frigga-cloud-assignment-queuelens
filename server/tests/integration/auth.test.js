@@ -161,6 +161,70 @@ describe('Authentication and middleware integration', () => {
     expect(res.body.error.code).toBe('FORBIDDEN');
   });
 
+  it('rejects untrusted or malformed Referer when Origin is absent on unsafe methods', async () => {
+    const evilRef = await request(app)
+      .post('/api/auth/login')
+      .set('Referer', 'https://evil.example/phish.html')
+      .send({ email: 'demo@example.test', password: 'DemoPass!234' });
+
+    expect(evilRef.status).toBe(403);
+    expect(evilRef.body.error.code).toBe('FORBIDDEN');
+
+    const badRef = await request(app)
+      .post('/api/auth/login')
+      .set('Referer', 'not-a-valid-url')
+      .send({ email: 'demo@example.test', password: 'DemoPass!234' });
+
+    expect(badRef.status).toBe(403);
+    expect(badRef.body.error.code).toBe('FORBIDDEN');
+
+    const trustedRef = await request(app)
+      .post('/api/auth/login')
+      .set('Referer', `${env.APP_ORIGIN}/login`)
+      .send({ email: 'missing@example.test', password: 'DemoPass!234' });
+
+    expect(trustedRef.status).toBe(401);
+    expect(trustedRef.body.error.code).toBe('INVALID_CREDENTIALS');
+  });
+
+  it('rejects signed JWT with non-ObjectId sub cleanly as 401 UNAUTHENTICATED', async () => {
+    const malformedSubToken = await new SignJWT({ authVersion: 0 })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setSubject('not-a-mongo-objectid')
+      .setIssuedAt()
+      .setExpirationTime('1h')
+      .sign(new TextEncoder().encode(env.JWT_SECRET));
+
+    const res = await request(app)
+      .get('/api/auth/me')
+      .set('Cookie', [`ql_session=${malformedSubToken}`]);
+
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('UNAUTHENTICATED');
+  });
+
+  it('sets Helmet security headers and protects all job and dashboard routes with 401', async () => {
+    const healthRes = await request(app).get('/api/health/live');
+    expect(healthRes.headers['x-content-type-options']).toBe('nosniff');
+    expect(healthRes.headers['content-security-policy']).toContain("default-src 'self'");
+
+    const endpoints = [
+      ['get', '/api/jobs'],
+      ['post', '/api/jobs'],
+      ['get', `/api/jobs/${new mongoose.Types.ObjectId()}`],
+      ['get', `/api/jobs/${new mongoose.Types.ObjectId()}/events`],
+      ['post', `/api/jobs/${new mongoose.Types.ObjectId()}/retry`],
+      ['get', '/api/dashboard/stats'],
+      ['post', '/api/auth/logout'],
+    ];
+
+    for (const [method, url] of endpoints) {
+      const res = await request(app)[method](url);
+      expect(res.status).toBe(401);
+      expect(res.body.error.code).toBe('UNAUTHENTICATED');
+    }
+  });
+
   it('maps oversized JSON bodies to 413 PAYLOAD_TOO_LARGE envelope', async () => {
     const huge = 'x'.repeat(70 * 1024);
     const res = await request(app)

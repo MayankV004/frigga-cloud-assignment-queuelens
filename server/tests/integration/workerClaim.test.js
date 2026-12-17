@@ -274,4 +274,44 @@ describe('Worker atomic claim and simulated handler execution', () => {
     expect(claimed.attemptsMade).toBe(2);
     expect(claimed.startedAt.toISOString()).toBe(firstStarted.toISOString());
   });
+
+  it('rejects stale lockToken on failure path without writing JOB_FAILED or overwriting new owner', async () => {
+    const user = await createSeedUser();
+    const job = await Job.create({
+      createdBy: user._id,
+      name: 'Stale lock failure test',
+      type: 'GENERATE_REPORT',
+      payload: { reportName: 'StaleFail', durationMs: 0, failUntilAttempt: 1 },
+      status: 'active',
+      attemptsMade: 1,
+      maxAttempts: 3,
+      lockedBy: 'worker-new',
+      lockToken: 'new-owner-token',
+      lockedUntil: new Date(Date.now() + 15000),
+    });
+
+    const staleFakeJob = {
+      _id: new mongoose.Types.ObjectId(job._id),
+      createdBy: user._id,
+      type: job.type,
+      payload: job.payload,
+      attemptsMade: 1,
+      maxAttempts: 3,
+      backoffMs: 2000,
+      retryGeneration: 0,
+      lockToken: 'stale-owner-token',
+    };
+
+    const outcome = await processClaimedJob(staleFakeJob, {
+      workerId: 'worker-old',
+    });
+
+    expect(outcome.status).toBe('stale_lock');
+
+    const persisted = await Job.findById(job._id).select('+lockToken').lean();
+    expect(persisted.status).toBe('active');
+    expect(persisted.lockedBy).toBe('worker-new');
+    expect(persisted.lockToken).toBe('new-owner-token');
+    expect(await JobEvent.countDocuments({ jobId: job._id })).toBe(0);
+  });
 });

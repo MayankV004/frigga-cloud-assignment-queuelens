@@ -120,6 +120,15 @@ describe('JobDetailsPage', () => {
     await user.click(screen.getByRole('tab', { name: 'Payload' }));
     expect(screen.getByText(/hero\.png/)).toBeTruthy();
 
+    // Keyboard ArrowRight / ArrowLeft tab navigation
+    const payloadTab = screen.getByRole('tab', { name: 'Payload' });
+    payloadTab.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Result / Error' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tabpanel')).toBeTruthy();
+    await user.keyboard('{ArrowLeft}');
+    expect(screen.getByRole('tab', { name: 'Payload' }).getAttribute('aria-selected')).toBe('true');
+
     await user.click(screen.getByRole('button', { name: 'Retry job' }));
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText('Retry this dead job?')).toBeTruthy();

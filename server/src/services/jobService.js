@@ -1,4 +1,3 @@
-import mongoose from 'mongoose';
 import { Job, toJobDto } from '../models/Job.js';
 import {
   assertWithinPayloadLimit,
@@ -6,6 +5,7 @@ import {
 } from '../schemas/handlerSchemas.js';
 import { AppError } from '../utils/AppError.js';
 import { computeJobRequestFingerprint } from '../utils/requestFingerprint.js';
+import { runInTransaction } from '../utils/transaction.js';
 import { recordJobEvent } from './eventService.js';
 
 const SORT_SPEC_MAP = Object.freeze({
@@ -30,6 +30,20 @@ function resolveIdempotentMatch(existing, fingerprint) {
   return { job: toJobDto(existing), replayed: true };
 }
 
+async function findExistingIdempotentMatch(userId, idempotencyKey, fingerprint) {
+  const existing = await Job.findOne({
+    createdBy: userId,
+    idempotencyKey,
+  })
+    .select('+requestFingerprint')
+    .lean();
+
+  if (!existing) {
+    return null;
+  }
+  return resolveIdempotentMatch(existing, fingerprint);
+}
+
 /**
  * Create and persist a queued job along with its JOB_CREATED event in a short transaction.
  * Enforces per-user idempotencyKey + requestFingerprint conflict detection.
@@ -51,23 +65,19 @@ export async function createJob({ userId, input, maxPayloadBytes }) {
     : null;
 
   if (input.idempotencyKey) {
-    const existing = await Job.findOne({
-      createdBy: userId,
-      idempotencyKey: input.idempotencyKey,
-    })
-      .select('+requestFingerprint')
-      .lean();
-
-    if (existing) {
-      return resolveIdempotentMatch(existing, fingerprint);
+    const match = await findExistingIdempotentMatch(
+      userId,
+      input.idempotencyKey,
+      fingerprint
+    );
+    if (match) {
+      return match;
     }
   }
 
-  const session = await mongoose.startSession();
   let createdJob;
-
   try {
-    await session.withTransaction(async () => {
+    createdJob = await runInTransaction(async (session) => {
       const [job] = await Job.create(
         [
           {
@@ -104,24 +114,20 @@ export async function createJob({ userId, input, maxPayloadBytes }) {
         { session }
       );
 
-      createdJob = job;
+      return job;
     });
   } catch (error) {
     if (input.idempotencyKey && isDuplicateKeyError(error)) {
-      const concurrent = await Job.findOne({
-        createdBy: userId,
-        idempotencyKey: input.idempotencyKey,
-      })
-        .select('+requestFingerprint')
-        .lean();
-
-      if (concurrent) {
-        return resolveIdempotentMatch(concurrent, fingerprint);
+      const match = await findExistingIdempotentMatch(
+        userId,
+        input.idempotencyKey,
+        fingerprint
+      );
+      if (match) {
+        return match;
       }
     }
     throw error;
-  } finally {
-    await session.endSession();
   }
 
   return { job: toJobDto(createdJob), replayed: false };
@@ -166,86 +172,79 @@ export async function getJobById({ userId, jobId }) {
  * Resets payload.failUntilAttempt to 0 if present and clears transient lifecycle fields.
  */
 export async function manualRetryJob({ userId, jobId, now = new Date() }) {
-  const session = await mongoose.startSession();
-  let updatedJob;
+  const updatedJob = await runInTransaction(async (session) => {
+    const existing = await Job.findOne({ _id: jobId, createdBy: userId }).session(
+      session
+    );
 
-  try {
-    await session.withTransaction(async () => {
-      const existing = await Job.findOne({ _id: jobId, createdBy: userId }).session(
-        session
+    if (!existing) {
+      throw new AppError(404, 'JOB_NOT_FOUND', 'Job not found.');
+    }
+
+    if (existing.status !== 'dead') {
+      throw new AppError(
+        409,
+        'JOB_NOT_RETRYABLE',
+        'Only dead jobs can be manually retried.'
       );
+    }
 
-      if (!existing) {
-        throw new AppError(404, 'JOB_NOT_FOUND', 'Job not found.');
-      }
+    const setFields = {
+      status: 'queued',
+      attemptsMade: 0,
+      runAt: now,
+    };
 
-      if (existing.status !== 'dead') {
-        throw new AppError(
-          409,
-          'JOB_NOT_RETRYABLE',
-          'Only dead jobs can be manually retried.'
-        );
-      }
+    if (
+      existing.payload &&
+      typeof existing.payload === 'object' &&
+      Object.hasOwn(existing.payload, 'failUntilAttempt')
+    ) {
+      setFields['payload.failUntilAttempt'] = 0;
+    }
 
-      const setFields = {
-        status: 'queued',
-        attemptsMade: 0,
-        runAt: now,
-      };
-
-      if (
-        existing.payload &&
-        typeof existing.payload === 'object' &&
-        Object.hasOwn(existing.payload, 'failUntilAttempt')
-      ) {
-        setFields['payload.failUntilAttempt'] = 0;
-      }
-
-      const updated = await Job.findOneAndUpdate(
-        { _id: existing._id, createdBy: userId, status: 'dead' },
-        {
-          $set: setFields,
-          $inc: { retryGeneration: 1 },
-          $unset: {
-            lockedBy: '',
-            lockToken: '',
-            lockedUntil: '',
-            lastError: '',
-            result: '',
-            startedAt: '',
-            completedAt: '',
-            deadAt: '',
-          },
+    const updated = await Job.findOneAndUpdate(
+      { _id: existing._id, createdBy: userId, status: 'dead' },
+      {
+        $set: setFields,
+        $inc: { retryGeneration: 1 },
+        $unset: {
+          lockedBy: '',
+          lockToken: '',
+          lockedUntil: '',
+          lastError: '',
+          result: '',
+          startedAt: '',
+          completedAt: '',
+          deadAt: '',
         },
-        { returnDocument: 'after', session }
+      },
+      { returnDocument: 'after', session }
+    );
+
+    if (!updated) {
+      throw new AppError(
+        409,
+        'JOB_NOT_RETRYABLE',
+        'Only dead jobs can be manually retried.'
       );
+    }
 
-      if (!updated) {
-        throw new AppError(
-          409,
-          'JOB_NOT_RETRYABLE',
-          'Only dead jobs can be manually retried.'
-        );
-      }
+    await recordJobEvent(
+      {
+        jobId: updated._id,
+        userId,
+        eventType: 'MANUAL_RETRY',
+        message: `Manual retry queued (generation ${updated.retryGeneration})`,
+        attempt: 0,
+        generation: updated.retryGeneration,
+        metadata: { previousGeneration: existing.retryGeneration },
+      },
+      { session }
+    );
 
-      await recordJobEvent(
-        {
-          jobId: updated._id,
-          userId,
-          eventType: 'MANUAL_RETRY',
-          message: `Manual retry queued (generation ${updated.retryGeneration})`,
-          attempt: 0,
-          generation: updated.retryGeneration,
-          metadata: { previousGeneration: existing.retryGeneration },
-        },
-        { session }
-      );
-
-      updatedJob = updated;
-    });
-  } finally {
-    await session.endSession();
-  }
+    return updated;
+  });
 
   return toJobDto(updatedJob);
 }

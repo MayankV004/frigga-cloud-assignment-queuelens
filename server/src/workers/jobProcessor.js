@@ -1,9 +1,9 @@
-import mongoose from 'mongoose';
 import { getHandler } from '../jobs/registry.js';
 import { Job } from '../models/Job.js';
 import { assertWithinPayloadLimit } from '../schemas/handlerSchemas.js';
 import { recordJobEvent } from '../services/eventService.js';
 import { DEFAULT_MAX_BACKOFF_MS } from '../utils/backoff.js';
+import { runInTransaction } from '../utils/transaction.js';
 import { startHeartbeat } from './heartbeat.js';
 import { applyFailureOrExpiryTransition } from './jobTransitions.js';
 
@@ -110,35 +110,28 @@ export async function processClaimedJob(
       'job.failed'
     );
 
-    const session = await mongoose.startSession();
-    let updated = null;
-
-    try {
-      await session.withTransaction(async () => {
-        updated = await applyFailureOrExpiryTransition({
-          filter: {
-            _id: job._id,
-            status: 'active',
-            lockedBy: workerId,
-            lockToken: job.lockToken,
-          },
-          job,
-          now: failedAt,
-          reasonEventType: 'JOB_FAILED',
-          reasonMessage: `Attempt ${job.attemptsMade} failed: ${failureMessage}`,
-          errorMessage: failureMessage,
-          metadata: {
-            workerId,
-            timedOut,
-            durationMs: Date.now() - startedMs,
-          },
-          maxBackoffMs,
-          session,
-        });
-      });
-    } finally {
-      await session.endSession();
-    }
+    const updated = await runInTransaction((session) =>
+      applyFailureOrExpiryTransition({
+        filter: {
+          _id: job._id,
+          status: 'active',
+          lockedBy: workerId,
+          lockToken: job.lockToken,
+        },
+        job,
+        now: failedAt,
+        reasonEventType: 'JOB_FAILED',
+        reasonMessage: `Attempt ${job.attemptsMade} failed: ${failureMessage}`,
+        errorMessage: failureMessage,
+        metadata: {
+          workerId,
+          timedOut,
+          durationMs: Date.now() - startedMs,
+        },
+        maxBackoffMs,
+        session,
+      })
+    );
 
     if (!updated) {
       metrics?.recordHandler({
@@ -197,58 +190,49 @@ export async function processClaimedJob(
   }
 
   const completedAt = nowFn();
-  const session = await mongoose.startSession();
-  let outcome = { status: 'stale_lock', job: null };
-
-  try {
-    await session.withTransaction(async () => {
-      outcome = { status: 'stale_lock', job: null };
-
-      const updated = await Job.findOneAndUpdate(
-        {
-          _id: job._id,
-          status: 'active',
-          lockedBy: workerId,
-          lockToken: job.lockToken,
+  const outcome = await runInTransaction(async (session) => {
+    const updated = await Job.findOneAndUpdate(
+      {
+        _id: job._id,
+        status: 'active',
+        lockedBy: workerId,
+        lockToken: job.lockToken,
+      },
+      {
+        $set: {
+          status: 'completed',
+          result,
+          completedAt,
         },
-        {
-          $set: {
-            status: 'completed',
-            result,
-            completedAt,
-          },
-          $unset: {
-            lockedBy: '',
-            lockToken: '',
-            lockedUntil: '',
-            lastError: '',
-          },
+        $unset: {
+          lockedBy: '',
+          lockToken: '',
+          lockedUntil: '',
+          lastError: '',
         },
-        { returnDocument: 'after', session }
-      );
+      },
+      { returnDocument: 'after', session }
+    );
 
-      if (!updated) {
-        return;
-      }
+    if (!updated) {
+      return { status: 'stale_lock', job: null };
+    }
 
-      await recordJobEvent(
-        {
-          jobId: updated._id,
-          userId: updated.createdBy,
-          eventType: 'JOB_COMPLETED',
-          message: `Completed on attempt ${updated.attemptsMade}`,
-          attempt: updated.attemptsMade,
-          generation: updated.retryGeneration,
-          metadata: { workerId, durationMs: Date.now() - startedMs },
-        },
-        { session }
-      );
+    await recordJobEvent(
+      {
+        jobId: updated._id,
+        userId: updated.createdBy,
+        eventType: 'JOB_COMPLETED',
+        message: `Completed on attempt ${updated.attemptsMade}`,
+        attempt: updated.attemptsMade,
+        generation: updated.retryGeneration,
+        metadata: { workerId, durationMs: Date.now() - startedMs },
+      },
+      { session }
+    );
 
-      outcome = { status: 'completed', job: updated };
-    });
-  } finally {
-    await session.endSession();
-  }
+    return { status: 'completed', job: updated };
+  });
 
   if (outcome.status === 'completed') {
     metrics?.recordHandler({

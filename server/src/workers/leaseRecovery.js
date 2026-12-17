@@ -1,6 +1,6 @@
-import mongoose from 'mongoose';
 import { Job } from '../models/Job.js';
 import { DEFAULT_MAX_BACKOFF_MS } from '../utils/backoff.js';
+import { runInTransaction } from '../utils/transaction.js';
 import { applyFailureOrExpiryTransition } from './jobTransitions.js';
 
 /**
@@ -30,45 +30,36 @@ export async function recoverExpiredLeases({
   let deadLettered = 0;
 
   for (const candidate of candidates) {
-    const session = await mongoose.startSession();
-    let updated = null;
+    const updated = await runInTransaction(async (session) => {
+      const current = await Job.findOne({
+        _id: candidate._id,
+        status: 'active',
+        lockedUntil: { $lte: checkTime },
+      })
+        .select('+lockToken')
+        .session(session);
 
-    try {
-      await session.withTransaction(async () => {
-        updated = null;
+      if (!current) {
+        return null;
+      }
 
-        const current = await Job.findOne({
-          _id: candidate._id,
+      return applyFailureOrExpiryTransition({
+        filter: {
+          _id: current._id,
           status: 'active',
+          lockToken: current.lockToken,
           lockedUntil: { $lte: checkTime },
-        })
-          .select('+lockToken')
-          .session(session);
-
-        if (!current) {
-          return;
-        }
-
-        updated = await applyFailureOrExpiryTransition({
-          filter: {
-            _id: current._id,
-            status: 'active',
-            lockToken: current.lockToken,
-            lockedUntil: { $lte: checkTime },
-          },
-          job: current,
-          now: checkTime,
-          reasonEventType: 'LEASE_EXPIRED',
-          reasonMessage: `Lease expired for worker ${current.lockedBy || 'unknown'} on attempt ${current.attemptsMade}`,
-          errorMessage: 'Worker lease expired before completion.',
-          metadata: { previousWorkerId: current.lockedBy ?? null },
-          maxBackoffMs,
-          session,
-        });
+        },
+        job: current,
+        now: checkTime,
+        reasonEventType: 'LEASE_EXPIRED',
+        reasonMessage: `Lease expired for worker ${current.lockedBy || 'unknown'} on attempt ${current.attemptsMade}`,
+        errorMessage: 'Worker lease expired before completion.',
+        metadata: { previousWorkerId: current.lockedBy ?? null },
+        maxBackoffMs,
+        session,
       });
-    } finally {
-      await session.endSession();
-    }
+    });
 
     if (updated) {
       recovered += 1;
